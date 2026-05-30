@@ -1,7 +1,570 @@
-\chapter{Cross-Modal Alignment}
+\chapter[Cross-Modal Alignment]{Cross-Modal Alignment: Making Visual Representations Language-Addressable}
 \label{ch:cross-modal-alignment}
+\raggedbottom
 
-% TODO: Expand this chapter into full textbook content.
-% Focus: CLIP, contrastive learning, image-text pairs, zero-shot classification, retrieval, global alignment, and local grounding limits.
+A dual-encoder model is given a table photograph and two captions. It confidently scores ``a table setting with plates, glasses, and cups'' above the more precise ``a small red cup on the left of a plate.'' The strange part: the small cup is clearly present. A diagnostic probe suggests that the visual encoder still contains local evidence for the cup, and a crop oracle confirms that the cup can be recognized when made salient. Yet the global image-text score still prefers the broad caption. This is not necessarily irrational under caption-level training; broad captions are often more typical. But it fails the task when the evaluation asks for precise phrase-level grounding.
 
-\textit{This chapter is a placeholder. Full content will explain representation alignment: how image and text encoders learn compatible embedding spaces, why contrastive learning enables retrieval and zero-shot transfer, and why global alignment is not the same as local grounding.}
+Chapter~\ref{ch:visual-tokens-encoders} studied how an image becomes a finite set of visual tokens. It ended with a warning: strong vision-only features are not automatically language-addressable. A visual encoder may separate cups from plates, preserve local color, and recognize scene structure, while still lacking a learned map from those features to phrases such as ``small red cup,'' ``left of the plate,'' or ``table setting.''
+
+This chapter studies that map. Cross-modal alignment trains image and text representations so that matching image-text pairs are close and mismatched pairs are far. It is the semantic bridge between visual tokens and language queries. But the bridge is imperfect: image-level alignment can make images searchable by language without making every word grounded in the right region.
+
+\paragraph{Chapter thesis.} \emph{Cross-modal alignment makes visual representations addressable by language. Dual encoders trained on image-text pairs enable retrieval, zero-shot classification, and open-vocabulary recognition, but global image-caption alignment does not guarantee local grounding, attribute binding, counting, or spatial reasoning.}
+
+\paragraph{What this chapter is not.} This is not a chapter on how visual tokens enter a language model; projectors, Q-Formers, cross-attention, visual prefixes, and interleaved multimodal tokens belong to Chapter~\ref{ch:visual-language-interface}. It is not a chapter on multimodal instruction tuning; VQA, conversational data, and assistant behavior belong to Chapter~\ref{ch:multimodal-data-instruction-tuning}. It is not a full grounding chapter; Chapter~\ref{ch:grounding-binding-visual-reasoning} will study object-attribute binding, referring expressions, counting, and visual reasoning in more detail. Here the central question is narrower: how do image and text representations learn to occupy a shared semantic space?
+
+\paragraph{Running example.} Keep the same table scene from Chapter~\ref{ch:visual-tokens-encoders}. Ch23 asked whether the cup survived visual tokenization. Ch24 asks whether phrases point to the right visual meaning. Compare these candidate captions:
+\begin{quote}
+A: a small red cup on the left of a plate \\
+B: a small blue cup on the left of a plate \\
+C: a red plate on the left of a small cup \\
+D: a table setting with plates and cups
+\end{quote}
+If the model prefers D, global scene alignment may be strong. If it cannot separate A from B, attribute alignment is weak. If it cannot separate A from C, relational or compositional alignment is weak.
+
+\subsection*{Learning Objectives}
+
+After completing this chapter, you should be able to:
+
+\begin{enumerate}
+  \item Explain why vision-only features require cross-modal alignment before they can be queried by language.
+  \item Describe the CLIP-style dual-encoder architecture and contrastive image-text objective.
+  \item Compute and interpret an image-text similarity matrix with diagonal positives and off-diagonal negatives.
+  \item Explain how alignment enables retrieval, zero-shot classification, and open-vocabulary recognition.
+  \item Analyze how image-text data distribution, caption noise, and filtering shape the learned alignment space.
+  \item Distinguish global image-caption alignment from local grounding and compositional binding.
+  \item Design diagnostics that separate encoding failures, alignment failures, interface failures, and benchmark bias.
+\end{enumerate}
+
+\subsection*{Notation}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$I_i$ & The $i$-th image in a training batch \\
+$c_i$ & Caption or text paired with image $I_i$ \\
+$f_v$ & Image encoder or visual encoder \\
+$f_t$ & Text encoder \\
+$z_i = \operatorname{normalize}(f_v(I_i))$ & Unit-normalized image embedding \\
+$u_i = \operatorname{normalize}(f_t(c_i))$ & Unit-normalized text embedding \\
+$s_{ij}$ & Similarity score between image $i$ and text $j$ \\
+$\tau$ & Temperature parameter controlling softmax sharpness \\
+$N$ & Batch size, giving $N$ matched image-text pairs \\
+$D$ & Embedding dimension of the shared image-text space \\
+$q$ & Language query, label prompt, or caption candidate \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection*{Timeline of Key Contributions}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Year} & \textbf{Milestone} \\
+\midrule
+2021 & CLIP shows that predicting which caption goes with which image can train transferable image representations from 400M image-text pairs~\cite{radford2021learning}. \\
+2021 & ALIGN demonstrates a simple dual-encoder contrastive setup at noisy alt-text scale, using over one billion image-text pairs~\cite{jia2021scaling}. \\
+2022 & Winoground exposes weak visio-linguistic compositionality in many image-text models~\cite{thrush2022winoground}. \\
+2022 & ARO formalizes attribute, relation, and order tests for bag-of-words behavior~\cite{yuksekgonul2022when}. \\
+2023 & OpenCLIP scaling-law work studies reproducible contrastive language-image scaling with public data and models~\cite{cherti2023reproducible}. \\
+2023 & SigLIP replaces the standard softmax contrastive objective with a pairwise sigmoid loss~\cite{zhai2023sigmoid}. \\
+2023 & DataComp turns multimodal dataset construction and filtering into an explicit benchmarked research problem~\cite{gadre2023datacomp}. \\
+2023 & MetaCLIP studies metadata-driven curation for language-image pretraining data~\cite{xu2023demystifying}. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{What this chapter covers.} We begin by asking why visual features are not enough. We then build the dual-encoder contrastive objective, show how it turns language into a query interface for images, and explain why data curation is part of the method. The second half studies the limits: global image-caption matching can be powerful and still fail attribute swaps, relation swaps, order sensitivity, and local phrase-region grounding. The chapter ends with a diagnostic ladder for deciding whether a multimodal error is an encoding failure, an alignment failure, an interface failure, or an evaluation artifact.
+
+
+%----------------------------------------------------------------------
+\section{Why Alignment Is Needed}
+\label{sec:ch24-why-alignment}
+
+Chapter~\ref{ch:visual-tokens-encoders} described the visual encoder as a function $f_v(I)$ that converts an image into features. If those features are strong enough to distinguish a cup from a plate, why do we need another chapter? Because a feature space can be visually useful without being linguistically addressable.
+
+A vision-only encoder is usually organized by the training signals it has seen: category labels, reconstruction loss, masked patches, self-distillation, segmentation masks, or other visual objectives. Those signals can produce powerful features, but they do not guarantee that the feature direction for a small red cup corresponds to the words ``small,'' ``red,'' and ``cup.'' A visual representation may know that two objects look similar without knowing that language treats them as different concepts; it may also separate two visual patterns that language groups under one name.
+
+\subsection{Visual Similarity Is Not Linguistic Meaning}
+
+Suppose a vision-only encoder places a white cup and a white candle close together because their local shapes and colors are similar. Suppose it places an espresso cup and a travel mug far apart because their shapes, scales, and contexts differ. This may be reasonable for some visual objectives. It is not enough for language queries.
+
+Alignment reorganizes the representation space so that linguistic queries retrieve semantically appropriate visual evidence. It teaches the model that captions, category names, attributes, and phrases are not just strings; they are addresses into a visual embedding space. A text query such as ``small cup on the left'' should land near images or regions that express that phrase, not merely near visually similar textures.
+
+\begin{tcolorbox}[colback=blue!5, colframe=blue!40, title=\textbf{Alignment as Semantic Addressing}]
+Vision-only pretraining can produce strong visual features. Cross-modal alignment gives those features names. It makes it possible to ask, in language, for ``a cup,'' ``a red object,'' or ``a table setting'' and compare that query to an image representation.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=blue!5, colframe=blue!40, title=\textbf{Alignment Is Semantic Addressing, Not Scene Understanding}]
+A text query can retrieve an image because alignment made the image searchable by language. That does not imply the model has built a complete scene representation. Searchability is weaker than grounded understanding.
+\end{tcolorbox}
+
+\subsection{The Caption-Level Supervision Signal}
+
+Most image-text alignment begins with paired data:
+\begin{quote}
+\texttt{image} $\longleftrightarrow$ \texttt{caption, alt-text, title, or surrounding text}.
+\end{quote}
+The caption is not a perfect annotation. It may omit small objects, mention background context, contain noise, or describe a commercial page rather than the image. But at scale it provides a weak supervision signal: these words and this image appeared together.
+
+For the table scene, a caption such as ``a table setting with plates, glasses, and a small cup'' teaches the model that the image belongs near text about tables, plates, glasses, and cups. It does not by itself teach exactly where the cup is, whether it is red or blue, or whether ``left of'' is satisfied. That distinction will become the central limitation in Section~\ref{sec:ch24-not-guarantee}.
+
+\begin{tcolorbox}[colback=gray!8, colframe=gray!40, title=\textbf{Cross-Chapter Echo: Evidence Before Meaning}]
+Chapter~\ref{ch:visual-tokens-encoders} asked whether the visual evidence survived tokenization. This chapter asks whether surviving evidence is connected to the right words. Encoding failure means the cup evidence is absent or blurred. Alignment failure means the evidence exists, but the language query does not retrieve or score it correctly.
+\end{tcolorbox}
+
+\begin{quickrecap}
+Cross-modal alignment is needed because visual feature spaces and linguistic meaning spaces are not automatically the same. Image-text pairs provide weak supervision that makes visual representations searchable by language, but caption-level supervision is coarser than local grounding. \textit{Next:} we turn this idea into the dual-encoder contrastive objective.
+\end{quickrecap}
+
+
+%----------------------------------------------------------------------
+\section{Dual Encoders and Contrastive Learning}
+\label{sec:ch24-dual-encoders}
+
+The canonical cross-modal alignment mechanism is the dual encoder. CLIP-style models use one encoder for images and another encoder for text, then train the two embeddings to agree for matched image-text pairs~\cite{radford2021learning}. ALIGN uses the same broad recipe at noisy alt-text scale~\cite{jia2021scaling}.
+
+\subsection{Two Encoders, One Similarity Space}
+
+Given a batch of $N$ paired examples $(I_i, c_i)$, compute normalized embeddings:
+\begin{align}
+z_i &= \operatorname{normalize}(f_v(I_i)), \\
+u_i &= \operatorname{normalize}(f_t(c_i)).
+\end{align}
+The image embedding $z_i$ and text embedding $u_i$ live in the same $D$-dimensional space. Their similarity is often a scaled dot product:
+\begin{equation}
+s_{ij} = \frac{z_i^\top u_j}{\tau}.
+\end{equation}
+The temperature $\tau$ controls the sharpness of the softmax distribution over candidates. A smaller $\tau$ makes the model more selective, increasing the penalty when the correct pair is not clearly above the negatives. In CLIP, the equivalent logit scale is learned rather than fixed~\cite{radford2021learning}.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/ch24/fig_contrastive_image_text_learning.png}
+  \caption{Contrastive image-text learning. A batch contains $N$ images and $N$ captions. The diagonal of the similarity matrix contains matched pairs; off-diagonal entries act as negatives. Training raises diagonal scores and lowers mismatched scores.}
+  \label{fig:ch24-contrastive-learning}
+\end{figure}
+
+\subsection{The Batch as an Implicit Classification Task}
+
+The similarity matrix $S \in \mathbb{R}^{N \times N}$ compares every image with every text. The diagonal entry $s_{ii}$ is the positive pair. The off-diagonal entries $s_{ij}$ for $i \neq j$ are negatives. The training objective asks each image to select its matching caption from the batch, and each caption to select its matching image.
+
+One common symmetric form is:
+\begin{align}
+\mathcal{L}_{I \rightarrow T}
+&= -\frac{1}{N}\sum_{i=1}^N
+\log
+\frac{\exp(s_{ii})}
+{\sum_{j=1}^N \exp(s_{ij})}, \\
+\mathcal{L}_{T \rightarrow I}
+&= -\frac{1}{N}\sum_{i=1}^N
+\log
+\frac{\exp(s_{ii})}
+{\sum_{j=1}^N \exp(s_{ji})}, \\
+\mathcal{L}
+&= \frac{1}{2}\left(\mathcal{L}_{I \rightarrow T} + \mathcal{L}_{T \rightarrow I}\right).
+\end{align}
+
+This is why contrastive image-text learning can scale without a fixed label set. The caption itself supplies supervision. Instead of predicting one of a thousand ImageNet classes, the model predicts which text belongs with which image in a batch drawn from web-scale data.
+
+\begin{tcolorbox}[colback=blue!5, colframe=blue!40, title=\textbf{Pause and Verify}]
+Suppose a batch contains $N=4$ image-text pairs. How many image-text similarities are computed, how many are positives, and how many are off-diagonal negatives?
+
+\medskip
+\textbf{Answer.} The matrix has $4 \times 4 = 16$ similarities. Four diagonal entries are positives. Twelve off-diagonal entries are negatives. In the image-to-text direction, each image chooses among four captions; in the text-to-image direction, each caption chooses among four images.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=blue!5, colframe=blue!40, title=\textbf{False Negatives in Contrastive Batches}]
+Off-diagonal pairs are treated as negatives, but real images and captions are many-to-many. A single image can have many valid captions, and a caption omitted from the paired text may still describe the image. Two table-setting images in the same batch may both contain cups and plates, even if only one caption is paired with each image. The contrastive loss can therefore push apart unpaired but semantically valid image-text combinations. Large-scale alignment remains powerful, but caption-level supervision is noisy in a way that especially affects fine-grained alignment and long-tail concepts.
+\end{tcolorbox}
+
+\subsection{Why Dual Encoders Scale}
+
+Dual encoders are attractive because image and text can be encoded independently. This matters operationally:
+
+\begin{itemize}[nosep,leftmargin=1.5em]
+  \item image embeddings can be precomputed for large search indexes;
+  \item text queries can be embedded at query time;
+  \item retrieval is a nearest-neighbor or dot-product search problem;
+  \item zero-shot classification becomes matching an image to label prompts;
+  \item the model does not need to jointly process every image-text candidate with expensive cross-attention.
+\end{itemize}
+
+The same independence is also a bottleneck. If image and text are summarized separately before comparison, the model may miss fine interactions such as ``red cup'' versus ``red plate.'' Cross-attention and fusion architectures address that kind of interaction more directly; Chapter~\ref{ch:visual-language-interface} studies those interfaces. Ch24 stays with alignment: how the shared space is learned, what it enables, and where it breaks.
+
+\begin{quickrecap}
+Dual encoders align images and text by raising similarity for matched pairs and lowering similarity for mismatches in the batch. The design scales because each modality can be encoded independently, but that same separation limits fine-grained interaction. \textit{Next:} we examine the capabilities this alignment unlocks.
+\end{quickrecap}
+
+
+%----------------------------------------------------------------------
+\section{What Alignment Enables}
+\label{sec:ch24-enables}
+
+Alignment turns language into a query interface for vision. Once images and texts live in a compatible embedding space, a phrase can retrieve images, an image can retrieve captions, and a class name can act like a classifier without retraining the visual encoder.
+
+\subsection{Zero-Shot Classification}
+
+For zero-shot classification, convert candidate labels into prompts:
+\begin{quote}
+\texttt{a photo of a \{class\}}
+\end{quote}
+Then encode the image and each class prompt, compute similarities, and choose the highest-scoring prompt:
+\begin{equation}
+\hat{y}
+= \arg\max_{k}
+\operatorname{sim}
+\left(
+f_v(I),
+f_t(\texttt{``a photo of a } y_k \texttt{''})
+\right).
+\end{equation}
+CLIP showed that natural language can reference learned visual concepts and support zero-shot transfer across many image classification datasets~\cite{radford2021learning}. The important shift is not just a new classifier head. The label set is written in language at inference time.
+
+For the running example, the model can compare the table image to prompts such as ``a photo of a cup,'' ``a photo of a plate,'' and ``a photo of a dog.'' If alignment is strong, the cup and plate prompts score above unrelated prompts. That is open-vocabulary recognition in its simplest form.
+
+\begin{tcolorbox}[colback=blue!5, colframe=blue!40, title=\textbf{Label Prompts Are Interfaces}]
+Zero-shot classification is prompt-based classification, not label-free classification. The template, class name, synonyms, and language choice can all change the score: ``cup,'' ``mug,'' and ``espresso cup'' are not guaranteed to behave identically. The prompt is an alignment interface, not a fixed classifier head.
+\end{tcolorbox}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/ch24/fig_language_visual_query_interface.png}
+  \caption{Language as a visual query interface. The same aligned embedding space supports zero-shot classification, image-to-text retrieval, and text-to-image retrieval by comparing image embeddings with prompt or caption embeddings.}
+  \label{fig:ch24-language-query-interface}
+\end{figure}
+
+\subsection{Image-Text Retrieval}
+
+Retrieval is the most direct use of a dual encoder. For text-to-image retrieval, embed the query and search for nearby image embeddings. For image-to-text retrieval, embed the image and search for nearby captions. Because image and text embeddings can be computed independently, retrieval systems can index millions or billions of items and answer queries with approximate nearest-neighbor search.
+
+This makes aligned embeddings useful beyond classification. They can power dataset search, duplicate detection, semantic filtering, caption matching, product search, content moderation workflows, and multimodal data curation. ALIGN and CLIP both demonstrate that the same basic alignment objective naturally supports cross-modal retrieval~\cite{jia2021scaling,radford2021learning}.
+
+\subsection{Open Vocabulary and Semantic Filtering}
+
+Traditional supervised classifiers tie recognition to a fixed label set. Cross-modal alignment loosens that tie. The user can write new labels, descriptive phrases, or prompts:
+\begin{quote}
+\texttt{a close-up photo of a red espresso cup} \\
+\texttt{a cluttered table with several glasses} \\
+\texttt{a plate left of a small cup}
+\end{quote}
+The model does not need a separately trained head for each phrase. It only needs the phrase embedding to land near matching image embeddings.
+
+The same mechanism can filter image-text training data. A CLIP-like model can score whether an image and caption seem semantically related, helping remove mismatches or select examples for later training. This creates a loop: aligned models help construct the datasets used to train stronger aligned models.
+
+\begin{tcolorbox}[colback=blue!5, colframe=blue!40, title=\textbf{Image-Level Similarity Is the Promise and the Limit}]
+Retrieval, zero-shot classification, and open-vocabulary recognition all rely on image-level similarity. That is powerful. It also means these capabilities can look strong even when the model is weak at word-region binding. Section~\ref{sec:ch24-not-guarantee} returns to this gap.
+\end{tcolorbox}
+
+\begin{quickrecap}
+Alignment enables language queries over visual embeddings: zero-shot classification, image-text retrieval, open-vocabulary recognition, and semantic filtering. These capabilities come from image-level similarity, which is useful but coarse. \textit{Next:} we study why data distribution is part of the alignment method.
+\end{quickrecap}
+
+
+%----------------------------------------------------------------------
+\section{Alignment Is a Data Problem}
+\label{sec:ch24-data-problem}
+
+The contrastive loss tells the model how to align. The image-text data distribution tells it what alignments exist. A model trained mostly on product photos learns different visual-language associations from a model trained on news images, memes, diagrams, medical scans, screenshots, or artwork. A model trained on captions that mention colors learns different attribute associations from one whose captions mostly say ``IMG\_4932'' or product IDs.
+
+\subsection{Captions Are Weak, Noisy Supervision}
+
+Web image-text pairs are abundant because images often appear with alt-text, titles, surrounding text, filenames, metadata, and captions. They are also noisy:
+
+\begin{itemize}[nosep,leftmargin=1.5em]
+  \item the text may describe the page rather than the image;
+  \item small objects may be omitted;
+  \item captions may mention only the most salient object;
+  \item rare concepts may appear too infrequently;
+  \item stereotypes and web biases may be repeated;
+  \item near-duplicates may dominate parts of the distribution;
+  \item language coverage may be uneven across regions and communities.
+\end{itemize}
+
+ALIGN's lesson is that scale can compensate for substantial noise in simple dual-encoder training~\cite{jia2021scaling}. That does not make the noise irrelevant. It means the data distribution becomes a central design object.
+
+\subsection{Data Curation Shapes the Alignment Space}
+
+DataComp makes this point explicit. Rather than treating the dataset as a hidden ingredient, it studies multimodal dataset design by asking participants to filter or construct data from a large candidate pool and evaluate the resulting CLIP-style models with a standardized training and evaluation setup~\cite{gadre2023datacomp}. MetaCLIP similarly argues that CLIP's data success depends heavily on curation, using metadata to produce a more balanced language-image pretraining distribution~\cite{xu2023demystifying}.
+
+The takeaway is not that there is one correct filter. It is that filtering, balancing, deduplication, caption coverage, and source selection are part of the algorithm. They decide which concepts receive dense supervision and which alignments remain weak.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/ch24/fig_data_shapes_alignment.png}
+  \caption{Data shapes alignment. Raw web pairs contain noisy captions, duplicates, missing attributes, and imbalanced concepts. Filtering and metadata curation change which visual-language associations become dense enough to learn.}
+  \label{fig:ch24-data-shapes-alignment}
+\end{figure}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+\textbf{Data issue} & \textbf{What it teaches} & \textbf{What it may miss} \\
+\midrule
+Generic captions & scene gist and common objects & attributes, counts, and relations \\
+Alt-text noise & robust coarse associations at scale & exact image content \\
+Concept imbalance & frequent web concepts & rare objects and communities \\
+Near duplicates & stable common patterns & diversity and long-tail coverage \\
+Metadata filtering & cleaner semantic pairs & useful examples not captured by metadata \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Boundary with Instruction Data}
+
+This chapter is about image-text pretraining data: paired images and text used to shape an embedding space. Chapter~\ref{ch:multimodal-data-instruction-tuning} studies a different data regime: VQA, instruction-following examples, conversations, grounding annotations, synthetic data, and assistant behavior. Alignment data makes images language-addressable. Instruction data teaches a system how to respond, explain, refuse, ask clarifying questions, and follow multimodal tasks.
+
+\begin{tcolorbox}[colback=orange!5, colframe=orange!60, title=\textbf{For Project~5: Alignment Data Notes}]
+When building a controlled VLM grounding benchmark, record whether the tested concept is likely to be caption-common or caption-rare.
+\begin{itemize}[nosep,leftmargin=1.5em]
+  \item ``table setting'' is likely common in image captions.
+  \item ``small red cup on the left of a plate'' is more compositional and less likely to appear exactly.
+  \item Attribute swaps and relation swaps test whether alignment goes beyond broad caption association.
+\end{itemize}
+\end{tcolorbox}
+
+\begin{quickrecap}
+Alignment is not only a loss function. The image-text data distribution determines which concepts, attributes, relations, languages, and biases are densely supervised. Models learn the caption distribution, not the world itself. \textit{Next:} we situate CLIP in a broader family of scalable alignment methods.
+\end{quickrecap}
+
+
+%----------------------------------------------------------------------
+\section{Scaling and Objective Variants}
+\label{sec:ch24-scaling-variants}
+
+CLIP is the canonical example, but cross-modal alignment is a family of scalable methods. Researchers vary the data source, model scale, objective, initialization, optimizer, and filtering strategy. The purpose of these variants is not to memorize names. They show which knobs control alignment quality: data scale, data curation, objective shape, and vision-side initialization.
+
+\subsection{Scale, Openness, and Reproducibility}
+
+OpenCLIP and related scaling-law work study contrastive language-image learning with public data and open models, making it possible to examine scaling behavior outside private training pipelines~\cite{cherti2023reproducible}. These studies reinforce a general lesson from earlier chapters: scaling can produce smooth improvements, but the training distribution matters. More examples are not automatically better if they add duplicates, noise, missing concepts, or biased coverage.
+
+EVA-CLIP highlights another lever: visual encoder initialization and training technique~\cite{sun2023eva}. If Chapter~\ref{ch:visual-tokens-encoders} taught that the visual encoder decides what evidence is represented, EVA-CLIP reminds us that alignment training inherits that vision-side foundation. A better visual backbone or initialization can change how efficiently image-text alignment learns.
+
+\subsection{Loss Variants}
+
+SigLIP replaces the standard softmax contrastive normalization with a pairwise sigmoid loss~\cite{zhai2023sigmoid}. Pedagogically, this matters because it shows that the core idea is broader than one exact loss. The aim is still to raise scores for matched pairs and lower scores for mismatches, but the training dynamics and batch-size dependence can differ.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+\textbf{Method family} & \textbf{What changed} & \textbf{Why it matters} \\
+\midrule
+CLIP & symmetric contrastive softmax & canonical image-text alignment recipe \\
+ALIGN & noisy alt-text scale & scale can compensate for substantial noise \\
+OpenCLIP & open data and reproducible scaling & public scaling studies and artifacts \\
+EVA-CLIP & visual initialization and training techniques & encoder quality affects alignment efficiency \\
+SigLIP & pairwise sigmoid objective & alternative objective and batch scaling behavior \\
+DataComp/MetaCLIP & data curation and balancing & data distribution becomes the method \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{What Should Stay Out of This Section}
+
+It is tempting to continue from contrastive alignment into full VLM architectures. Do not do that yet. A dual encoder produces comparable image and text embeddings. It does not by itself explain how a decoder-only LLM conditions on visual tokens, how a projector maps visual features into an LLM embedding space, or how cross-attention fuses images and text during generation. Those questions belong to Chapter~\ref{ch:visual-language-interface}.
+
+\begin{quickrecap}
+CLIP-style alignment is a family, not a single frozen recipe. Scale, data, objective choice, and visual encoder initialization all matter. Still, these methods mostly optimize image-text similarity, not full grounded reasoning. \textit{Next:} we make that limitation explicit.
+\end{quickrecap}
+
+
+%----------------------------------------------------------------------
+\section{What Alignment Does Not Guarantee}
+\label{sec:ch24-not-guarantee}
+
+Global alignment is not local grounding. A model can retrieve the right image for ``table setting'' while failing to bind ``red'' to the cup, ``left'' to the correct spatial relation, or ``two'' to the number of glasses. This is not a minor footnote. It is the central limitation of image-level contrastive alignment.
+
+\subsection{Image-Caption Matching Is Not Phrase-Region Grounding}
+
+Caption-level training says that an image and a sentence belong together. It usually does not mark:
+
+\begin{itemize}[nosep,leftmargin=1.5em]
+  \item where the cup is;
+  \item which object is red;
+  \item whether the cup is left of the plate;
+  \item how many cups are present;
+  \item which phrase corresponds to which region;
+  \item whether an omitted object is absent or merely unmentioned.
+\end{itemize}
+
+The model may learn a strong association between the whole image and the sentence ``a table setting with plates and cups.'' That does not prove it can localize the cup, distinguish red cup from blue cup, or compare left and right. The embedding may behave like a semantic summary rather than a grounded scene graph.
+
+To teach local grounding, the supervision has to become more local: region-caption pairs, phrase bounding boxes, referring-expression data, segmentation masks with language, or object-region contrastive learning. Chapter~\ref{ch:grounding-binding-visual-reasoning} will study these local supervision and evaluation issues in detail. The point here is narrower: image-level contrastive alignment alone is not enough.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/ch24/fig_global_alignment_local_grounding.png}
+  \caption{Global alignment versus local grounding. A model may correctly match the whole image to a broad caption while giving similar scores to hard negatives that swap color or relation. The image is searchable by language, but not every phrase is grounded in the right region.}
+  \label{fig:ch24-global-vs-local-grounding}
+\end{figure}
+
+\subsection{Compositional Failures}
+
+Several benchmarks sharpen this limitation. ARO tests attribution, relation, and order sensitivity, showing that many vision-language models can behave like bags of words: they recognize words but are weak at binding them into the right structure~\cite{yuksekgonul2022when}. Winoground constructs pairs of images and captions where the words are similar but the composition differs, exposing failures in visio-linguistic compositional reasoning~\cite{thrush2022winoground}. SugarCrepe adds a meta-evaluation warning: some compositionality benchmarks are hackable by language artifacts, so hard negatives must be fluent and controlled, and language-only baselines matter~\cite{hsieh2023sugarcrepe}.
+
+For the running example, compare:
+\begin{quote}
+\texttt{a small red cup on the left of a plate} \\
+\texttt{a small blue cup on the left of a plate} \\
+\texttt{a red plate on the left of a small cup}
+\end{quote}
+The words are mostly shared. The meaning changes through attribute binding and relation structure. A global embedding may score all three similarly if it mainly captures ``table,'' ``cup,'' ``plate,'' and ``red'' as unordered semantic evidence.
+
+\subsection{The Failure Attribution Boundary}
+
+When a VLM answers incorrectly, do not immediately blame reasoning. Ask which layer failed:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+\textbf{Symptom} & \textbf{Possible Ch24-level cause} & \textbf{Boundary check} \\
+\midrule
+Broad caption works, precise caption fails & global alignment without local binding & compare hard negatives \\
+Class prompt works, attribute prompt fails & object category aligned, attribute weak & attribute-swap captions \\
+Caption retrieval ignores small object & local phrase diluted in global embedding & crop alignment oracle \\
+Relation prompt fails & relation words not grounded compositionally & relation-swap captions \\
+Benchmark accuracy looks high & language artifacts or dataset bias & language-only negative control \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{quickrecap}
+Cross-modal alignment can learn strong semantic association while failing compositional grounding. Image-caption matching does not guarantee phrase-region grounding, attribute binding, counting, or spatial reasoning. \textit{Next:} we convert these distinctions into a diagnostic ladder.
+\end{quickrecap}
+
+
+%----------------------------------------------------------------------
+\section{Diagnostics for Cross-Modal Alignment}
+\label{sec:ch24-diagnostics}
+
+The audit question for this chapter is:
+\begin{quote}
+Did the encoded visual evidence align with the right words?
+\end{quote}
+This question sits between Ch23 and Ch25. If the evidence was never encoded, the problem is upstream. If the evidence is encoded and aligned but the LLM ignores it, the problem is downstream. Ch24 diagnostics isolate the middle layer.
+
+\subsection{The Alignment Diagnostic Ladder}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/ch24/fig_alignment_diagnostic_ladder.png}
+  \caption{A diagnostic ladder for cross-modal alignment. Start with broad retrieval and zero-shot tests, then move to hard negatives, crop oracles, cross-encoder checks, visual probes, and language-only controls.}
+  \label{fig:ch24-alignment-diagnostic-ladder}
+\end{figure}
+
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Image-text retrieval test.} Can the image retrieve its correct caption? Can the caption retrieve the image?
+  \item \textbf{Zero-shot classification test.} Does the correct class prompt beat distractor class prompts?
+  \item \textbf{Attribute-swap hard negatives.} Compare captions such as ``red cup and blue plate'' versus ``blue cup and red plate.''
+  \item \textbf{Relation-swap hard negatives.} Compare ``cup left of plate'' versus ``plate left of cup.''
+  \item \textbf{Caption order or compositional test.} Use the same words in different structures, following the spirit of Winoground and ARO.
+  \item \textbf{Crop alignment oracle.} If the full image fails but a crop containing the relevant object succeeds, the global embedding may have diluted local evidence.
+  \item \textbf{Cross-encoder verification.} If a fusion model that jointly processes image and text succeeds where a dual encoder fails, the bottleneck may be separate encoding before comparison. This is used here as a diagnostic oracle, not as the main architecture topic; Chapter~\ref{ch:visual-language-interface} studies such interfaces directly.
+  \item \textbf{Visual probe.} Test whether the visual features contain the relevant attribute or object information even when the aligned embedding fails.
+  \item \textbf{Language-only negative control.} If a text-only baseline can solve the benchmark without the image, the evaluation may contain language artifacts. This applies mainly to multiple-choice or caption-selection evaluations; retrieval and open-ended generation need different controls.
+\end{enumerate}
+
+\subsection{Separating Ch23, Ch24, and Ch25 Failures}
+
+For the small cup example:
+\begin{itemize}[nosep,leftmargin=1.5em]
+  \item If higher resolution or a crop makes the cup visible, Ch23 encoding was likely the bottleneck.
+  \item If the crop is visually clear but the phrase ``red cup'' does not beat ``blue cup,'' Ch24 alignment or binding is likely the bottleneck.
+  \item If a retrieval model scores the right phrase highly but a generative VLM ignores it, Ch25 interface or downstream generation may be the bottleneck.
+\end{itemize}
+
+\begin{tcolorbox}[colback=orange!5, colframe=orange!60, title=\textbf{For Project~5: Alignment Experiments}]
+Add alignment-specific tests to the controlled grounding benchmark:
+\begin{itemize}[nosep,leftmargin=1.5em]
+  \item full caption versus broad scene caption;
+  \item correct caption versus attribute-swapped negative;
+  \item correct caption versus relation-swapped negative;
+  \item full image versus crop phrase matching;
+  \item language-only baseline for any multiple-choice caption test.
+\end{itemize}
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=blue!5, colframe=blue!40, title=\textbf{Pause and Verify}]
+An image contains a red cup left of a blue plate. A model scores these captions almost equally:
+\begin{quote}
+\texttt{red cup left of blue plate} \\
+\texttt{blue cup left of red plate}
+\end{quote}
+but it strongly prefers both over \texttt{a dog in a park}. What does this suggest?
+
+\medskip
+\textbf{Answer.} Broad image-language alignment is working: the model recognizes tableware rather than dogs. Attribute binding is weak: it does not reliably connect red to cup and blue to plate.
+\end{tcolorbox}
+
+\begin{quickrecap}
+Alignment diagnostics move from broad retrieval to hard negatives, crop oracles, cross-encoder checks, probes, and language-only controls. The goal is not just to measure failure, but to locate it between encoding, alignment, interface, and evaluation bias. \textit{Next:} we summarize the alignment-is-not-grounding lesson.
+\end{quickrecap}
+
+
+%----------------------------------------------------------------------
+\section{Summary: The Alignment-Is-Not-Grounding Lesson}
+\label{sec:ch24-summary}
+
+Cross-modal alignment is the semantic bridge between visual encoders and language. It trains image and text encoders so that matching pairs are close and mismatched pairs are far. That bridge enables retrieval, zero-shot classification, open-vocabulary recognition, and semantic filtering. It is why a language phrase can act as a visual query.
+
+The durable lesson is more precise than ``CLIP works.'' Cross-modal alignment makes images searchable by language; it does not by itself make every word grounded in the right region. A model can know that an image is about a table setting while failing to bind ``red'' to the cup, ``left'' to the correct relation, or ``two'' to the right count.
+
+\begin{takeaways}
+\begin{itemize}[nosep,leftmargin=1.5em]
+  \item Vision-only features are not automatically language-addressable.
+  \item Dual encoders align image and text embeddings by contrasting matched pairs against mismatches.
+  \item Language prompts can become zero-shot classifiers and retrieval queries.
+  \item Alignment is shaped by data distribution, caption coverage, filtering, and concept frequency.
+  \item Global image-caption alignment is not the same as local phrase-region grounding.
+  \item Attribute swaps, relation swaps, crop oracles, and language-only controls are essential diagnostics.
+\end{itemize}
+\end{takeaways}
+
+\section*{Summary}
+
+\paragraph{What this chapter established.} Cross-modal alignment trains image and text representations into a shared space. The canonical dual-encoder recipe uses a similarity matrix over a batch of image-text pairs, treating diagonal entries as positives and off-diagonal entries as negatives. This simple idea scales to web data and enables language-driven visual retrieval and zero-shot transfer.
+
+\paragraph{The alignment-is-not-grounding lesson.} A queryable image embedding is not the same as grounded visual understanding. Image-level alignment can identify broad semantic correspondence while losing track of which word binds to which object, attribute, count, or relation.
+
+\paragraph{The Part V progression.} Chapter~\ref{ch:visual-tokens-encoders} asked whether the evidence survived as visual tokens. This chapter asked whether those tokens became searchable by the right words. Chapter~\ref{ch:visual-language-interface} asks whether a language model can use that evidence during generation.
+
+\paragraph{One sentence.} Cross-modal alignment makes images searchable by language, but it does not by itself make every word grounded in the right region.
+
+\paragraph{What comes next.} Chapter~\ref{ch:visual-language-interface} asks how aligned visual representations enter and condition an LLM. The next bottleneck is no longer whether image and text embeddings can be compared, but whether the language model receives, attends to, and uses the visual evidence during generation.
+
+\section*{Key Equations}
+
+\begin{align}
+z_i &= \operatorname{normalize}(f_v(I_i))
+\end{align}
+Image encoder output projected and normalized into the shared embedding space.
+
+\begin{align}
+u_i &= \operatorname{normalize}(f_t(c_i))
+\end{align}
+Text encoder output projected and normalized into the same shared space.
+
+\begin{align}
+s_{ij} &= \frac{z_i^\top u_j}{\tau}
+\end{align}
+Scaled similarity between image $i$ and text $j$.
+
+\begin{align}
+\hat{y}
+&= \arg\max_k \operatorname{sim}\left(f_v(I), f_t(q_k)\right)
+\end{align}
+Zero-shot classification as prompt matching, where $q_k$ is a class prompt.
+
+\section*{Key Readings}
+
+\begin{itemize}[leftmargin=1.5em]
+  \item Radford et al., ``Learning Transferable Visual Models From Natural Language Supervision''~\cite{radford2021learning}. Read for the canonical CLIP dual-encoder contrastive formulation and zero-shot transfer setup.
+  \item Jia et al., ``Scaling Up Visual and Vision-Language Representation Learning With Noisy Text Supervision''~\cite{jia2021scaling}. Read for the ALIGN lesson that noisy alt-text can support strong alignment at scale.
+  \item Cherti et al., ``Reproducible Scaling Laws for Contrastive Language-Image Learning''~\cite{cherti2023reproducible}. Read for public-data scaling studies and OpenCLIP-style reproducibility.
+  \item Zhai et al., ``Sigmoid Loss for Language Image Pre-Training''~\cite{zhai2023sigmoid}. Read for an objective variant that shows CLIP-style alignment is a family of methods.
+  \item Gadre et al., ``DataComp''~\cite{gadre2023datacomp} and Xu et al., ``Demystifying CLIP Data''~\cite{xu2023demystifying}. Read for the argument that data curation is a central part of alignment.
+  \item Yuksekgonul et al., ``When and why vision-language models behave like bags-of-words''~\cite{yuksekgonul2022when}, Thrush et al., ``Winoground''~\cite{thrush2022winoground}, and Hsieh et al., ``SugarCrepe''~\cite{hsieh2023sugarcrepe}. Read for compositionality failures and benchmark-audit lessons.
+\end{itemize}
+
+\flushbottom
