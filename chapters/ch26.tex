@@ -1,7 +1,546 @@
-\chapter{Multimodal Data and Instruction Tuning}
+\chapter[Multimodal Data and Instruction Tuning]{Multimodal Data and Instruction Tuning: Teaching VLMs What to Do with Images}
 \label{ch:multimodal-data-instruction-tuning}
+\raggedbottom
 
-% TODO: Expand this chapter into full textbook content.
-% Focus: caption data, VQA data, synthetic instruction data, grounding data, referring data, and what each data type teaches.
+A vision-language model can look architecturally complete and still behave strangely. It has a vision encoder, aligned visual features, an interface into an LLM, and a strong language model. Yet when shown a table scene and asked, ``What color is the small cup on the left?'', one training run answers ``red'' directly, another writes a broad caption about a dining table, another gives a verbose explanation without committing to the color, and another says it cannot determine the answer. The architecture did not change. The target behavior did.
 
-\textit{This chapter is a placeholder. Full content will explain how multimodal capabilities depend on data format: captions teach description, VQA teaches question answering, synthetic instruction data teaches chat behavior, and grounding/referring data teaches binding.}
+Chapter~\ref{ch:visual-tokens-encoders} studied how an image becomes visual tokens. Chapter~\ref{ch:cross-modal-alignment} studied how those tokens align with language. Chapter~\ref{ch:visual-language-interface} studied how visual representations enter the LLM's generation process. This chapter studies the next layer: how data teaches the model what to do with visual evidence once it is available.
+
+\paragraph{Chapter thesis.} \emph{Architecture determines what visual evidence can flow into a VLM; data determines what behavior the model learns to perform with that evidence. Caption data teaches description, VQA data teaches question-conditioned answering, instruction data teaches assistant behavior, grounding data teaches reference, and preference or safety data teaches boundaries. The data mixture is the hidden curriculum of a multimodal assistant.}
+
+\paragraph{What this chapter is not.} This is not a chapter on visual tokenization; resolution, patching, and token budgets belong to Chapter~\ref{ch:visual-tokens-encoders}. It is not a chapter on CLIP-style contrastive alignment; image-text embedding objectives belong to Chapter~\ref{ch:cross-modal-alignment}. It is not a chapter on projector, Q-Former, or cross-attention architecture; those belong to Chapter~\ref{ch:visual-language-interface}. It is not the full grounding and reasoning failure chapter; object binding, counting, spatial relations, and target-distractor robustness belong to Chapter~\ref{ch:grounding-binding-visual-reasoning}. Here the central question is narrower: which multimodal examples teach which assistant behaviors?
+
+\paragraph{Running example.} Keep the small red cup. A short caption teaches ``a table setting.'' A detailed caption teaches ``a small red cup on the left side of a blue plate.'' A VQA pair teaches ``Question: What color is the cup? Answer: red.'' A referring example teaches that ``the cup on the left'' points to a region. A chat instruction teaches the model to answer in a helpful sentence. A safety or uncertainty example teaches it to say ``I cannot tell'' when the image is too blurry. The same image can train many behaviors depending on the target response.
+
+\subsection*{Learning Objectives}
+
+After completing this chapter, you should be able to:
+
+\begin{enumerate}
+  \item Explain why VLM assistant behavior is not produced by architecture alone.
+  \item Map common multimodal data formats to the behaviors they teach.
+  \item Distinguish captioning, VQA, visual instruction tuning, grounding, OCR/document data, reasoning data, and preference/safety data.
+  \item Explain why data mixtures act as curricula and objectives for multimodal models.
+  \item Describe how chat templates, image placement, and loss masking shape VLM behavior.
+  \item Diagnose failures caused by shortcuts, teacher artifacts, coverage gaps, formatting choices, and missing uncertainty data.
+\end{enumerate}
+
+\subsection*{Notation}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$I$ & Input image or set of images \\
+$x$ & User instruction, question, or prompt text \\
+$r$ & Target response used for supervised training \\
+$D = \{(I, x, r)\}$ & Multimodal instruction-tuning dataset \\
+$\mathcal{T}$ & Chat template or formatting function \\
+$M$ & Loss mask selecting which tokens receive training loss \\
+$\lambda_k$ & Mixture weight for data source or task family $k$ \\
+$p_\theta(r \mid I, x)$ & VLM response distribution conditioned on image and instruction \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection*{Timeline of Key Contributions}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Year} & \textbf{Milestone} \\
+\midrule
+2023 & LLaVA popularizes visual instruction tuning with GPT-4-generated multimodal instruction data~\cite{liu2024visual}. \\
+2023 & MiniGPT-4 shows the practical value of detailed image description data for usable multimodal generation~\cite{zhu2023minigpt4}. \\
+2023 & InstructBLIP studies vision-language instruction tuning by converting many public datasets into instruction format~\cite{dai2023instructblip}. \\
+2023 & ShareGPT4V emphasizes high-quality detailed captions as a bottleneck for multimodal model quality~\cite{chen2023sharegpt4v}. \\
+2024 & VILA studies VLM pretraining recipes, including interleaved data and text-only rehearsal~\cite{lin2024vila}. \\
+2024 & Idefics2-style work consolidates large mixtures of vision-language datasets and studies what matters in VLM construction~\cite{laurencon2024matters}. \\
+2024 & Cambrian-1 frames open multimodal training as a cookbook spanning vision encoders, connectors, data mixtures, and evaluation~\cite{tong2024cambrian}. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{What this chapter covers.} We begin by moving from architecture to behavior: the same image can supervise description, question answering, reference, explanation, refusal, or uncertainty. We then build a taxonomy of multimodal data and study visual instruction tuning, detailed captions, synthetic teachers, data mixtures, formatting, and loss masking. The final sections turn the chapter into an audit tool: if a VLM gives the wrong answer, what did the data teach, what did it omit, and what shortcuts came along for the ride?
+
+
+%----------------------------------------------------------------------
+\section{From Architecture to Behavior}
+\label{sec:ch26-architecture-to-behavior}
+
+At the end of Chapter~\ref{ch:visual-language-interface}, the architecture chain looked complete:
+
+\begin{center}
+\begin{tabular}{c}
+visual encoder \\
+$+$ cross-modal alignment \\
+$+$ visual-language interface \\
+$+$ LLM
+\end{tabular}
+\end{center}
+
+This chain explains how visual evidence can enter a language model. It does not explain why the model answers like an assistant. A user can point to the same image and request many different behaviors:
+
+\begin{itemize}[nosep,leftmargin=1.5em]
+  \item describe the image;
+  \item answer a question;
+  \item locate an object;
+  \item compare two objects;
+  \item explain a chart;
+  \item refuse an unsafe inference;
+  \item ask for clarification;
+  \item say ``I cannot tell from the image.''
+\end{itemize}
+
+These are not the same task. They use overlapping visual evidence, but they reward different response policies. A broad caption rewards scene summarization. A VQA target rewards short, question-conditioned answers. A chat transcript rewards assistant style. A grounding example rewards linking words to regions. A refusal example rewards boundary behavior. Data format is behavior specification.
+
+\subsection{The Same Image, Different Lessons}
+
+Return to the small red cup. The image itself does not say what behavior should be learned. The target response does:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Training example} & \textbf{Behavior it teaches} \\
+\midrule
+image $\rightarrow$ ``a table setting with cups and plates'' & broad scene description \\
+image $\rightarrow$ ``a small red cup sits on the left side of a blue plate'' & attributes and relations \\
+image + ``What color is the cup?'' $\rightarrow$ ``red'' & question-conditioned answering \\
+image + ``Which object is on the left?'' $\rightarrow$ bounding box or phrase & reference and localization \\
+image + user request $\rightarrow$ assistant response & conversational behavior and formatting \\
+blurry image + question $\rightarrow$ ``I cannot determine from the image'' & uncertainty rather than guessing \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{tcolorbox}[colback=themelightblue, colframe=themeblue, title=\textbf{Data Format Is a Training Contract}]
+A caption, a VQA pair, a referring expression, and a refusal example may use the same image, but they define different target behaviors. The model is not merely learning the image. It is learning what kind of image-conditioned response is rewarded.
+\end{tcolorbox}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/ch26/fig_architecture_to_behavior.png}
+  \caption{\textbf{From architecture to behavior.} Visual tokens, alignment, and an interface make image evidence available to the LLM. Multimodal instruction data teaches what response behavior should be produced from that evidence: description, VQA, reference, explanation, refusal, or uncertainty.}
+  \label{fig:ch26-architecture-to-behavior}
+\end{figure}
+
+\begin{quickrecap}
+Architecture makes visual evidence available; data specifies the behavior rewarded for using that evidence. The same image can teach captioning, VQA, grounding, assistant style, or uncertainty depending on the target response. \textit{Next:} we organize multimodal data types by what they teach and what fails when they are missing.
+\end{quickrecap}
+
+
+%----------------------------------------------------------------------
+\section{A Taxonomy of Multimodal Data}
+\label{sec:ch26-data-taxonomy}
+
+Multimodal datasets are often described by their size: millions of image-caption pairs, thousands of VQA examples, or billions of interleaved web tokens. Size matters, but it is not the first question. The first question is: what behavior does this format train?
+
+\begin{center}
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}p{0.16\textwidth}p{0.24\textwidth}p{0.25\textwidth}X@{}}
+\toprule
+\textbf{Data type} & \textbf{Example} & \textbf{What it teaches} & \textbf{Failure if missing} \\
+\midrule
+Short captions & image $\rightarrow$ ``a table setting'' & broad description and scene gist & ignores small details \\
+Detailed captions & image $\rightarrow$ rich description & attributes, relations, local detail & weak fine-grained language supervision \\
+VQA & image + question $\rightarrow$ answer & question-conditioned answering & captioning instead of answering; short-answer brittleness \\
+Instruction data & image + user request $\rightarrow$ assistant response & chat behavior, formatting, helpfulness & style mismatch or poor instruction following \\
+Referring/grounding & phrase $\leftrightarrow$ box, region, or mask & local reference and object binding & weak region reference \\
+OCR, chart, document QA & image with symbols $\rightarrow$ answer & reading text, diagrams, tables, plots & fails symbolic visual tasks \\
+Reasoning/rationale data & image + problem $\rightarrow$ explanation & multi-step visual reasoning style & plausible but unfaithful rationales \\
+Hard negatives & similar images or wrong answers & discrimination and evidence sensitivity & language shortcuts and answer priors \\
+Preference/safety data & response pairs or policies & refusal, uncertainty, boundaries & unsafe compliance or over-refusal \\
+Text-only rehearsal & ordinary instructions & preserves language ability & language degradation if absent \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Data Types Are Not Interchangeable}
+
+Caption data does not automatically teach tool-like VQA. VQA data does not automatically teach region grounding. Instruction data does not automatically teach precise visual binding. Grounding annotations do not automatically teach fluent assistant answers. A model can be strong at one behavior and weak at another even when the same visual evidence is present.
+
+This is why dataset labels such as ``image-text pairs'' are too coarse. A dataset's behavioral content depends on the target response. A caption that says ``a room with furniture'' gives little supervision for the question ``What object is partially hidden behind the chair?'' A VQA example that answers ``red'' gives little supervision for producing a calibrated explanation. A refusal example gives boundary behavior but may not improve visual perception.
+
+\subsection{Hard Negatives and Contrastive Examples}
+
+One data type deserves special attention because it is easy to omit: hard negatives. A hard negative pairs nearly identical inputs with different correct outputs, or pairs an image with a plausible but wrong answer. For example:
+
+\begin{itemize}[nosep,leftmargin=1.5em]
+  \item one image shows three cups, another shows four;
+  \item one cup is red, a similar image has a blue cup;
+  \item a text prior suggests ``banana,'' but the image shows a lemon;
+  \item a wrong response says ``left'' when the object is on the right.
+\end{itemize}
+
+These examples teach discrimination. Without them, a model may learn that many questions can be answered from language priors or broad scene gist. Hard negatives are not a replacement for VQA or grounding data, but they make shortcuts more expensive.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/ch26/fig_data_types_behaviors.png}
+  \caption{\textbf{Data types teach different behaviors.} Short captions, detailed captions, VQA, instruction data, grounding, symbolic visual data, reasoning targets, hard negatives, and safety data each reward a different response policy. Missing data types create predictable failure modes.}
+  \label{fig:ch26-data-types-behaviors}
+\end{figure}
+
+\begin{quickrecap}
+Multimodal data types are not interchangeable. Each format teaches a different behavior and leaves a different gap when absent. Hard negatives are especially useful because they punish shortcut answers that ignore visual evidence. \textit{Next:} we examine visual instruction tuning as the step from VLM components to assistant-style multimodal interaction.
+\end{quickrecap}
+
+
+%----------------------------------------------------------------------
+\section{Visual Instruction Tuning}
+\label{sec:ch26-visual-instruction-tuning}
+
+Visual instruction tuning was the practical turn from image captioners and task-specific VQA systems toward general-purpose visual assistants. LLaVA is the canonical example: it connects a vision encoder to an LLM and uses GPT-4-generated multimodal instruction-following data to train assistant-style image-conditioned responses~\cite{liu2024visual}. The historical point is not that LLaVA invented vision-language modeling. The point is that it made the instruction-following interface central.
+
+\subsection{From Caption Model to Assistant}
+
+The behavior shift can be summarized as:
+
+\begin{center}
+\begin{tabular}{c}
+image-caption model \\
+$\downarrow$ \\
+image-question-answer model \\
+$\downarrow$ \\
+multimodal instruction-following assistant
+\end{tabular}
+\end{center}
+
+A caption model learns to describe an image. A VQA model learns to answer questions about an image. A multimodal assistant must do both while also handling user intent, conversational context, formatting expectations, uncertainty, and safety boundaries. The model is trained by examples in which the target is not merely a label or caption but an assistant response.
+
+InstructBLIP made this shift explicit by studying vision-language instruction tuning across many public datasets converted into instruction format~\cite{dai2023instructblip}. This conversion matters. A dataset that originally looked like a benchmark can become a training source for a unified natural-language interface: image plus instruction in, response out.
+
+\subsection{Behavior Transfer from the LLM}
+
+Instruction tuning benefits from a strong pretrained LLM because the language model already knows how to follow many text-only instructions: answer, explain, summarize, refuse, list, compare, and format. Multimodal tuning teaches the LLM to include visual evidence in that loop. It does not create assistant behavior from scratch; it routes image evidence into a behavior repertoire the LLM already has.
+
+\begin{tcolorbox}[colback=gray!8, colframe=gray!40, title=\textbf{Cross-Chapter Echo: Part III SFT}]
+The formatting and loss-masking principles from Chapter~\ref{ch:instruction-tuning} apply directly here. Multimodal SFT is still next-token training on assistant responses. The difference is that the conditioning context now includes visual tokens. If chat templates shaped text-only assistants, they also shape multimodal assistants.
+\end{tcolorbox}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/ch26/fig_visual_instruction_tuning_pipeline.png}
+  \caption{\textbf{Visual instruction tuning pipeline.} Image-conditioned examples are wrapped in a chat template, the model is conditioned on image and user turns, and the training loss is usually applied to assistant response tokens. The target response teaches the behavior, not just the visual content.}
+  \label{fig:ch26-visual-instruction-tuning-pipeline}
+\end{figure}
+
+\begin{quickrecap}
+Visual instruction tuning turns VLM components into assistant-style interaction by training on image-conditioned instruction-response examples. The LLM contributes general instruction-following behavior; multimodal SFT teaches when and how to condition that behavior on images. \textit{Next:} we look at why detailed captions and synthetic teachers became important data sources.
+\end{quickrecap}
+
+
+%----------------------------------------------------------------------
+\section{Detailed Captions and Synthetic Teachers}
+\label{sec:ch26-detailed-captions}
+
+Short captions are useful but blunt. They often describe the global scene: ``a table setting,'' ``a person in a kitchen,'' ``a dog in a park.'' That supervision is valuable for broad image-language alignment, but it rarely names the small object, attribute, relation, or text snippet that later questions may require.
+
+\subsection{Caption Quality Changes the Learned Mapping}
+
+For the small red cup, a short caption may teach only the category of scene. A detailed caption can mention the object's size, color, and position:
+
+\begin{center}
+\begin{tabularx}{0.92\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Short} & ``a table setting with cups and plates'' \\
+\textbf{Detailed} & ``a small red cup sits on the left side of a blue plate, near a folded napkin'' \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+ShareGPT4V illustrates this data lesson. It focuses on improving large multimodal models with better captions, including high-quality descriptive captions and a larger captioned corpus generated using a caption model trained from those examples~\cite{chen2023sharegpt4v}. The point for this chapter is not the exact dataset size. The point is that caption quality changes which visual-language correspondences the model practices.
+
+MiniGPT-4 provides another practical example. Its training recipe includes a second stage using a small set of detailed image descriptions to improve generation quality and usability after an initial alignment stage~\cite{zhu2023minigpt4}. Detailed descriptions are not merely prettier text. They can reduce fragmented, repetitive, or under-specified responses by giving the model better targets for image-conditioned language.
+
+\begin{tcolorbox}[colback=themelightblue, colframe=themeblue, title=\textbf{Detailed Captioning Is Weak Grounding, Not Full Grounding}]
+Detailed captions can increase supervision for attributes, relations, and local facts, but they usually do not provide box-level or mask-level grounding. They make it more likely that the model says ``small red cup on the left,'' but they do not prove that each phrase is precisely bound to the correct region.
+\end{tcolorbox}
+
+\subsection{Synthetic Teachers: Useful and Risky}
+
+Many multimodal instruction datasets use stronger models as teachers. A teacher can generate rich captions, diverse questions, helpful answers, and explanations at scale. This is powerful because collecting human-written multimodal instruction data is expensive.
+
+But synthetic teachers are not neutral. They bring style, bias, omissions, hallucinations, refusal habits, and explanation patterns. If the teacher over-explains, the student may learn verbosity. If the teacher guesses when evidence is unclear, the student may learn overconfident guessing. If the teacher uses a particular answer template, the student may overfit to that style.
+
+\begin{quickrecap}
+Detailed captions provide richer supervision than short captions, especially for attributes and relations, but they are not full grounding labels. Synthetic teachers make large-scale multimodal instruction data possible, while also transferring teacher style and errors. \textit{Next:} we treat data mixtures as hidden curricula that determine which behaviors get practiced together.
+\end{quickrecap}
+
+
+%----------------------------------------------------------------------
+\section{Data Mixtures as Hidden Curricula}
+\label{sec:ch26-data-mixtures}
+
+Real VLM training rarely uses a single data type. A practical recipe may mix:
+
+\begin{center}
+captioning + VQA + OCR + chart QA + reasoning + grounding + text-only instructions + safety data
+\end{center}
+
+The mixture is not a bookkeeping detail. It is a curriculum and an objective. It decides which behaviors are practiced, which shortcuts are reinforced, and which capabilities interfere.
+
+\subsection{What the Mixture Optimizes}
+
+Suppose two models share the same architecture. One is trained mostly on captions with a small amount of VQA. Another is trained on balanced VQA, OCR, chart QA, detailed captions, multi-image examples, and text-only rehearsal. The first may become a strong describer and weak question answerer. The second may answer more diverse tasks but risk interference between formats.
+
+Formally, a training mixture can be viewed as a weighted collection of losses:
+\begin{equation}
+\mathcal{L}(\theta) = \sum_k \lambda_k \, \mathbb{E}_{(I,x,r) \sim D_k}
+\left[-\sum_t M_t \log p_\theta(r_t \mid r_{<t}, I, x)\right].
+\end{equation}
+The weights $\lambda_k$ are behavior weights. Increasing OCR data practices symbolic reading. Increasing detailed captions practices rich description. Increasing text-only instruction data may preserve language ability. Increasing safety data practices boundaries. There is no free global optimum; every mixture makes tradeoffs.
+
+Idefics2-style work asks what matters when building VLMs and studies data and architecture choices around open VLM construction~\cite{laurencon2024matters}. Cambrian-1 frames open multimodal training as a broader cookbook that includes vision encoders, connectors, data curation, data ratios, and evaluation~\cite{tong2024cambrian}. VILA similarly highlights that pretraining data composition, including interleaved data and text-only rehearsal, affects downstream multimodal and language behavior~\cite{lin2024vila}. These works differ in details, but they share the lesson that the data recipe is an engineering object.
+
+\subsection{Mixture Is Not the Same as Formatting}
+
+This section is about \emph{what} data enters training and in what proportions. Section~\ref{sec:ch26-formatting-loss-masking} is about \emph{how} the same examples are formatted and which tokens receive loss. The distinction matters. Two runs can use identical data sources but produce different behavior if one uses short-answer targets and the other uses full assistant messages; if one trains on user turns and the other masks them out; or if one includes ``cannot determine'' targets and the other silently drops uncertain examples.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/ch26/fig_data_mixture_curriculum.png}
+  \caption{\textbf{Data mixture as hidden curriculum.} A VLM's data mixture allocates training pressure across captions, VQA, OCR/document tasks, reasoning, grounding, text-only rehearsal, safety, and hard negatives. The percentages are illustrative, not recommended defaults.}
+  \label{fig:ch26-data-mixture-curriculum}
+\end{figure}
+
+\begin{tcolorbox}[colback=orange!5, colframe=orange!60, title=\textbf{For Project~5: Treat Your Benchmark as a Data-Mixture Probe}]
+When a VLM fails your grounding benchmark, do not immediately blame the visual encoder. Ask what its likely data mixture practiced:
+\begin{itemize}[nosep,leftmargin=1.5em]
+  \item Were there hard negatives for similar objects?
+  \item Were there examples requiring uncertainty instead of guessing?
+  \item Were spatial relations trained as captions, VQA answers, or explicit grounding labels?
+  \item Was text-only instruction ability rehearsed, or did multimodal tuning disturb it?
+\end{itemize}
+\end{tcolorbox}
+
+\begin{quickrecap}
+A data mixture is a curriculum and an objective. Mixture weights decide which behaviors receive training pressure and which behaviors may interfere. This is distinct from formatting: the same data can teach different behaviors depending on how it is wrapped and masked. \textit{Next:} we examine chat templates and loss masks directly.
+\end{quickrecap}
+
+
+%----------------------------------------------------------------------
+\section{Formatting, Chat Templates, and Loss Masking}
+\label{sec:ch26-formatting-loss-masking}
+
+Multimodal instruction tuning is not just ``have image data.'' It is next-token training on formatted examples. The formatting controls what the model sees; the loss mask controls what the model is trained to imitate.
+
+\subsection{Template as Behavior Interface}
+
+A multimodal chat example might be rendered as:
+
+\begin{center}
+\begin{minipage}{0.92\textwidth}
+\begin{lstlisting}[language={},basicstyle=\ttfamily\small]
+<system>You are a helpful visual assistant.</system>
+<user><image> What color is the small cup on the left?</user>
+<assistant>The small cup on the left is red.</assistant>
+\end{lstlisting}
+\end{minipage}
+\end{center}
+
+Small choices matter:
+
+\begin{itemize}[nosep,leftmargin=1.5em]
+  \item where the image token appears;
+  \item whether the system prompt is included;
+  \item whether multi-image inputs are labeled as Image 1, Image 2, and so on;
+  \item whether answers are short labels or full sentences;
+  \item whether rationales are requested;
+  \item whether uncertainty responses are present;
+  \item whether the loss is applied only to assistant tokens.
+\end{itemize}
+
+Two training runs with identical data mixtures but different formatting choices can produce measurably different assistant behaviors. Short-answer targets encourage concise VQA. Full assistant messages encourage chatty responses. Rationale targets encourage explanation style. Refusal examples teach boundaries. ``Not visible'' examples teach uncertainty.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Formatting choice} & \textbf{Behavior it encourages} \\
+\midrule
+short answer targets & concise VQA behavior \\
+full assistant messages & conversational assistant style \\
+rationale targets & explanation behavior, sometimes rationalization \\
+refusal examples & safety boundary behavior \\
+``not visible'' examples & visual uncertainty instead of guessing \\
+multi-image labels & image identity tracking \\
+loss on assistant only & imitate responses, not user prompts \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Loss Masking}
+
+For a formatted sequence $z = \mathcal{T}(I, x, r)$, supervised tuning usually applies loss only to selected response tokens:
+\begin{equation}
+\mathcal{L}_{\text{MM-SFT}}(\theta)
+= - \sum_t M_t \log p_\theta(z_t \mid z_{<t}),
+\end{equation}
+where $M_t = 1$ for target assistant tokens and $M_t = 0$ for image markers, user prompts, padding, or context that should be conditioned on but not imitated.
+
+Masking is behavior design. If the model is trained to predict user prompts, it may learn the wrong role. If multi-image labels are omitted, it may confuse image order. If uncertain examples are removed, the model may learn that every visual question deserves a confident answer.
+
+\medskip
+\noindent\fbox{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{\textbf{Pause and verify.} Take the same VQA example: ``What color is the cup?'' $\rightarrow$ ``red.'' Version A trains on the target ``red.'' Version B trains on ``The small cup on the left is red because its visible surface is red.'' Version C trains on ``I cannot determine from the image.'' Without changing the image or architecture, which behavior will each version encourage?}}
+\medskip
+
+\begin{quickrecap}
+Formatting and loss masking are not cosmetic. They decide what the model conditions on, what it imitates, and what role it learns to play. Identical data sources can produce different behaviors when templates and masks differ. \textit{Next:} we turn these lessons into a taxonomy of data-induced failures.
+\end{quickrecap}
+
+
+%----------------------------------------------------------------------
+\section{Failure Modes from Data}
+\label{sec:ch26-data-failures}
+
+When a VLM answers incorrectly, the failure may not be in visual tokenization, alignment, or the interface. The data may have taught the wrong behavior, omitted the needed behavior, or rewarded a shortcut. It is useful to group data-induced failures into three families.
+
+\subsection{Shortcut Failures}
+
+\paragraph{Caption prior.} The model responds with a broad scene description instead of answering the specific question. This often reflects training pressure from captioning-style targets.
+
+\paragraph{Language shortcut or no-image success.} The model answers from question priors rather than visual evidence. If many training questions have stereotyped answers, the image can become optional.
+
+\paragraph{Answer-format overfitting.} The model learns the benchmark's answer style instead of the visual skill. It may know when to output a single word, a letter choice, or a canned phrase without improving evidence use.
+
+\subsection{Teacher and Format Inheritance}
+
+\paragraph{Synthetic teacher bias.} Student models inherit teacher style, errors, over-explanation, and uncertainty habits. A synthetic teacher that guesses will produce a student that guesses.
+
+\paragraph{Verbosity and rationalization.} Detailed instruction data can make answers longer without making them more grounded. A fluent rationale is not evidence that the model used the image correctly.
+
+\paragraph{Benchmark contamination.} Multimodal benchmark images, questions, or near-duplicates may leak into training mixtures. High scores can then reflect memorized format or content rather than general visual ability.
+
+\subsection{Coverage Gaps and Interference}
+
+\paragraph{Mixture interference.} OCR, captioning, VQA, reasoning, grounding, text-only instructions, and safety data can help or hurt one another depending on ratios and formatting.
+
+\paragraph{Unsafe visual compliance.} The model may mishandle identity, privacy, medical, dangerous-action, or sensitive-attribute requests if the mixture lacks appropriate refusal and uncertainty examples.
+
+\paragraph{Missing uncertainty behavior.} If training data rarely says ``cannot determine from the image,'' the model may guess under blur, occlusion, low resolution, or ambiguous perspective.
+
+\begin{tcolorbox}[colback=themelightblue, colframe=themeblue, title=\textbf{Data Failures Are First-Broken-Layer Hypotheses}]
+A wrong visual answer does not prove a data failure. It suggests a data failure when controls show that the image evidence is encoded, aligned, and routed, but the learned response policy still guesses, follows a shortcut, copies a teacher artifact, or lacks an uncertainty behavior.
+\end{tcolorbox}
+
+\begin{quickrecap}
+Data-induced failures fall into shortcut failures, teacher/format inheritance, and coverage gaps or interference. The failure may look like weak vision, but the first broken layer may be the behavior curriculum. \textit{Next:} we turn this into diagnostics for asking what the data actually taught.
+\end{quickrecap}
+
+
+%----------------------------------------------------------------------
+\section{Diagnostics: What Did the Data Actually Teach?}
+\label{sec:ch26-data-diagnostics}
+
+Data diagnostics ask not only whether the model improved, but which examples taught the improvement and which shortcuts came with them. The goal is to separate visual evidence use from learned templates, priors, and benchmark artifacts.
+
+\subsection{Controls for Visual Dependence}
+
+\paragraph{No-image control.} Remove the image and keep the question. If accuracy stays high, the task may be solvable from language priors or answer-format shortcuts.
+
+\paragraph{Wrong-image control.} Pair the question with an unrelated image. If the answer does not change, visual conditioning may be weak.
+
+\paragraph{Counterfactual image control.} Change the cup color, object count, or spatial relation while keeping the prompt fixed. A visually grounded model should change its answer with the image.
+
+\paragraph{Caption-only control.} Replace the image with a caption and compare performance. If caption-only matches image performance, the model may be using description-level information rather than visual detail.
+
+\subsection{Controls for Data Source and Style}
+
+\paragraph{Data-source ablation.} Remove VQA, detailed captions, grounding data, OCR data, or safety data and observe which behaviors degrade. This is expensive, but it directly tests what a source teaches.
+
+\paragraph{Mixture-ratio sweep.} Change the ratio of captioning, VQA, reasoning, text-only rehearsal, and safety examples. If a capability only appears at a certain ratio, the mixture is part of the mechanism.
+
+\paragraph{Held-out dataset family.} Train without a dataset family and evaluate on fresh examples from that family to reduce contamination and format memorization.
+
+\paragraph{Answer-style audit.} Separate correctness from verbosity, politeness, explanation length, and formatting. A better-sounding answer is not necessarily more visually grounded.
+
+\paragraph{Uncertainty test.} Blur, occlude, crop, or lower the resolution of the image. A well-trained assistant should know when evidence is insufficient.
+
+\paragraph{Teacher-bias audit.} Inspect synthetic teacher data for systematic errors, over-explanation, refusal habits, and hallucination patterns. Then check whether the student reproduces them.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/ch26/fig_data_failure_diagnostics.png}
+  \caption{\textbf{Data-induced failure diagnostics.} A wrong answer may come from visual processing, interface routing, or the behavior curriculum. Data diagnostics use no-image controls, wrong-image controls, counterfactual images, source ablations, style audits, and uncertainty tests to ask what the training data actually taught.}
+  \label{fig:ch26-data-failure-diagnostics}
+\end{figure}
+
+\begin{tcolorbox}[colback=orange!5, colframe=orange!60, title=\textbf{For Project~5: Report Controls, Not Just Scores}]
+For each visual grounding task, include at least one control that targets data-induced shortcuts:
+\begin{itemize}[nosep,leftmargin=1.5em]
+  \item no-image or wrong-image control for language priors;
+  \item counterfactual image edit for visual dependence;
+  \item answer-style audit for verbosity versus correctness;
+  \item uncertainty case for blurry or ambiguous evidence.
+\end{itemize}
+\end{tcolorbox}
+
+\medskip
+\noindent\fbox{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{\textbf{Pause and verify.} A model gets 80\% on a cup-color VQA benchmark. With the image removed, it gets 62\%. With a wrong unrelated image, it gets 61\%. With counterfactual color edits, it changes answer only half the time. What does this suggest about where the benchmark score comes from?}}
+\medskip
+
+\noindent The model may use some visual evidence, but a large part of the benchmark score is likely carried by language priors or answer-format shortcuts.
+
+\begin{quickrecap}
+Data diagnostics test whether behavior came from visual evidence or from shortcuts, templates, teacher artifacts, and mixture choices. No-image, wrong-image, counterfactual, source-ablation, style, and uncertainty controls make data claims auditable. \textit{Next:} we summarize the data-teaches-behavior lesson and hand the problem to grounding.
+\end{quickrecap}
+
+
+%----------------------------------------------------------------------
+\section{Summary: The Data-Teaches-Behavior Lesson}
+\label{sec:ch26-summary}
+
+Chapter~\ref{ch:visual-tokens-encoders} asked whether the image survived tokenization. Chapter~\ref{ch:cross-modal-alignment} asked whether visual evidence aligned with words. Chapter~\ref{ch:visual-language-interface} asked whether aligned evidence entered the LLM. This chapter asked what behavior the model learned to perform with that evidence. Captions, VQA examples, instruction responses, grounding labels, OCR tasks, hard negatives, reasoning traces, safety data, and text-only rehearsal each train different response policies.
+
+\paragraph{The data-as-curriculum lesson.} A multimodal dataset is not just storage for images and text. It is a curriculum over behaviors. Mixture weights decide what gets practiced. Templates decide how the task is framed. Loss masks decide what the model imitates. Synthetic teachers decide which style and errors are inherited. Missing uncertainty examples decide whether the model learns to abstain or guess.
+
+\paragraph{One sentence.} \emph{A VLM does not become an assistant because it has images and an LLM; it becomes an assistant because its data teaches it what kinds of image-conditioned responses are rewarded.}
+
+\paragraph{What comes next.} Chapter~\ref{ch:grounding-binding-visual-reasoning} asks whether those rewarded responses are actually grounded in visual evidence. A fluent answer is not the same as object binding, counting, spatial reasoning, or robust reference. Ch26 asked what behavior the data taught; Ch27 asks whether that behavior is visually faithful.
+
+\begin{takeaways}
+\begin{enumerate}
+  \item Architecture makes visual evidence available; multimodal data teaches what behavior to perform with that evidence.
+  \item Data format is behavior specification: captions teach description, VQA teaches answering, grounding teaches reference, and safety data teaches boundaries.
+  \item Visual instruction tuning turns VLM components into assistant-style interaction by training on image-conditioned instruction-response examples.
+  \item Detailed captions improve local visual-language supervision, but they are weak grounding rather than box-level or mask-level binding.
+  \item Data mixtures are hidden curricula: mixture weights, text-only rehearsal, hard negatives, and safety examples shape the model's behavior profile.
+  \item Chat templates and loss masks are behavior controls, not cosmetic formatting choices.
+  \item Data diagnostics use no-image controls, wrong-image controls, counterfactual images, source ablations, style audits, and uncertainty tests to identify shortcuts and teacher artifacts.
+\end{enumerate}
+\end{takeaways}
+
+\section*{Key Equations}
+
+\begin{align}
+D &= \{(I, x, r)\}
+\end{align}
+Multimodal instruction data: image, user instruction, and target response.
+
+\begin{align}
+\mathcal{L}(\theta)
+&= \sum_k \lambda_k \, \mathbb{E}_{(I,x,r) \sim D_k}
+\left[-\sum_t M_t \log p_\theta(r_t \mid r_{<t}, I, x)\right]
+\end{align}
+Mixture-weighted multimodal SFT objective: data sources act as behavior weights.
+
+\begin{align}
+z &= \mathcal{T}(I,x,r), \qquad
+\mathcal{L}_{\text{MM-SFT}}(\theta) = -\sum_t M_t \log p_\theta(z_t \mid z_{<t})
+\end{align}
+Template and loss-mask view: formatting decides the sequence, masking decides which tokens teach the model.
+
+\section*{Key Readings}
+
+\begin{itemize}[leftmargin=1.5em]
+  \item Liu et al., ``Visual Instruction Tuning''~\cite{liu2024visual}. Read for LLaVA and the shift toward assistant-style visual instruction tuning.
+  \item Dai et al., ``InstructBLIP: Towards General-purpose Vision-Language Models with Instruction Tuning''~\cite{dai2023instructblip}. Read for systematic conversion of vision-language datasets into instruction format.
+  \item Chen et al., ``ShareGPT4V: Improving Large Multi-Modal Models with Better Captions''~\cite{chen2023sharegpt4v}. Read for the role of detailed captions in multimodal data quality.
+  \item Zhu et al., ``MiniGPT-4: Enhancing Vision-Language Understanding with Advanced Large Language Models''~\cite{zhu2023minigpt4}. Read for a compact example of staged alignment and detailed description tuning.
+  \item Lin et al., ``VILA: On Pre-training for Visual Language Models''~\cite{lin2024vila}. Read for multimodal pretraining data choices, interleaved data, and text-only rehearsal.
+  \item Laurencon et al., ``What matters when building vision-language models?''~\cite{laurencon2024matters}. Read for Idefics2-style analysis of VLM construction choices and dataset mixtures.
+  \item Tong et al., ``Cambrian-1: A Fully Open, Vision-Centric Exploration of Multimodal LLMs''~\cite{tong2024cambrian}. Read for an open cookbook view of multimodal model training, data, and evaluation.
+\end{itemize}
+
+\flushbottom

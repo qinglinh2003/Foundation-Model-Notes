@@ -299,7 +299,7 @@ For a 7B model, this means four model-sized objects in memory---naively $4 \time
 
 This is why Chapter~\ref{ch:peft} exists: with LoRA, the policy uses the SFT base plus a small adapter, the reference \emph{is} the same base (no extra cost), the value model can share the reward model's base with its own adapter, and peak memory drops to a fraction of the naive estimate. In the driving analogy from this chapter's opening: PEFT lets you practice driving with all four participants (driver, instructor, examiner, navigator) present in a compact car instead of requiring a bus.
 
-\begin{tcolorbox}[colback=blue!5, colframe=blue!40, title=\textbf{Worked Example: One PPO Step}]
+\begin{tcolorbox}[colback=themelightblue, colframe=themeblue, title=\textbf{Worked Example: One PPO Step}]
 Suppose your 3B Project~3 model receives the prompt:
 
 \medskip
@@ -450,7 +450,7 @@ This result has a practical implication: \textbf{more optimization is not always
   \item \textbf{Human evaluation checkpoints.} Periodically evaluate the policy with human raters, not just the reward model. If human ratings plateau while reward scores keep rising, stop training.
 \end{enumerate}
 
-\begin{tcolorbox}[colback=blue!5, colframe=blue!40, title=\textbf{Is Reward Hacking a Bug or a Feature?}]
+\begin{tcolorbox}[colback=themelightblue, colframe=themeblue, title=\textbf{Is Reward Hacking a Bug or a Feature?}]
 Reward hacking is often framed as a failure of the training procedure. But it can also be seen as a \emph{success} of the optimizer and a failure of the \emph{specification}: the policy is doing exactly what you asked it to do---maximizing the reward signal---and the problem is that your reward signal does not perfectly capture what you want.
 
 This reframing matters because it shifts the engineering effort from ``fix the optimizer'' to ``improve the specification.'' Better reward models, better data, and more careful objective design are ultimately more effective than RL-side patches. The KL constraint buys time---it limits how far the policy can exploit the specification error---but it does not fix the underlying problem.

@@ -315,7 +315,7 @@ Dettmers et al.\ reported that QLoRA with NF4 produced instruction-tuned models 
 
 But this does not generalize to all tasks. When the fine-tuning objective requires the model to encode \emph{new information} not present in the pretrained weights---domain-specific knowledge injection, new language acquisition, or specialized factual recall---the 4-bit quantization of the base introduces a floor on representational fidelity. The frozen base cannot represent certain fine-grained weight distinctions that full-precision fine-tuning would preserve. In these settings, full fine-tuning or higher-precision LoRA (bf16 base + LoRA) may outperform QLoRA.
 
-\begin{tcolorbox}[colback=blue!5, colframe=blue!60, title=\textbf{Does 4-bit Quantization Throw Away What Fine-Tuning Needs?}]
+\begin{tcolorbox}[colback=themelightblue, colframe=blue!60, title=\textbf{Does 4-bit Quantization Throw Away What Fine-Tuning Needs?}]
 The right answer is task-dependent. For instruction tuning, the adapter mostly needs to redirect behavior already encoded in the base model, so a high-quality 4-bit representation is often enough. For knowledge injection, the exact numerical details of the base weights can matter more: the task is asking the model to store or retrieve information the base does not already organize well.
 
 \medskip

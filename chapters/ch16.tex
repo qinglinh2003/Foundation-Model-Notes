@@ -102,7 +102,7 @@ Verifiable does not mean perfect. A verifier checks what it is designed to check
 
 The race-timing analogy is useful here. A stopwatch is more objective than a driving instructor's opinion, but it does not tell you whether the driver followed every safety rule unless the track instrumentation checks those rules. Objective measurement shifts the problem from label noise to instrumentation design.
 
-\begin{tcolorbox}[colback=blue!5, colframe=blue!40, title=\textbf{Verifiable Reward Moves the Hard Problem, Not Solves It}]
+\begin{tcolorbox}[colback=themelightblue, colframe=themeblue, title=\textbf{Verifiable Reward Moves the Hard Problem, Not Solves It}]
 It is tempting to see verifiable reward as alignment without the proxy problem. It is not. It is a shift in where the specification challenge lives. In RLHF, the hard problem is \emph{modeling preferences}: the reward model must approximate human judgment, and it fails when the policy leaves the training distribution. In reasoning RL, the hard problem is \emph{specifying coverage}: the verifier correctly checks what it checks, but it checks nothing else. A model that passes every math test may still be unhelpful, dishonest, or unsafe. A model that passes every unit test may exploit edge cases the tests do not cover.
 
 The strategic question is not ``is the reward real?'' but ``what does this reward not measure?'' RLHF has specification risk in the reward model. Reasoning RL has specification risk in the task boundary. Both need the same engineering discipline: monitor what the optimizer is actually doing, not just the score it achieves.
@@ -249,7 +249,7 @@ This is the critic-free counterpart to the value model in Chapter~\ref{ch:rl-fou
 \textbf{Pause and verify.}\quad Your 3B model samples $G=4$ responses to the same math prompt. Verifier rewards are $[1,0,1,0]$. The group mean is $\bar{r}=0.5$ and the standard deviation is $0.5$, so the advantages are $[+1,-1,+1,-1]$. Now suppose rewards are $[1,1,1,0]$. The mean is $0.75$ and the standard deviation is about $0.43$, so the correct responses get advantages around $+0.58$ and the failed response gets about $-1.73$. \emph{The single failure becomes highly informative because it is worse than the group on the same prompt.}
 }}
 
-\begin{tcolorbox}[colback=blue!5, colframe=blue!40, title=\textbf{Worked Example: One GRPO Step on Math}]
+\begin{tcolorbox}[colback=themelightblue, colframe=themeblue, title=\textbf{Worked Example: One GRPO Step on Math}]
 \textbf{Prompt}: ``What is $7 \times 8 + 3$?''
 
 \textbf{Step 1: Sample.} Your 3B model generates $G=4$ responses at temperature 0.8:

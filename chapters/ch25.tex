@@ -1,7 +1,594 @@
-\chapter{The Visual-Language Interface}
+\chapter[The Visual-Language Interface]{The Visual-Language Interface: Connecting Vision Encoders to LLMs}
 \label{ch:visual-language-interface}
+\raggedbottom
 
-% TODO: Expand this chapter into full textbook content.
-% Focus: projector, Q-Former, cross-attention, visual prefix, interleaved tokens, early fusion, late fusion, frozen LLMs, and jointly trained VLMs.
+A vision-language model is given a table photograph and the question ``What color is the small cup on the left?'' Diagnostic probes suggest that the visual encoder still contains local evidence for the cup. A crop or region-level alignment probe suggests that the phrase ``small red cup'' matches the relevant image region. Yet the model answers ``blue.'' A text oracle test reduces the likelihood of a pure language failure: when the same LLM receives the sentence ``The small cup on the left is red,'' it answers correctly. Under these diagnostics, the most plausible first broken layer is not the visual encoder, not the alignment probe, and not the language-only capability. It is the channel between them.
 
-\textit{This chapter is a placeholder. Full content will explain information routing: how visual features enter the language model forward pass through projectors, Q-Formers, cross-attention, visual prefixes, and interleaved multimodal tokens.}
+Chapter~\ref{ch:visual-tokens-encoders} studied how an image becomes visual tokens. Chapter~\ref{ch:cross-modal-alignment} studied how those tokens align with language. This chapter studies the next bottleneck: how aligned visual representations enter and condition a language model during generation. The visual-language interface is the trainable communication channel between a vision encoder and an LLM. It decides how many visual tokens reach the language model, where they enter, how they are compressed, how they condition generation, and which visual details survive into the answer.
+
+\paragraph{Chapter thesis.} \emph{A vision-language model is not created merely by placing a vision encoder next to an LLM. The visual-language interface determines how the LLM receives what the vision encoder saw. Different interface designs---projectors, query bottlenecks, cross-attention layers, and interleaved multimodal tokens---make different tradeoffs between token budget, visual detail, generation conditioning, and engineering complexity.}
+
+\paragraph{What this chapter is not.} This is not a chapter on visual encoding; patch embeddings, resolution, and visual token budgets belong to Chapter~\ref{ch:visual-tokens-encoders}. It is not a chapter on contrastive alignment; CLIP objectives, zero-shot classification, and image-text retrieval belong to Chapter~\ref{ch:cross-modal-alignment}. It is not a chapter on multimodal instruction tuning; VQA, instruction-following data, and assistant behavior belong to Chapter~\ref{ch:multimodal-data-instruction-tuning}. It is not a full grounding chapter; binding, counting, spatial reasoning, and referring expression failures belong to Chapter~\ref{ch:grounding-binding-visual-reasoning}. Here the central question is narrower: how do visual representations enter the language model's computation graph?
+
+\paragraph{Running example.} Keep the same table scene. Chapter~\ref{ch:visual-tokens-encoders} asked whether the cup survived visual tokenization. Chapter~\ref{ch:cross-modal-alignment} asked whether ``small red cup on the left'' aligned with the right visual evidence. This chapter asks: even if visual tokens contain the cup and alignment puts ``red cup'' near the right region, why might a generative VLM still answer ``blue'' or ignore the left-side cup entirely? The answer may be interface failure: the projector compressed away local color, the query bottleneck missed the small cup, the visual prefix was diluted by a long prompt, or the LLM generated its answer without causally depending on the image tokens.
+
+\subsection*{Learning Objectives}
+
+After completing this chapter, you should be able to:
+
+\begin{enumerate}
+  \item Explain why dual-encoder alignment does not by itself create a generative VLM.
+  \item Define the visual-language interface as a map from visual representations to LLM-readable conditioning.
+  \item Compare projector/prefix, Q-Former/query, cross-attention, and interleaved-token interfaces.
+  \item Explain how token budget and compression affect what visual evidence reaches the LLM.
+  \item Distinguish frozen-module adaptation, adapter training, partial tuning, and end-to-end multimodal tuning.
+  \item Diagnose failures where visual evidence is encoded and aligned but not used during generation.
+  \item Connect interface design to later grounding, binding, and visual reasoning failures.
+\end{enumerate}
+
+\subsection*{Notation}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$V = f_v(I)$ & Visual encoder output, $V \in \mathbb{R}^{N_v \times d_v}$ \\
+$N_v$ & Number of visual tokens from the encoder \\
+$d_v$ & Vision feature dimension \\
+$g_\phi$ & Visual-language interface or connector with trainable parameters $\phi$ \\
+$U = g_\phi(V)$ & LLM-readable visual conditioning tokens, $U \in \mathbb{R}^{m \times d_\text{LM}}$ \\
+$m$ & Number of visual tokens after the interface \\
+$d_\text{LM}$ & LLM embedding dimension \\
+$B_v$ & Visual token budget reaching the LLM \\
+$x$ & Text prompt or user instruction \\
+$y$ & Generated answer \\
+$Q$ & Learnable query tokens in a Q-Former interface \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection*{Timeline of Key Contributions}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Year} & \textbf{Milestone} \\
+\midrule
+2022 & Flamingo shows how frozen language models can be conditioned on interleaved visual and text inputs through gated cross-attention layers~\cite{alayrac2022flamingo}. \\
+2023 & BLIP-2 introduces the Q-Former as a lightweight bridge between frozen image encoders and frozen LLMs~\cite{li2023blip2}. \\
+2023 & LLaVA popularizes projector-based visual instruction tuning with open-source VLM assistants~\cite{liu2024visual}. \\
+2023--2024 & Open-source VLMs explore projector, resampler, and adapter designs around frozen LLMs. \\
+2024--2025 & Dynamic-resolution and any-resolution VLMs make visual token routing and interface budget central design choices. \\
+2025 & Qwen2.5-VL integrates dynamic-resolution visual processing with LLM decoders and stronger localization capabilities~\cite{bai2025qwen25vl}. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{What this chapter covers.} We begin by explaining why dual-encoder alignment is not enough for generation. We then formalize the interface problem as four design bridges---dimensional, token, location, and training---and study the main solutions: projector-based visual prefixes, Q-Former query bottlenecks, cross-attention layers, and interleaved multimodal token sequences. The second half examines how the interface is trained and how to diagnose failures where visual evidence is encoded and aligned but not used during generation.
+
+
+%----------------------------------------------------------------------
+\section{Why Dual Encoders Are Not Enough}
+\label{sec:ch25-why-not-dual}
+
+Chapter~\ref{ch:cross-modal-alignment} ended with a powerful capability: cross-modal alignment turns language into a query interface for vision. Images become searchable by phrases. Zero-shot classification becomes prompt matching. The same embedding space supports retrieval, filtering, and open-vocabulary recognition. Why is that not a complete vision-language model?
+
+\subsection{Retrieval Is Not Generation}
+
+A dual encoder compares a finished image representation with a finished text representation and produces a similarity score. That is well suited for:
+
+\begin{itemize}[nosep,leftmargin=1.5em]
+  \item image-text retrieval: which image best matches this query?
+  \item zero-shot classification: which label prompt best matches this image?
+  \item caption ranking: which of these captions best describes this image?
+  \item semantic filtering: does this image-text pair belong together?
+\end{itemize}
+
+But a similarity score is not an answer. The user asks ``What color is the small cup on the left?'' and expects the model to generate ``The cup is red.'' That requires autoregressive language generation conditioned on the image. A dual encoder does not naturally produce token-by-token text; it produces a single scalar similarity.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lXXX@{}}
+\toprule
+\textbf{System} & \textbf{Input} & \textbf{Output} & \textbf{Limitation} \\
+\midrule
+CLIP-style dual encoder & image + text candidate & similarity score & no open-ended generation \\
+Image captioner & image & caption & limited instruction following \\
+VLM assistant & image + user instruction & answer, reasoning, or action & needs interface into LLM \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{From Comparison to Conditioning}
+
+The conceptual shift is from \emph{comparison} to \emph{conditioning}. Retrieval asks whether an image and a text are compatible. Generation asks the LLM to condition every next-token prediction on visual evidence:
+\begin{equation}
+p(y \mid x, I) = \prod_t p(y_t \mid y_{<t}, x, U),
+\end{equation}
+where $U$ represents visual information that has been converted into a form the LLM can use during generation. This is not merely a change of task. It requires a new architectural component: the interface that converts visual encoder output into LLM-readable conditioning.
+
+\begin{tcolorbox}[colback=gray!8, colframe=gray!40, title=\textbf{Cross-Chapter Echo: From Searchable to Usable}]
+Chapter~\ref{ch:cross-modal-alignment} made visual representations searchable by language. This chapter asks whether searchable is the same as usable. An LLM that generates text token by token needs visual evidence inside its computation graph, not just in a comparable embedding space.
+\end{tcolorbox}
+
+\begin{quickrecap}
+Dual encoders produce similarity scores, not generated text. Moving from retrieval to generation requires visual evidence to enter the LLM's autoregressive computation. That is the interface problem. \textit{Next:} we formalize the interface as four design bridges.
+\end{quickrecap}
+
+
+%----------------------------------------------------------------------
+\section{The Interface Problem}
+\label{sec:ch25-interface-problem}
+
+The visual encoder outputs a sequence of feature vectors:
+\begin{equation}
+V = f_v(I), \quad V \in \mathbb{R}^{N_v \times d_v}.
+\end{equation}
+The language model expects token embeddings in a different space:
+\begin{equation}
+E_\text{text} \in \mathbb{R}^{L \times d_\text{LM}}.
+\end{equation}
+The interface must map one to the other:
+\begin{equation}
+U = g_\phi(V), \quad U \in \mathbb{R}^{m \times d_\text{LM}}.
+\end{equation}
+Then the LLM generates conditioned on both text and visual tokens:
+\begin{equation}
+p(y \mid x, I) = \prod_t p(y_t \mid y_{<t}, x, U).
+\end{equation}
+
+This formulation hides four distinct design problems.
+
+\subsection{Four Design Bridges}
+
+\paragraph{1. Dimensional bridge.} The vision feature dimension $d_v$ is often different from the LLM embedding dimension $d_\text{LM}$. A ViT-Large encoder might produce 1024-dimensional features, while a 7B-parameter LLM expects 4096-dimensional embeddings. The interface must map between these dimensions.
+
+\paragraph{2. Token bridge.} The encoder may produce $N_v$ visual tokens---for example, 576 patch tokens from a ViT at 384$\times$384 resolution with 16$\times$16 patches. Should all 576 tokens enter the LLM? Should they be compressed to 32 query tokens? The token bridge decides how many visual tokens reach the language model, trading detail preservation against context budget.
+
+\paragraph{3. Location bridge.} Where do visual tokens enter the LLM? Different interfaces answer differently. A projector concatenates them as a prefix before the text prompt. Cross-attention layers let the LLM query visual features at selected Transformer layers. Interleaved approaches mix visual and text tokens in a single sequence. The location affects how deeply the LLM can condition on visual evidence during generation.
+
+\paragraph{4. Training bridge.} Which components are trained? Only the connector? The connector and the LLM? The vision encoder too? Staged or end-to-end? The training bridge determines compatibility, cost, and the risk of disturbing pretrained capabilities.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/ch25/fig_interface_problem.png}
+  \caption{The interface problem. A visual encoder produces features $V \in \mathbb{R}^{N_v \times d_v}$. The LLM expects tokens in $\mathbb{R}^{d_\text{LM}}$. The interface $g_\phi$ must bridge dimensions, compress or route tokens, decide where visual information enters the LLM, and be trained for compatibility.}
+  \label{fig:ch25-interface-problem}
+\end{figure}
+
+\begin{tcolorbox}[colback=themelightblue, colframe=themeblue, title=\textbf{The Interface Is the Thesis}]
+Every VLM architecture in this chapter is a different answer to the same four questions: how to bridge dimensions, how many tokens to pass, where they enter, and what to train. Understanding these dimensions is more durable than memorizing specific model names.
+\end{tcolorbox}
+
+Note that $U$ is not always a prefix. For projector-based interfaces, $U$ acts as pseudo text tokens prepended to the prompt. For cross-attention interfaces, $U$ acts as a visual memory that the LLM queries at selected layers. For interleaved approaches, $U$ is distributed across the sequence. The notation $g_\phi(V)$ abstracts over all of these; subsequent sections make the placement concrete.
+
+\begin{quickrecap}
+The interface bridges four gaps: dimension, token count, entry location, and training scope. All subsequent architectures are specific answers to these four questions. \textit{Next:} we study the simplest answer---projection into the LLM embedding space.
+\end{quickrecap}
+
+
+%----------------------------------------------------------------------
+\section{Projection and Visual Prefix Interfaces}
+\label{sec:ch25-projection}
+
+The most direct interface is a learned projection. Map each visual token into the LLM embedding space and concatenate them as a prefix:
+\begin{equation}
+u_i = W v_i + b, \quad W \in \mathbb{R}^{d_\text{LM} \times d_v},
+\end{equation}
+where $v_i \in \mathbb{R}^{d_v}$ is one visual token and $u_i \in \mathbb{R}^{d_\text{LM}}$ is the corresponding LLM-readable token. Equivalently, for a row-wise token matrix $V \in \mathbb{R}^{N_v \times d_v}$:
+\begin{equation}
+U = V W^\top + \mathbf{1} b^\top.
+\end{equation}
+With a two-layer MLP, the token-wise form is:
+\begin{equation}
+u_i = W_2 \sigma(W_1 v_i + b_1) + b_2.
+\end{equation}
+The resulting $U \in \mathbb{R}^{N_v \times d_\text{LM}}$ is placed before the text tokens in the LLM context:
+\begin{quote}
+\texttt{[system prompt] [visual tokens $U$] [user question]} $\rightarrow$ \texttt{LLM answer}
+\end{quote}
+
+LLaVA demonstrates this pattern. It connects a CLIP visual encoder to a decoder-only LLM through a trainable projector, then fine-tunes on multimodal instruction-following data generated with GPT-4~\cite{liu2024visual}. In this chapter we focus on LLaVA as an example of the \emph{projector and visual prefix interface}; the instruction data and tuning details belong to Chapter~\ref{ch:multimodal-data-instruction-tuning}.
+
+\subsection{Strengths}
+
+The projection interface is popular for good reasons:
+
+\begin{itemize}[nosep,leftmargin=1.5em]
+  \item \textbf{Simplicity.} A linear layer or small MLP is easy to implement and debug.
+  \item \textbf{Compatibility.} It works with any decoder-only LLM without modifying Transformer blocks.
+  \item \textbf{Modularity.} A strong pretrained vision encoder and a strong pretrained LLM can be connected with a lightweight bridge.
+  \item \textbf{Ecosystem fit.} Many open-source VLMs use this pattern, making comparison and iteration straightforward.
+\end{itemize}
+
+\subsection{Limitations}
+
+\begin{itemize}[nosep,leftmargin=1.5em]
+  \item \textbf{Context cost.} All $N_v$ visual tokens occupy LLM context positions. At 576 tokens per image, a multi-image conversation quickly fills the context window.
+  \item \textbf{Prefix attention.} The LLM processes visual tokens through self-attention alongside text. If the text prompt is long, the language model's attention may drift away from early visual prefix tokens.
+  \item \textbf{Narrow bottleneck.} A small MLP is the only learned component bridging two large models. All visual information must pass through this narrow bridge.
+  \item \textbf{Spatial structure.} Patch tokens inherit 2D position from the encoder, but after projection they become a 1D sequence of pseudo text tokens. Positional and spatial relationships may not be naturally preserved in the LLM's position encoding.
+\end{itemize}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/ch25/fig_projection_vs_query_bottleneck.png}
+  \caption{Projection versus query bottleneck. Left: a projector passes all $N_v$ patch tokens through a linear or MLP map into the LLM context, preserving token count but costing context budget. Right: a Q-Former uses $m \ll N_v$ learnable query tokens to extract compressed visual information, reducing context cost but risking detail loss.}
+  \label{fig:ch25-projection-vs-query}
+\end{figure}
+
+The core insight of this pattern:
+
+\begin{tcolorbox}[colback=themelightblue, colframe=themeblue, title=\textbf{Projection Turns Images into Soft Prompts}]
+A projection interface makes visual features look like soft prompt tokens. That is powerful---it reuses the LLM's full sequence-processing ability. But it also means that visual understanding becomes prompt conditioning. The LLM may treat visual tokens the way it treats any prefix: attending when prompted, ignoring when distracted.
+\end{tcolorbox}
+
+\begin{quickrecap}
+Projection interfaces map visual tokens directly into LLM embedding space and place them as a context prefix. This is simple, modular, and compatible with decoder-only LLMs, but it costs context budget and relies on the LLM attending to the prefix. \textit{Next:} we study an alternative that compresses visual tokens before they reach the LLM.
+\end{quickrecap}
+
+
+%----------------------------------------------------------------------
+\section{Query Bottlenecks: Q-Former and Learned Visual Queries}
+\label{sec:ch25-qformer}
+
+Instead of passing all visual tokens to the LLM, a query bottleneck uses a small set of learnable tokens to extract compressed visual information. BLIP-2 introduces this pattern with its Q-Former: a lightweight Transformer that uses learnable query tokens to cross-attend to the frozen image encoder's output, producing a small number of LLM-readable visual tokens~\cite{li2023blip2}.
+
+\subsection{Mechanism}
+
+The Q-Former operates with $m$ learnable query tokens $Q \in \mathbb{R}^{m \times d_q}$:
+\begin{align}
+H &= \operatorname{CrossAttention}(Q, V), \\
+U &= \operatorname{project}(H), \quad U \in \mathbb{R}^{m \times d_\text{LM}}.
+\end{align}
+The cross-attention lets each query token attend to all $N_v$ visual tokens and select relevant information. The output $U$ has $m$ tokens, where $m$ is typically much smaller than $N_v$---for example, 32 query tokens versus 257 encoder tokens in BLIP-2.
+
+BLIP-2's key architectural contribution is showing that a frozen image encoder and a frozen LLM can be bridged by a lightweight, trainable module. The frozen modules preserve their pretrained capabilities; the Q-Former only needs to learn the communication channel.
+
+\subsection{Strengths}
+
+\begin{itemize}[nosep,leftmargin=1.5em]
+  \item \textbf{Token efficiency.} Only $m$ tokens enter the LLM, dramatically reducing context cost.
+  \item \textbf{Frozen-module compatibility.} Both the vision encoder and LLM can remain frozen; only the Q-Former is trained.
+  \item \textbf{Parameter efficiency.} The Q-Former is small compared to either the vision encoder or the LLM.
+  \item \textbf{Compression.} Many visual features are compressed into few LLM-readable tokens, suitable for captioning and broad VQA.
+\end{itemize}
+
+\subsection{Limitations}
+
+\begin{itemize}[nosep,leftmargin=1.5em]
+  \item \textbf{Query miss.} The fixed query tokens may not extract the evidence needed for a specific question. If the user asks about a small cup on the left and no query token attends to that region, the LLM never receives that evidence.
+  \item \textbf{Small-object and spatial loss.} Compression from $N_v$ to $m$ tokens can discard fine-grained spatial, attribute, and small-object information.
+  \item \textbf{Task sensitivity.} A fixed number of queries may suffice for captioning but not for precise VQA, region description, or multi-object reasoning.
+  \item \textbf{Scene gist capture.} Query tokens may preferentially extract global scene information rather than task-relevant local details, producing answers that look plausible but are not grounded in the specific visual evidence.
+\end{itemize}
+
+\begin{tcolorbox}[colback=themelightblue, colframe=themeblue, title=\textbf{The Query Bottleneck}]
+A Q-Former is not merely an adapter. It is a learned visual evidence selector. Its failures should be diagnosed the way Chapter~\ref{ch:long-context-retrieval-memory} diagnosed context compression failures: did the compressed representation keep the evidence needed by the question?
+\end{tcolorbox}
+
+\medskip
+\noindent\fbox{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{\textbf{Pause and verify.} A BLIP-2 model uses 32 query tokens to bridge a ViT encoder producing 257 tokens. What is the compression ratio? If the user asks about a specific object that occupies 4 of the 257 encoder tokens, how many query tokens would need to attend to those 4 tokens for the evidence to survive?}}
+\medskip
+
+\noindent\textbf{Answer.} The compression ratio is $257 / 32 \approx 8\times$. At minimum, one query token must attend strongly to the 4 relevant encoder tokens. But attention is distributed: if all 32 queries attend mostly to dominant scene features (sky, table, large objects), the small-object evidence may receive negligible weight. The bottleneck is not just the count of queries but where they attend.
+
+\begin{quickrecap}
+Query bottlenecks use learnable tokens to extract compressed visual information from the encoder. This reduces LLM context cost and enables frozen-module training, but it risks missing task-relevant details. \textit{Next:} we study interfaces that let the LLM query visual features during generation.
+\end{quickrecap}
+
+
+%----------------------------------------------------------------------
+\section{Cross-Attention Interfaces}
+\label{sec:ch25-cross-attention}
+
+Instead of placing visual tokens in the LLM's input sequence, a cross-attention interface inserts new attention layers that let the LLM's hidden states query visual features during generation. Flamingo demonstrates this pattern: it adds gated cross-attention layers to a frozen LLM, allowing the model to condition on visual representations at selected Transformer layers~\cite{alayrac2022flamingo}.
+
+\subsection{Mechanism}
+
+In a standard Transformer layer, the hidden states undergo self-attention over the text sequence. A cross-attention interface adds an additional step:
+\begin{align}
+h_\text{text} &\leftarrow \operatorname{SelfAttention}(h_\text{text}), \\
+h_\text{text} &\leftarrow h_\text{text} + \alpha \cdot \operatorname{CrossAttention}(h_\text{text}, V'),
+\end{align}
+where $V'$ are visual features (possibly resampled from the encoder output) and $\alpha$ is a learned gating scalar. Flamingo initializes $\alpha = 0$ so that at the start of training the cross-attention layers have no effect and the LLM behaves exactly as its pretrained version. Training gradually opens the gate.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/ch25/fig_cross_attention_generation.png}
+  \caption{Cross-attention during generation. At selected Transformer layers, the LLM's hidden states cross-attend to visual features stored as a visual memory. The gating scalar $\alpha$ controls how much visual conditioning enters each layer.}
+  \label{fig:ch25-cross-attention}
+\end{figure}
+
+\subsection{Visual Evidence as a Memory}
+
+The key conceptual shift is that visual evidence moves from being a prefix in the input sequence to being an external memory that the LLM can query at multiple layers during generation. This has several consequences:
+
+\begin{itemize}[nosep,leftmargin=1.5em]
+  \item \textbf{Persistent access.} The LLM can consult visual features at every cross-attention layer, not just through the initial self-attention over a prefix.
+  \item \textbf{Reduced context cost.} Visual tokens do not occupy positions in the LLM's text context window.
+  \item \textbf{Interleaved input support.} When multiple images appear in a conversation, each image's features can be stored as a separate visual memory, and cross-attention can be masked to ensure each text segment attends to the correct image.
+  \item \textbf{Architectural modification.} Unlike projection, cross-attention requires inserting new layers into the LLM, making it less plug-and-play.
+\end{itemize}
+
+\subsection{Limitations}
+
+\begin{itemize}[nosep,leftmargin=1.5em]
+  \item \textbf{Architectural complexity.} The LLM must be modified, which complicates engineering, serving, and compatibility with standard LLM infrastructure.
+  \item \textbf{Attention is not causal use.} A cross-attention layer may attend to visual features without the generated answer actually depending on them. High attention weight does not prove that the visual evidence changed the output.
+  \item \textbf{Resampling.} Visual features often pass through a perceiver-style resampler before cross-attention, introducing its own compression bottleneck.
+  \item \textbf{Multi-image complexity.} Multiple images, multiple turns, and interleaved visual-text inputs create ordering and identity challenges for the cross-attention mechanism.
+\end{itemize}
+
+Cross-attention turns visual evidence from a prefix into a memory the language model can query during generation. That is architecturally elegant, but it introduces its own failure modes: the LLM may attend to visual features without using them, the resampler may compress away details, and the gating mechanism may not open enough for fine-grained queries.
+
+\begin{quickrecap}
+Cross-attention interfaces let the LLM query visual features at selected layers during generation, rather than processing them as a prefix. This provides persistent visual access without occupying text context, but requires modifying the LLM and introduces new failure modes. \textit{Next:} we examine more recent approaches that treat visual and text tokens as a unified sequence.
+\end{quickrecap}
+
+
+%----------------------------------------------------------------------
+\section{Interleaved and Native Multimodal Token Interfaces}
+\label{sec:ch25-interleaved}
+
+A growing trend treats visual tokens as first-class members of the LLM's token sequence, interleaved with text tokens rather than separated as a prefix or external memory. ``Native'' here does not necessarily mean that pixels and words share the same tokenizer. It means the runtime and LLM treat visual conditioning tokens as ordered elements in the same multimodal context, even when those tokens still originate from a vision encoder, projector, or resampler.
+
+\subsection{The Unified Sequence Idea}
+
+The basic form is straightforward:
+\begin{quote}
+\texttt{<image> $v_1\, v_2\, \ldots\, v_m$ </image> User: What color is the cup? Assistant:}
+\end{quote}
+Or in multi-image conversations:
+\begin{quote}
+\texttt{Photo 1: <image> $v_1 \ldots v_m$ </image>}\\
+\texttt{Photo 2: <image> $v'_1 \ldots v'_k$ </image> Compare them.}
+\end{quote}
+
+Flamingo already demonstrated interleaved image-text input~\cite{alayrac2022flamingo}. More recent systems push further. NaViT-style patch packing showed how vision encoders can handle variable aspect ratios and resolutions without forcing every image into one fixed square shape~\cite{dehghani2023patch}. Qwen2.5-VL integrates a dynamic-resolution Vision Transformer with an LLM decoder, adjusting the number of visual tokens based on input resolution and using native resolution processing rather than fixed-size resizing~\cite{bai2025qwen25vl}. Dynamic resolution belongs partly to visual encoding, but it becomes an interface issue when the resulting variable number of visual tokens must be routed, ordered, and budgeted inside the LLM context. In this chapter we use these systems to illustrate a design trend, not to survey their full capabilities in document understanding or video.
+
+\subsection{Design Trends}
+
+Several patterns emerge across modern VLM interfaces:
+
+\begin{itemize}[nosep,leftmargin=1.5em]
+  \item \textbf{Visual tokens as context tokens.} Visual tokens increasingly share the same sequence-processing machinery as text tokens. Special markers, positions, or masks may still identify image regions, but the runtime budget is shared.
+  \item \textbf{Resolution and token budget co-design.} The number of visual tokens is no longer fixed. Dynamic-resolution encoders produce more tokens for high-resolution images and fewer for low-resolution ones, and the interface must route these tokens efficiently.
+  \item \textbf{Image identity and ordering.} Multi-image inputs require the model to track which visual tokens belong to which image. Special tokens, position encodings, or attention masks distinguish images from each other.
+  \item \textbf{Spatial grounding preservation.} Interfaces that flatten 2D patch grids into 1D sequences must preserve enough spatial information for localization tasks. Some designs use 2D position encodings or region-aware token routing.
+  \item \textbf{Context competition.} Once visual tokens enter the LLM context, they compete for attention budget with text tokens, retrieved passages, system prompts, and conversation history.
+\end{itemize}
+
+\begin{tcolorbox}[colback=gray!8, colframe=gray!40, title=\textbf{Cross-Chapter Echo: Visual Tokens Meet Context Budget}]
+Chapter~\ref{ch:long-context-retrieval-memory} studied how retrieved passages, tool traces, and conversation history compete for LLM context. Once visual tokens enter the same context window, images become part of the same runtime budget. A 576-token image in a 4096-token context is not free; it displaces text that might contain task instructions, retrieved evidence, or reasoning history.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=themelightblue, colframe=themeblue, title=\textbf{Serving Implications of Interface Choices}]
+\begin{center}
+\begin{tabularx}{0.96\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Interface} & \textbf{Serving implication} \\
+\midrule
+Projector / prefix & Increases LLM context length and KV-cache size. \\
+Q-Former / resampler & Reduces LLM tokens but adds visual compression compute. \\
+Cross-attention & Avoids text-context positions but requires extra attention modules or kernels. \\
+Interleaved tokens & Unifies context but makes image-text budget competition explicit. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\end{tcolorbox}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/ch25/fig_four_interface_patterns.png}
+  \caption{Four interface patterns. From left to right: projector-based visual prefix, Q-Former query bottleneck, cross-attention to visual memory, and interleaved multimodal tokens. Each pattern makes different tradeoffs in token budget, visual detail preservation, LLM modification, and engineering complexity.}
+  \label{fig:ch25-four-patterns}
+\end{figure}
+
+\begin{quickrecap}
+Interleaved and native multimodal token interfaces treat visual tokens as first-class sequence elements alongside text. This unifies the processing pipeline but makes visual tokens compete for context budget and requires careful image identity management. \textit{Next:} we study how the interface is trained.
+\end{quickrecap}
+
+
+%----------------------------------------------------------------------
+\section{Training the Interface}
+\label{sec:ch25-training}
+
+The interface must be trained to make visual evidence useful for next-token prediction. This section covers the training dimension of the interface problem, staying within the boundary of interface compatibility training. Full instruction tuning with VQA, conversational, and synthetic data belongs to Chapter~\ref{ch:multimodal-data-instruction-tuning}.
+
+\subsection{Training Objectives}
+
+Two objectives are central to interface training:
+
+\paragraph{Feature-to-language alignment.} The interface must map visual features into the LLM's embedding space so that the LLM can process them meaningfully. This is a dimensional and representational compatibility objective.
+
+\paragraph{Image-conditioned language modeling.} Given an image and a caption or short description, the LLM generates the text conditioned on visual tokens. The loss is the standard autoregressive language modeling loss, but the conditioning includes visual input through the interface. This teaches the interface to produce visual tokens that the LLM can use during generation, not merely tokens that look dimensionally correct.
+
+\begin{tcolorbox}[colback=themelightblue, colframe=themeblue, title=\textbf{Dimension Match Is Not Communication}]
+A connector can be dimensionally correct and still semantically useless. Matching $d_v$ to $d_\text{LM}$ only solves the shape problem. The interface still has to learn tokens that the LLM interprets as visual evidence rather than out-of-distribution prefix noise.
+\end{tcolorbox}
+
+\subsection{What to Freeze, What to Train}
+
+The training bridge offers a spectrum of choices:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+\textbf{Training choice} & \textbf{Benefit} & \textbf{Risk} \\
+\midrule
+Train adapter only & cheap, preserves base LLM and vision encoder & narrow bottleneck, limited expressiveness \\
+Train adapter + LLM & stronger multimodal conditioning & may disturb language capabilities \\
+Train vision encoder too & better visual adaptation to downstream tasks & expensive, risk of overfitting \\
+Staged training & stable bridge-building in phases & stage mismatch if phases are not calibrated \\
+End-to-end & highest possible integration & costly, less modular, harder to debug \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Staged Training in Practice}
+
+BLIP-2 exemplifies staged training. In the first stage, the Q-Former learns to extract language-relevant visual features from a frozen image encoder using image-text matching, image-grounded text generation, and image-text contrastive objectives. In the second stage, the Q-Former's output is connected to a frozen LLM, and the system is trained on image-conditioned language generation~\cite{li2023blip2}. Each stage has a clear goal: stage one builds the visual-to-language bridge; stage two connects that bridge to the LLM.
+
+LLaVA uses a simpler two-stage approach. First, the projector is trained on image-caption pairs with the LLM frozen, establishing basic feature-to-language mapping. Then the projector and LLM are fine-tuned together on instruction-following data~\cite{liu2024visual}. The first stage is interface training; the second is instruction tuning, which belongs to Chapter~\ref{ch:multimodal-data-instruction-tuning}.
+
+\begin{tcolorbox}[colback=orange!5, colframe=orange!60, title=\textbf{For Project~5: Interface Training Awareness}]
+When evaluating a VLM's grounding failures, note the training configuration:
+\begin{itemize}[nosep,leftmargin=1.5em]
+  \item Was the vision encoder frozen or fine-tuned?
+  \item Was the LLM frozen or fine-tuned?
+  \item What was the interface training data---captions, VQA, or instruction data?
+  \item How many training stages were used, and what was the objective at each stage?
+\end{itemize}
+These details affect where failures originate and which components to investigate.
+\end{tcolorbox}
+
+\begin{quickrecap}
+Interface training teaches the connector to make visual evidence useful for LLM generation. The choice of what to freeze and what to train determines the cost, modularity, and risk profile. Staged training builds the bridge in phases; end-to-end training maximizes integration at higher cost. \textit{Next:} we study what goes wrong when the interface fails.
+\end{quickrecap}
+
+
+%----------------------------------------------------------------------
+\section{Interface Failure Modes and Diagnostics}
+\label{sec:ch25-failures}
+
+If Chapter~\ref{ch:visual-tokens-encoders} encoding is intact and Chapter~\ref{ch:cross-modal-alignment} alignment is not broken, but the generative VLM still answers incorrectly, the interface becomes the next suspect. This section catalogs interface-specific failure modes and diagnostics.
+
+\subsection{Failure Taxonomy}
+
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Projection bottleneck.} The projector does not preserve fine-grained visual details. A linear layer or small MLP may compress away local color, texture, or spatial information that the question requires.
+
+  \item \textbf{Query miss.} A Q-Former's learnable queries fail to attend to the task-relevant visual evidence. The small cup on the left receives no attention weight, so the LLM never sees it.
+
+  \item \textbf{Prefix dilution.} Visual tokens enter the context as a prefix, but a long system prompt, conversation history, or retrieved text pushes them far from the generation point. The LLM's attention budget dilutes the visual prefix.
+
+  \item \textbf{Language-prior override.} The LLM has strong textual priors that override weak visual conditioning. If cups are typically described as white in the training data, the LLM may default to ``white'' even when the visual tokens encode red. This is classified as an interface failure only when diagnostics show that stronger or better-routed visual conditioning fixes the answer. Otherwise, the issue may belong to Chapter~\ref{ch:multimodal-data-instruction-tuning} data, Chapter~\ref{ch:grounding-binding-visual-reasoning} grounding, prompt conflict, or the model prior itself.
+
+  \item \textbf{Spatial structure loss.} The interface flattens, compresses, or reorders visual tokens in a way that disrupts spatial relationships. The model may know there is a cup and a plate but lose track of which is left of which.
+
+  \item \textbf{Image-order confusion.} In multi-image conversations, the model conflates evidence from different images. It attributes the color of a cup in image 1 to the cup in image 2.
+
+  \item \textbf{Interface-training mismatch.} The interface was trained on captions, but the task requires precise VQA or spatial reasoning. The interface learned to pass scene gist, not localized details.
+
+  \item \textbf{Attention without causal use.} Attention maps show that the LLM attends to visual tokens, but the generated answer does not actually depend on them. Removing or shuffling visual tokens produces the same output.
+\end{enumerate}
+
+\subsection{Diagnostic Tests}
+
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Text oracle.} Replace the image with a text description of the relevant visual facts. If the LLM answers correctly with text input, the language model itself is not the problem.
+
+  \item \textbf{Caption oracle.} Provide an accurate caption or region description alongside the image. If adding the caption fixes the answer, the interface may not be passing enough visual detail.
+
+  \item \textbf{Image-token ablation.} Remove or shuffle the visual tokens. If the answer does not change, the model was not using the image. This is the strongest test of causal dependence. Use controlled ablations when possible: replace the image with a blank image, matched noise, an irrelevant image, shuffled visual tokens, or zeroed visual embeddings while preserving prompt format and token count.
+
+  \item \textbf{Crop through same interface.} Crop the image to focus on the relevant region and pass it through the same VLM pipeline. If the answer improves, the interface may have a salience or budget problem with the full image.
+
+  \item \textbf{Token-count or query-count sweep.} Increase the number of visual prefix tokens or Q-Former queries. If performance improves, the original count was insufficient for the task.
+
+  \item \textbf{Conflict test.} The text says ``the cup is blue'' while the image shows a red cup. Does the model follow the text or the image? Systematic text preference suggests the LLM is overriding visual evidence.
+
+  \item \textbf{Multi-image ordering test.} Swap the order of two images in a multi-image prompt. If the model's references do not update accordingly, it may be confusing image identity.
+
+  \item \textbf{Interface comparison.} Use the same vision encoder but swap the interface---for example, replace a projector with a Q-Former. If the failure pattern changes, the interface is contributing to the problem.
+
+  \item \textbf{Trace-like audit.} Record the image preprocessing pipeline, visual token count, adapter type, whether cropping was applied, number of images, and prompt length. Many interface failures correlate with specific pipeline configurations.
+\end{enumerate}
+
+\begin{tcolorbox}[colback=themelightblue, colframe=themeblue, title=\textbf{Prefer Causal Interventions}]
+Attention inspection is useful for debugging, but causal interventions are stronger evidence. Remove visual tokens, swap visual tokens between images, use a counterfactual crop, edit the image attribute, create a text-image conflict, or compare answer distributions before and after the intervention. The question is not whether a layer looked at the image; it is whether changing the image evidence changes the answer.
+\end{tcolorbox}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/ch25/fig_interface_failure_diagnostics.png}
+  \caption{Interface failure diagnostics. Starting from confirmed encoding and alignment, the diagnostic flow checks whether the interface passes evidence and whether the LLM uses it. Failure types include projection bottleneck, query miss, prefix dilution, language-prior override, spatial loss, image-order confusion, training mismatch, and attention without causal use.}
+  \label{fig:ch25-failure-diagnostics}
+\end{figure}
+
+\medskip
+\noindent\fbox{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{\textbf{Pause and verify.} A VLM correctly identifies objects in single-image questions but consistently attributes properties from image~1 to objects in image~2 during multi-image conversations. The vision encoder produces correct features for each image independently. Which interface failure mode is most likely, and which diagnostic test would you run first?}}
+\medskip
+
+\noindent\textbf{Answer.} Image-order confusion (failure mode 6). Run the multi-image ordering test: swap the two images and check whether the attributions swap accordingly. If they do not, the interface is not properly maintaining image identity. If they do swap, the model may be systematically favoring one position, which is a different kind of ordering bias.
+
+\begin{tcolorbox}[colback=orange!5, colframe=orange!60, title=\textbf{For Project~5: Interface Audit Checklist}]
+When diagnosing a VLM failure in the grounding benchmark, work through these questions in order:
+\begin{itemize}[nosep,leftmargin=1.5em]
+  \item Did the visual evidence survive encoding? (Ch23 diagnostics)
+  \item Did the evidence align with the right words? (Ch24 diagnostics)
+  \item Did the interface pass the evidence to the LLM? (image-token ablation, caption oracle)
+  \item Did the LLM use the evidence during generation? (conflict test, text oracle)
+\end{itemize}
+\end{tcolorbox}
+
+\begin{quickrecap}
+Interface failures occur when visual evidence is encoded and aligned but not delivered to or used by the LLM. Diagnostics include text oracles, ablation tests, conflict tests, and interface comparisons. The key lesson: attention to visual tokens is not proof of causal use. \textit{Next:} we summarize the interface-is-a-bottleneck lesson.
+\end{quickrecap}
+
+
+%----------------------------------------------------------------------
+\section{Summary: The Interface-Is-a-Bottleneck Lesson}
+\label{sec:ch25-summary}
+
+Chapter~\ref{ch:visual-tokens-encoders} showed that the image must survive tokenization. Chapter~\ref{ch:cross-modal-alignment} showed that visual features must align with language. This chapter showed that aligned visual evidence must still pass through an interface before it can condition generation. A VLM may fail not because the evidence was absent, nor because it lacked language meaning, but because the bridge into the LLM compressed, misplaced, ignored, or weakened that evidence.
+
+\begin{takeaways}
+\begin{itemize}[nosep,leftmargin=1.5em]
+  \item Dual-encoder alignment produces similarity scores, not autoregressive generation. A generative VLM needs an interface.
+  \item The interface bridges four gaps: dimension, token count, entry location, and training scope.
+  \item Projector-based prefixes are simple and modular but cost context budget and may be diluted.
+  \item Query bottlenecks compress visual tokens efficiently but risk missing task-relevant details.
+  \item Cross-attention provides persistent visual access but requires LLM modification.
+  \item Interleaved approaches unify visual and text tokens but create context competition.
+  \item Interface training must make visual evidence useful for next-token prediction, not just dimensionally correct.
+  \item Attention to visual tokens is not proof of causal use; ablation and conflict tests are stronger diagnostics.
+\end{itemize}
+\end{takeaways}
+
+\section*{Summary}
+
+\paragraph{What this chapter established.} The visual-language interface is the trainable communication channel between a vision encoder and an LLM. Projectors, Q-Formers, cross-attention layers, and interleaved token sequences are all answers to the same four design questions: how to bridge dimensions, how many tokens to pass, where they enter the LLM, and what to train. Each design makes different tradeoffs in token budget, visual detail, engineering complexity, and generation conditioning.
+
+\paragraph{The interface-is-a-bottleneck lesson.} A visual-language interface is not a cable between models; it is a learned bottleneck that decides what the LLM can use. Understanding this bottleneck is essential for diagnosing VLM failures that are not explained by encoding or alignment.
+
+\paragraph{The Part V progression.} Chapter~\ref{ch:visual-tokens-encoders} asked whether the evidence survived as visual tokens. Chapter~\ref{ch:cross-modal-alignment} asked whether those tokens became searchable by the right words. This chapter asked whether the LLM received and used that evidence during generation.
+
+\paragraph{One sentence.} A visual-language interface is not a cable between models; it is a learned bottleneck that decides what the LLM can use.
+
+\paragraph{What comes next.} Chapter~\ref{ch:multimodal-data-instruction-tuning} asks why the model answers like an assistant. So far we have built the architecture: visual tokens, alignment, and interface. But the model's ability to follow multimodal instructions, perform VQA, explain, refuse, and reason over images comes from data and instruction tuning.
+
+\section*{Key Equations}
+
+\begin{align}
+V &= f_v(I), \quad V \in \mathbb{R}^{N_v \times d_v}
+\end{align}
+Visual encoder output: the raw visual token sequence.
+
+\begin{align}
+U &= g_\phi(V), \quad U \in \mathbb{R}^{m \times d_\text{LM}}
+\end{align}
+Interface output: LLM-readable visual conditioning tokens.
+
+\begin{align}
+p(y \mid x, I) &= \prod_t p(y_t \mid y_{<t}, x, U)
+\end{align}
+Autoregressive generation conditioned on both text and interface-processed visual tokens.
+
+\begin{align}
+h_\text{text} &\leftarrow h_\text{text} + \alpha \cdot \operatorname{CrossAttention}(h_\text{text}, V')
+\end{align}
+Gated cross-attention: the LLM queries visual features at selected layers, with learned gate $\alpha$.
+
+\section*{Key Readings}
+
+\begin{itemize}[leftmargin=1.5em]
+  \item Alayrac et al., ``Flamingo: a Visual Language Model for Few-Shot Learning''~\cite{alayrac2022flamingo}. Read for the gated cross-attention interface and interleaved image-text input design.
+  \item Li et al., ``BLIP-2: Bootstrapping Language-Image Pre-training with Frozen Image Encoders and Large Language Models''~\cite{li2023blip2}. Read for the Q-Former as a lightweight bridge between frozen modules with staged training.
+  \item Liu et al., ``Visual Instruction Tuning''~\cite{liu2024visual}. Read for the projector-based visual prefix interface and the two-stage training paradigm.
+  \item Dehghani et al., ``Patch n' Pack: NaViT, a Vision Transformer for any Aspect Ratio and Resolution''~\cite{dehghani2023patch}. Read for variable-resolution visual tokenization, which motivates modern interface budget and routing decisions.
+  \item Bai et al., ``Qwen2.5-VL Technical Report''~\cite{bai2025qwen25vl}. Read for dynamic-resolution visual processing and native multimodal token integration trends.
+\end{itemize}
+
+\flushbottom

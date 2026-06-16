@@ -99,7 +99,7 @@ C_{\text{used}} = C_{\text{system}} + C_{\text{task}} + C_{\text{evidence}} + C_
 
 Only part of the window is available for evidence. The system prompt, tool instructions, user request, conversation history, and expected output length all compete with documents. A context system is the part of the application that manages this competition.
 
-\begin{tcolorbox}[colback=blue!5, colframe=blue!40, title=\textbf{Long Context Does Not Mean Unlimited Attention}]
+\begin{tcolorbox}[colback=themelightblue, colframe=themeblue, title=\textbf{Long Context Does Not Mean Unlimited Attention}]
 A larger window changes the feasible set: the system can show the model more evidence. It does not remove the need to choose. The model may attend weakly to middle evidence, get distracted by irrelevant passages, or use stale context over newer evidence. The design problem moves from ``can this fit?'' to ``is this the right evidence to fit?''
 \end{tcolorbox}
 
@@ -160,7 +160,7 @@ Long-context research is moving toward selective computation. Native Sparse Atte
 
 DeepSeek-V4 also includes agent-facing features such as tool-call formats and long-running traces, but those belong to Chapter~\ref{ch:tool-use-agent-loops}. Here the takeaway is narrower: long context has become a managed substrate. The model, KV cache, runtime, and retrieval system together decide what information can be used at task time.
 
-\begin{tcolorbox}[colback=blue!5, colframe=blue!40, title=\textbf{What DeepSeek-V4 Does Not Prove}]
+\begin{tcolorbox}[colback=themelightblue, colframe=themeblue, title=\textbf{What DeepSeek-V4 Does Not Prove}]
 DeepSeek-V4 shows that million-token context can be made more economically usable. It does not show that million-token evidence use is automatically reliable. The system still needs routing, retrieval, compression, attribution, and diagnostics. Efficient access to many tokens is not the same as faithful use of the right tokens.
 \end{tcolorbox}
 
@@ -265,7 +265,7 @@ This is especially relevant for research workflows. A paper's method section, re
 
 Some questions are not local. ``What themes recur across all interview transcripts?'' or ``Which teams are central in this incident history?'' may require global structure rather than a few passages. GraphRAG-style systems extract entities, relations, communities, and summaries so that retrieval can operate over a structured representation rather than only raw chunks~\cite{microsoft2026graphrag}. This is worth knowing, but it should not take over the chapter. For this book, GraphRAG is an example of a broader principle: some context systems retrieve \emph{representations of the corpus}, not only text spans.
 
-\begin{tcolorbox}[colback=blue!5, colframe=blue!40, title=\textbf{Is RAG Dead When Context Windows Get Large?}]
+\begin{tcolorbox}[colback=themelightblue, colframe=themeblue, title=\textbf{Is RAG Dead When Context Windows Get Large?}]
 No. Large windows reduce the need for brittle short-chunk retrieval in some settings. They do not solve cost, staleness, access control, ranking, or attribution. RAG also evolves: it can retrieve longer units, structured summaries, or cached corpora. The practical question is not ``RAG or long context?'' It is ``which evidence path gives enough coverage, low enough cost, and an answer we can audit?''
 \end{tcolorbox}
 

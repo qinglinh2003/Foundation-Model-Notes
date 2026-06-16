@@ -158,7 +158,7 @@ This corresponds to a perplexity of $e^{2.22} \approx 9.2$. For comparison, GPT-
 
 \paragraph{From loss to capability.} A 0.1-nat reduction in cross-entropy loss sounds small. But on a typical BPE vocabulary of 50K tokens, this corresponds to a perplexity reduction of roughly 10\%---which translates to noticeably better text quality, fewer factual errors, and improved few-shot performance. The relationship between loss and downstream task accuracy is not linear; it depends on the task and the metric. Some tasks improve smoothly with loss; others appear to ``turn on'' suddenly.
 
-\begin{tcolorbox}[colback=blue!3, colframe=blue!40, title={\small Do Capabilities Emerge Suddenly?}]
+\begin{tcolorbox}[colback=blue!3, colframe=themeblue, title={\small Do Capabilities Emerge Suddenly?}]
 Wei et al.\ (2022) observed that certain capabilities---arithmetic, chain-of-thought reasoning, instruction following---appeared to ``emerge'' at specific model scales, with near-zero performance below a threshold and rapid improvement above it. This was interpreted as evidence for phase transitions in capability.
 
 Schaeffer et al.\ (2023) offered a simpler explanation: the apparent sharpness is largely a \textbf{metric artifact}. When you measure accuracy with a binary threshold (right/wrong), a smooth improvement in log-probability can look like a step function. When you use continuous metrics (log-likelihood, Brier score), the transitions are smooth.

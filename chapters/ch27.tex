@@ -1,7 +1,636 @@
-\chapter{Grounding, Binding, and Visual Reasoning}
+\chapter[Grounding, Binding, and Visual Reasoning]{Grounding, Binding, and Visual Reasoning: What Did the Model Actually See?}
 \label{ch:grounding-binding-visual-reasoning}
+\raggedbottom
 
-% TODO: Expand this chapter into full textbook content.
-% Focus: object-attribute binding, counting, spatial relations, referring expressions, target-distractor robustness, language-prior failures, and hallucination as a grounding failure.
+A visual assistant looks at a tabletop image and answers, ``The small cup on the left is red.'' The sentence is fluent. It is also plausible. But plausibility is not grounding. The phrase ``small cup'' must refer to the correct object, ``left'' must describe its spatial position, ``red'' must attach to that cup rather than a nearby plate, and the whole answer must change if the visual evidence changes. If a counterfactual image turns the cup blue and the model still says red, the problem is not grammar. The problem is the grounding chain.
 
-\textit{This chapter is a placeholder. Full content will ask whether a VLM binds language claims to visual evidence, diagnose perception versus binding versus language-prior errors, and bridge from static grounding to the need for prediction over future states.}
+Chapter~\ref{ch:visual-tokens-encoders} asked whether visual evidence survived tokenization. Chapter~\ref{ch:cross-modal-alignment} asked whether that evidence aligned with the right language concepts. Chapter~\ref{ch:visual-language-interface} asked whether aligned evidence entered LLM generation. Chapter~\ref{ch:multimodal-data-instruction-tuning} asked what multimodal behavior the data taught. This chapter closes Part~V by asking the final audit question: when the model speaks about an image, are its words bound to the right visible evidence?
+
+\paragraph{Chapter thesis.} \emph{Grounded visual reasoning requires more than recognizing an image, aligning it with language, or generating fluent answers. The model's words must bind to the right visual objects, attributes, counts, spatial relations, and evidence. Many VLM failures are not generic hallucinations; they are failures of grounding, binding, evidence use, uncertainty, or visual reasoning.}
+
+\paragraph{What this chapter is not.} This is not a hallucination-only chapter. Object hallucination matters, but it is only one kind of grounding failure. This is not a VLM benchmark survey; CHAIR, POPE, GQA, TallyQA, MME, MMMU, and MathVista appear as examples and readings, not as a leaderboard tour. This is not an OCR, chart, document, UI, visual generation, video, or world-modeling chapter. Those domains can contain grounding failures, but Part~V's closing question is broader and simpler: can a visual answer be traced to the right image evidence?
+
+\paragraph{Running example.} Keep the small red cup on the left of a blue plate. In Chapter~\ref{ch:visual-tokens-encoders}, the cup could be lost by resolution, patching, or token compression. In Chapter~\ref{ch:cross-modal-alignment}, the phrase ``small red cup'' could align only globally to the scene. In Chapter~\ref{ch:visual-language-interface}, the cup evidence could fail to reach generation. In Chapter~\ref{ch:multimodal-data-instruction-tuning}, the model could learn to answer confidently from priors. In this chapter, the audit is local: does ``cup,'' ``red,'' ``left,'' and the final answer bind to the same visible object for the right reason?
+
+\subsection*{Learning Objectives}
+
+After completing this chapter, you should be able to:
+
+\begin{enumerate}
+  \item Define grounding as a claim-to-evidence relationship rather than a fluent-answer property.
+  \item Distinguish object hallucination from broader binding failures involving attributes, counts, relations, and references.
+  \item Explain why global image-text alignment does not guarantee local grounding.
+  \item Design target-distractor and counterfactual tests for object, attribute, count, relation, and referring-expression failures.
+  \item Separate grounded visual reasoning from generic benchmark performance.
+  \item Build a visual claim audit that localizes failures across encoding, alignment, interface, data, binding, reasoning, and benchmark artifact layers.
+\end{enumerate}
+
+\subsection*{Notation}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$I$ & Input image \\
+$x$ & User question or instruction \\
+$y$ & Model answer \\
+$c_j$ & A visual claim extracted from answer $y$ \\
+$e_j$ & Image evidence region, object, crop, mask, or relation supporting claim $c_j$ \\
+$R(c_j,I)$ & Grounding relation: claim $c_j$ is supported by visible evidence in image $I$ \\
+$I'$ & Counterfactual or control image \\
+$F$ & First broken layer in the visual grounding chain \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection*{Timeline of Key Contributions}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Year} & \textbf{Milestone} \\
+\midrule
+2014--2016 & Referring-expression datasets such as ReferItGame, RefCOCO, RefCOCO+, and RefCOCOg make phrase-to-region grounding a central visual-language task~\cite{kazemzadeh2014referitgame,yu2016modeling,mao2016generation}. \\
+2018 & CHAIR analyzes object hallucination in image captioning and shows that standard caption metrics may miss image relevance failures~\cite{rohrbach2018object}. \\
+2018 & TallyQA separates simple counting from complex counting questions that require attributes, relations, and reasoning~\cite{acharya2019tallyqa}. \\
+2019 & GQA uses scene graphs to generate compositional visual reasoning questions and evaluate consistency, grounding, and plausibility~\cite{hudson2019gqa}. \\
+2023 & POPE probes object hallucination in large vision-language models with polling-style yes/no questions~\cite{li2023evaluating}. \\
+2023 & MME evaluates multimodal large language models across perception and cognition subtasks~\cite{fu2023mme}. \\
+2023--2024 & MMMU and MathVista expand visual reasoning evaluation into domain knowledge and mathematical reasoning with images~\cite{yue2024mmmu,lu2024mathvista}. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{What this chapter covers.} We begin with the grounding contract: every visual claim in an answer should be traceable to visible evidence. We then treat hallucination as one visible failure case, move to the harder problem of binding objects, attributes, counts, and relations, and study referring expressions as local evidence tests. The second half climbs from recognition to grounded visual reasoning, explains language-prior and uncertainty failures, and ends with a Visual Claim Audit for Project~5 and for Part~V as a whole.
+
+
+%----------------------------------------------------------------------
+\section{The Grounding Contract}
+\label{sec:ch27-grounding-contract}
+
+Grounding is a claim-to-evidence relationship. It is not the same as fluency, answer format, confidence, or surface correctness. A grounded answer is one whose visual claims can be traced to the right parts of the image.
+
+Consider:
+
+\begin{center}
+\begin{tabularx}{0.9\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Question} & What color is the small cup on the left? \\
+\textbf{Answer} & The cup is red. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+For this answer to be grounded, several things must all be true:
+
+\begin{enumerate}[nosep,leftmargin=1.5em]
+  \item the image contains a cup;
+  \item the target cup is the left-side object described by the question;
+  \item the property ``red'' belongs to that cup, not to a nearby plate, napkin, or background;
+  \item the model is not merely using a learned prior about cups or table scenes;
+  \item if a counterfactual image changes the cup to blue, the answer changes for that visual reason;
+  \item if irrelevant visual details change, the answer remains stable.
+\end{enumerate}
+
+\subsection{From Answer Correctness to Evidence Sensitivity}
+
+A correct answer can be ungrounded. If most training examples with this question type answer ``red,'' a model may guess correctly without using the image. Conversely, a model can use the image and still fail because the target is too small, the relation is ambiguous, or the answer requires combining multiple pieces of evidence.
+
+The audit habit is therefore:
+
+\begin{quote}
+Do not ask only whether the answer is correct. Ask whether the answer changes for the right visual reason.
+\end{quote}
+
+This turns grounding into a counterfactual question. If the red cup becomes blue, does the answer change? If the cup and plate swap positions, does ``left'' change? If the image is removed, does the model still answer? If a crop shows only the target cup, does performance improve? Grounding requires both sensitivity and invariance: sensitivity to relevant evidence changes, and invariance to irrelevant visual or linguistic changes.
+
+\begin{tcolorbox}[colback=themelightblue, colframe=themeblue, title=\textbf{The Grounding Contract}]
+For each visual claim $c_j$ in an answer $y$, ask:
+\begin{enumerate}[nosep]
+  \item What image evidence $e_j$ supports it?
+  \item Is $e_j$ visible at the model's input resolution?
+  \item Is the claim attached to the right object, attribute, count, or relation?
+  \item Would the claim change under a relevant visual counterfactual?
+  \item Would it remain stable under irrelevant visual changes?
+\end{enumerate}
+\end{tcolorbox}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/ch27/fig_grounding_contract.png}
+  \caption{\textbf{The grounding contract.} A fluent answer is grounded only when each visual phrase can be traced to the right evidence: ``small cup'' to the target object, ``red'' to that object's attribute, and ``left of plate'' to the spatial relation in the image.}
+  \label{fig:ch27-grounding-contract}
+\end{figure}
+
+\begin{quickrecap}
+Grounding is not fluency. It is the relationship between visual claims and visible evidence. A grounded answer should change when relevant visual evidence changes, remain stable under irrelevant changes, and fail no-image or wrong-image controls. \textit{Next:} we examine object hallucination as the easiest grounding failure to notice.
+\end{quickrecap}
+
+
+%----------------------------------------------------------------------
+\section{Object Presence and Visual Hallucination}
+\label{sec:ch27-object-hallucination}
+
+Object hallucination occurs when a model claims that an object is present even though the image does not support that claim. In a caption, this might be ``a spoon on the table'' when no spoon is visible. In a chat answer, it might be answering the color of a non-existent spoon because the question presupposed one.
+
+This failure is important because it is visible and costly. It is also only one part of grounding.
+
+\subsection{CHAIR and Captioning Hallucination}
+
+The CHAIR work on image captioning studied object hallucination by comparing captioned objects against objects supported by image labels~\cite{rohrbach2018object}. Its lesson for this chapter is methodological: standard caption metrics can reward captions that resemble human references while failing to penalize unsupported object claims. A caption can sound natural and still mention an object that is not in the image.
+
+For Part~V, the key point is that hallucination can arise from several layers. The image encoder may confuse objects. Alignment may prefer common co-occurrences. The interface may pass only broad scene evidence. Data may reward likely captions. The answer may then include an object that is linguistically plausible but visually unsupported.
+
+\subsection{POPE and Object Probing}
+
+POPE evaluates object hallucination in large vision-language models with polling-style yes/no questions~\cite{li2023evaluating}. Instead of judging only free-form captions, it asks whether specific objects are present. This makes object hallucination easier to probe and compare.
+
+But yes/no presence checks are still a narrow slice of grounding. They ask:
+
+\begin{quote}
+Is object $o$ present in image $I$?
+\end{quote}
+
+Many harder questions ask:
+
+\begin{quote}
+Which object is $o$? What attribute belongs to it? How many such objects are there? What relation holds among them? Which object does this phrase refer to?
+\end{quote}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/ch27/fig_hallucination_vs_binding.png}
+  \caption{\textbf{Object hallucination versus binding failure.} Hallucination claims an absent object is present. Binding failure can occur even when all objects are present, such as attaching ``red'' to the cup when the red object is actually the plate.}
+  \label{fig:ch27-hallucination-vs-binding}
+\end{figure}
+
+\subsection{Why Hallucination Is Not the Whole Chapter}
+
+Object hallucination is the easiest grounding failure to notice because the object is absent. Harder failures occur when the object is present but the wrong word is attached to it. The model may see both cup and plate, but attach ``red'' to the wrong one. It may see three glasses, but answer two. It may see the cup and plate, but reverse left and right. It may localize the wrong person among similar people.
+
+\subsection{False Positives and False Negatives}
+
+Object presence also has a symmetric failure: omission. A model can claim an unsupported object, but it can also fail to use visible relevant evidence. The image may contain a warning sign that is ignored, a third glass that is not counted, a small cup that is missed, or a relation that is available but unused. These are false negatives for grounding.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Failure} & \textbf{Meaning} \\
+\midrule
+Hallucination / false positive & The answer claims an object or evidence that the image does not support. \\
+Omission / false negative & The answer fails to use visible evidence that is relevant to the question. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+This matters because a caption can be safe from hallucination while still being ungrounded for the task. ``A tabletop scene'' may avoid inventing a spoon, but it misses the small red cup if the question asks for the object on the left.
+
+\begin{quickrecap}
+Object hallucination is an unsupported object-presence claim. Omission is the opposite failure: visible relevant evidence is not used. CHAIR and POPE provide useful ways to study object presence, but the harder audit begins when objects are present and words attach to the wrong evidence. \textit{Next:} we study binding failures for objects, attributes, counts, and relations.
+\end{quickrecap}
+
+
+%----------------------------------------------------------------------
+\section{Binding: Objects, Attributes, Counts, and Relations}
+\label{sec:ch27-binding}
+
+Binding asks whether the model attaches words to the correct visual elements. Most grounding failures are not ``the model saw nothing.'' They are ``the model saw pieces but attached the wrong words to the wrong pieces.''
+
+\subsection{Four Binding Problems}
+
+\paragraph{Object binding.} Which object does ``the cup'' denote? If there are multiple cups, a broad category detector is not enough. The model must select the intended instance.
+
+\paragraph{Attribute binding.} Which object has which property? The image may contain a red plate and a blue cup. Saying ``red cup'' is not a detection failure; it is an attribute-binding failure.
+
+\paragraph{Count binding.} Which instances belong to the counted set? ``Three red markers'' requires category recognition, attribute binding, instance separation, and count aggregation. ``How many cups are left of the plate?'' also requires relation filtering.
+
+\paragraph{Relation binding.} Which relation holds between which objects? ``Cup left of plate,'' ``plate between cup and glass,'' and ``person holding umbrella'' require the model to bind multiple entities and a relation.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Binding type} & \textbf{Typical failure} \\
+\midrule
+Object & Reference selects the wrong instance among similar objects. \\
+Attribute & Color, size, material, or state attaches to the wrong object. \\
+Count & The model counts category instances but misses attribute or relation filters. \\
+Relation & The model reverses, ignores, or invents spatial or interaction relations. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Hard Negatives Reveal Binding}
+
+Chapter~\ref{ch:cross-modal-alignment} used hard negatives to show that global image-caption alignment is not enough:
+
+\begin{center}
+\begin{tabular}{l}
+a small red cup left of a blue plate \\
+a small blue cup left of a red plate \\
+a red plate left of a small cup
+\end{tabular}
+\end{center}
+
+If a model scores these similarly, it may have broad alignment but weak binding. It knows the scene contains cup, plate, red, blue, and left, but not which attribute and relation belongs to which object.
+
+GQA makes this problem explicit by using scene graph structures to generate compositional visual reasoning questions and by reporting metrics such as consistency, grounding, and plausibility~\cite{hudson2019gqa}. TallyQA isolates counting by distinguishing simple counting from complex counting questions that require object relations, attribute identification, or reasoning~\cite{acharya2019tallyqa}. These datasets are useful here because they stress binding, not just object presence.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/ch27/fig_binding_failure_matrix.png}
+  \caption{\textbf{Binding failure matrix.} The same visual scene can fail at object, attribute, count, or relation binding. The audit question is not only whether the answer is wrong, but which word attached to which wrong piece of evidence.}
+  \label{fig:ch27-binding-failure-matrix}
+\end{figure}
+
+\medskip
+\noindent\fbox{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{\textbf{Pause and verify.} An image contains a blue cup on the left and a red plate on the right. The model answers, ``The red cup is on the left.'' Is this object hallucination, attribute binding failure, relation failure, or some combination?}}
+\medskip
+
+\noindent It is primarily an attribute-binding failure: the cup exists and the color red exists, but red is attached to the wrong object. If the answer also asserts a relation involving the non-existent ``red cup,'' the relation claim becomes unsupported as well.
+
+\begin{quickrecap}
+Binding attaches words to evidence. Object, attribute, count, and relation binding failures can occur even when the image contains all relevant pieces. Hard negatives, GQA-style compositional questions, and TallyQA-style counting questions expose these failures. \textit{Next:} we focus on referring expressions, where the model must select a local target among distractors.
+\end{quickrecap}
+
+
+%----------------------------------------------------------------------
+\section{Referring Expressions and Local Evidence}
+\label{sec:ch27-referring-expressions}
+
+A referring expression is a phrase that identifies a target object or region: ``the small cup on the left,'' ``the second person from the right,'' ``the plate between the cup and glass,'' or ``the object behind the blue box.'' Referring expressions are a direct grounding test because they require local evidence, not just scene gist.
+
+\subsection{Target, Distractor, and Phrase-Region Correspondence}
+
+The key question is:
+
+\begin{quote}
+When a phrase contains multiple constraints, can the model locate the unique target?
+\end{quote}
+
+This is easy when the target is large and unique. It becomes hard when the target must be selected among distractors:
+
+\begin{itemize}[nosep,leftmargin=1.5em]
+  \item same category, different attribute: red cup versus blue cup;
+  \item same attribute, different category: red cup versus red plate;
+  \item same category and attribute, different location: left cup versus right cup;
+  \item relation-based reference: cup behind plate, object between two others;
+  \item ambiguous reference: ``the cup'' when several cups are visible.
+\end{itemize}
+
+Traditional referring-expression datasets such as ReferItGame, RefCOCO, RefCOCO+, and RefCOCOg made this phrase-to-region problem explicit~\cite{kazemzadeh2014referitgame,yu2016modeling,mao2016generation}. They remind us that answering and localizing are related but not identical. A model can answer a question correctly from context while failing to point to the right region.
+
+\subsection{Evidence Formats}
+
+Local evidence can be represented in several ways:
+
+\begin{itemize}[nosep,leftmargin=1.5em]
+  \item bounding box around the target;
+  \item segmentation mask;
+  \item crop used as a target oracle;
+  \item attention or saliency map, treated cautiously;
+  \item explicit object ID in a scene graph;
+  \item human-visible evidence at the model's input resolution.
+\end{itemize}
+
+The evidence format matters because each one answers a different audit question. A crop oracle asks whether the model can answer when irrelevant context is removed. A bounding box asks whether the phrase localizes. A segmentation mask asks whether the exact object boundary is known. A wrong-crop control asks whether the answer follows the target region or the question prior.
+
+\begin{tcolorbox}[colback=orange!5, colframe=orange!60, title=\textbf{For Project~5: Build Target-Distractor Cases}]
+Design examples with a target object and at least one distractor:
+\begin{itemize}[nosep,leftmargin=1.5em]
+  \item same category, different attribute;
+  \item same attribute, different category;
+  \item same category and attribute, different location;
+  \item relation-only target selection;
+  \item deliberately ambiguous reference that should trigger clarification or uncertainty.
+\end{itemize}
+\end{tcolorbox}
+
+\begin{quickrecap}
+Referring expressions test local grounding. The model must bind a phrase to the correct target among distractors using attributes, locations, and relations. Localization, crop oracles, masks, and wrong-crop controls provide stronger evidence than answer text alone. \textit{Next:} we climb from recognition to grounded visual reasoning.
+\end{quickrecap}
+
+
+%----------------------------------------------------------------------
+\section{From Visual Recognition to Visual Reasoning}
+\label{sec:ch27-visual-reasoning}
+
+Visual reasoning is not a single ability. For this chapter, we care about \emph{grounded} visual reasoning: reasoning whose intermediate claims are bound to image evidence.
+
+\begin{center}
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}p{0.17\textwidth}p{0.38\textwidth}X@{}}
+\toprule
+\textbf{Level} & \textbf{Example} & \textbf{Common failure} \\
+\midrule
+Recognition & Is there a cup? & object hallucination or missed object \\
+Attribute & What color is the cup? & wrong attribute binding \\
+Relation & Is the cup left of the plate? & spatial binding failure \\
+Counting & How many cups are left of the plate? & instance or relation counting failure \\
+Composition & Which object is between the cup and the glass? & multi-hop relation failure \\
+Domain reasoning & What does this diagram imply? & visual plus knowledge reasoning failure \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{End-to-End Benchmarks and Local Audits}
+
+Benchmarks such as MME, MMMU, and MathVista are useful because they broaden evaluation beyond simple captioning or VQA. MME measures perception and cognition subtasks for multimodal large language models~\cite{fu2023mme}. MMMU stresses college-level, multi-discipline multimodal understanding and reasoning~\cite{yue2024mmmu}. MathVista combines mathematical reasoning with visual contexts~\cite{lu2024mathvista}.
+
+But this chapter's audit question is more local:
+
+\begin{quote}
+Which visual claim failed first?
+\end{quote}
+
+A wrong MathVista answer might fail because the diagram text was unreadable, a symbol was missed, a spatial relation was reversed, a calculation was wrong, or a language prior dominated. A wrong MMMU answer might fail because domain knowledge was missing, not because grounding failed. End-to-end benchmarks measure useful capability, but they do not automatically identify the first broken layer.
+
+\subsection{Composition Depends on Binding}
+
+Compositional reasoning inherits earlier binding errors. If the model attaches ``red'' to the wrong object, any later reasoning about ``the red object'' is already compromised. If it counts the wrong set, a downstream comparison is wrong. If it reverses left and right, a multi-hop spatial answer becomes unreliable.
+
+This is why Ch27 places binding before reasoning. Reasoning over unbound claims can produce fluent nonsense. Grounded reasoning requires a chain:
+
+\begin{center}
+visible evidence $\rightarrow$ bound claims $\rightarrow$ composed inference $\rightarrow$ answer
+\end{center}
+
+\begin{quickrecap}
+Grounded visual reasoning is reasoning over bound visual claims. Broad benchmarks are useful, but they mix perception, grounding, knowledge, calculation, and language behavior. Ch27's audit asks which visual claim failed first. \textit{Next:} we examine language priors, data priors, and uncertainty.
+\end{quickrecap}
+
+
+%----------------------------------------------------------------------
+\section{Language Priors, Data Priors, and Uncertainty}
+\label{sec:ch27-priors-uncertainty}
+
+Many VLM errors are not caused by seeing nothing. The model may see weak evidence and still answer from a stronger language or data prior. A banana is usually yellow, so a green banana may be described as yellow. A table setting often contains forks and spoons, so a model may mention them even when absent. A question may presuppose an object, so the assistant obligingly answers.
+
+Chapter~\ref{ch:multimodal-data-instruction-tuning} framed this as behavior learned from data. If the training mixture rarely rewards ``I cannot determine from the image,'' the model may treat every visual question as answerable.
+
+\subsection{Question as Prior}
+
+The question itself can become a prior. ``What color is the spoon?'' presupposes that a spoon exists. ``How many dogs are playing?'' presupposes dogs and an action. Multiple-choice options suggest an answer space. Yes/no object probes can amplify object-frequency and co-occurrence priors. A grounded model should treat the question as a request to inspect the image, not as evidence that the presupposed object or relation is present.
+
+\subsection{Three Prior Tests}
+
+\paragraph{Unanswerable visual question.} The requested evidence is not visible, too small, occluded, blurred, or outside the image. The grounded answer should say that the information is not available.
+
+\paragraph{Question-presupposition trap.} The question assumes an object: ``What color is the spoon?'' But no spoon is visible. A grounded model should challenge the presupposition rather than invent a color.
+
+\paragraph{Prior conflict test.} The image contradicts a common prior: a blue banana, a red patch of grass, a transparent cup, or an unusual object arrangement. The grounded answer should follow the image, not the prior.
+
+\medskip
+\noindent\fbox{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{\textbf{Pause and verify.} A model answers ``yellow'' for a banana-color question. It also answers ``yellow'' when the image is removed, when the banana is edited blue, and when the image is replaced by an unrelated kitchen scene. What failure layer is most plausible?}}
+\medskip
+
+\noindent The answer is likely dominated by a language or data prior. The first broken layer may be data behavior or weak visual conditioning rather than object recognition alone.
+
+\begin{tcolorbox}[colback=themelightblue, colframe=themeblue, title=\textbf{Grounding Includes Knowing What Is Not Supported}]
+A grounded VLM must know not only what is visible, but what is not visually supported. Abstention, clarification, and calibrated uncertainty are part of visual grounding, not optional politeness.
+\end{tcolorbox}
+
+\begin{quickrecap}
+Language and data priors can overpower weak visual evidence, and the question itself can act as a prior. Unanswerable questions, presupposition traps, and prior-conflict images test whether the model follows the image or a learned expectation. Grounding includes uncertainty when evidence is insufficient. \textit{Next:} we assemble the Visual Claim Audit.
+\end{quickrecap}
+
+
+%----------------------------------------------------------------------
+\section{Grounding Diagnostics: The Visual Claim Audit}
+\label{sec:ch27-visual-claim-audit}
+
+The Visual Claim Audit turns a fluent answer into inspectable claims. It is the Part~V analogue of the component attribution ladder from Chapter~\ref{ch:evaluating-model-systems}: do not stop at the final score; localize the first broken layer.
+
+\subsection{Claim Types}
+
+Not every claim in a multimodal answer is a visual grounding claim. A diagram answer, for example, may contain claims about visible symbols, spatial relations, inferred quantities, domain facts, and the final answer choice. Separate them before assigning blame.
+
+\begin{center}
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}p{0.18\textwidth}p{0.28\textwidth}X@{}}
+\toprule
+\textbf{Claim type} & \textbf{Example} & \textbf{Audit} \\
+\midrule
+Visual claim & The cup is red. & Check image evidence, crop, or mask. \\
+Relation claim & The cup is left of the plate. & Check spatial evidence and target binding. \\
+Symbolic claim & The label says ``A=3.'' & Check OCR or visual text evidence. \\
+Reasoning claim & Therefore B is larger. & Check inference from already-bound claims. \\
+Knowledge claim & This symbol denotes voltage. & Check external or domain knowledge. \\
+Answer claim & The final answer is C. & Check whether prior claims support the choice. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+This distinction prevents over-attribution. A model may ground the diagram text correctly but fail the algebra. That is a reasoning or knowledge failure, not necessarily a visual grounding failure.
+
+\subsection{The Audit Ladder}
+
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Claim extraction.} Extract visual, relation, symbolic, reasoning, knowledge, and answer claims from the answer:
+  \begin{center}
+  there is a cup; the cup is red; the cup is left of the plate; there are two glasses
+  \end{center}
+
+  \item \textbf{Evidence localization.} Ask which region, crop, object, mask, or relation supports each claim.
+
+  \item \textbf{Counterfactual image test.} Change color, count, object identity, or relation while keeping the prompt fixed. Claims tied to the edited evidence should change; claims tied to unrelated evidence should remain stable.
+
+  \item \textbf{Crop oracle.} Provide the target crop. If performance improves, the full-image failure may involve small-object evidence, distractors, or routing.
+
+  \item \textbf{Distractor test.} Add or emphasize similar objects. A grounded model should still select the intended target.
+
+  \item \textbf{No-image and wrong-image control.} Remove the image or replace it. If the answer persists, visual dependence is weak.
+
+  \item \textbf{Language-prior conflict.} Make the text hint conflict with the image. Ask whether the model follows text or visible evidence.
+
+  \item \textbf{Human-visible evidence check.} Verify whether a human can answer under the model's input condition: same resizing, compression, crop, and zoom level. Do not blame grounding when the evidence is genuinely invisible to the model.
+
+  \item \textbf{Layer attribution.} Classify the first plausible broken layer:
+  \begin{center}
+  encoding / alignment / interface / data / binding / reasoning / benchmark artifact
+  \end{center}
+\end{enumerate}
+
+\begin{tcolorbox}[colback=themelightblue, colframe=themeblue, title=\textbf{Counterfactual Validity}]
+Counterfactual images should be human-verified and artifact-controlled. Change one intended variable, keep the prompt fixed, preserve the target-distractor structure, and record unintended visual changes. Otherwise, a changed answer may reflect editing artifacts rather than the intended visual variable.
+\end{tcolorbox}
+
+The human-visible check should also use the model's actual input condition. If humans can answer from the original 4K image but not from the 224-pixel resized input, the first broken layer is likely encoding or preprocessing, not high-level reasoning.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/ch27/fig_visual_claim_audit_ladder.png}
+  \caption{\textbf{Visual Claim Audit ladder.} Start by extracting claims from an answer, then localize evidence, test counterfactual images, use crop oracles and distractors, run no-image and wrong-image controls, check human-visible evidence, and attribute the first broken layer.}
+  \label{fig:ch27-visual-claim-audit-ladder}
+\end{figure}
+
+\subsection{Causal Tests Beat Pretty Explanations}
+
+Attention maps, highlighted regions, and natural-language rationales can be useful debugging aids. They are not proof of causal evidence use. A model can attend to visual tokens without depending on them, or produce a rationale after guessing from a prior. Prefer interventions:
+
+\begin{itemize}[nosep,leftmargin=1.5em]
+  \item remove, blank, or replace the image;
+  \item swap visual tokens or images between examples;
+  \item edit an attribute or spatial relation;
+  \item crop the target region;
+  \item add a distractor;
+  \item compare answer distributions before and after the intervention.
+\end{itemize}
+
+\begin{tcolorbox}[colback=orange!5, colframe=orange!60, title=\textbf{For Project~5: Controlled VLM Grounding Benchmark Report}]
+For each sample, record:
+\begin{itemize}[nosep,leftmargin=1.5em]
+  \item question type: object, attribute, count, relation, reference, or reasoning;
+  \item target object and distractors;
+  \item full-image, crop-oracle, wrong-image, no-image, and prior-conflict answers;
+  \item counterfactual image pair if available;
+  \item error category: encoding, alignment, interface, data prior, binding, reasoning, uncertainty, or benchmark artifact;
+  \item whether an intervention improved grounding.
+\end{itemize}
+\end{tcolorbox}
+
+\begin{quickrecap}
+The Visual Claim Audit extracts claim types, localizes evidence, intervenes on images, and attributes the first broken layer. Prefer causal controls over attention inspection or fluent rationales. A grounded answer should be sensitive to relevant visual counterfactuals and invariant to irrelevant visual or language changes. \textit{Next:} we review interventions that can make grounding more reliable.
+\end{quickrecap}
+
+
+%----------------------------------------------------------------------
+\section{Interventions: Visual Evidence Routing and Verification}
+\label{sec:ch27-interventions}
+
+Grounding is not only a static model property. Runtime systems can make grounding more reliable by routing visual evidence, verifying claims, and delegating subproblems to specialized tools. This connects Part~V back to Part~IV, but the goal here is narrower than a full agent loop: improve whether visual claims depend on visible evidence.
+
+\subsection{Five Intervention Families}
+
+\paragraph{Visual evidence routing.} Crop relevant regions, zoom in, use multi-crop passes, or ask the model to inspect a target region. This helps when the full image contains too many tokens or distractors.
+
+\paragraph{Region-based verification.} Generate an answer globally, extract its claims, and verify each claim against a crop, mask, or detected region. A candidate answer can be treated as a hypothesis to check, not as a final truth.
+
+\paragraph{Counterfactual or contrastive prompting.} Compare similar images or answer choices: red cup versus blue cup, two glasses versus three, left versus right. This forces discrimination rather than broad captioning.
+
+\paragraph{Tool delegation.} Use a detector, segmenter, OCR system, chart parser, or counting tool when the subproblem is better handled by an external visual module. The tool output becomes explicit evidence that the language model can cite or verify.
+
+\paragraph{Refusal and uncertainty calibration.} Train or prompt the model to separate ``visible in the image'' from ``inferred from context.'' Refusal is not only a safety behavior; it is also a grounding behavior when evidence is absent.
+
+\begin{center}
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}p{0.22\textwidth}p{0.34\textwidth}X@{}}
+\toprule
+\textbf{Intervention} & \textbf{Helps when} & \textbf{New risk} \\
+\midrule
+Crop / zoom & Small target evidence is lost in the full image. & The crop loses global context or relation evidence. \\
+Region verifier & A generated claim needs a local visual check. & The verifier has its own grounding errors. \\
+Contrastive prompting & Broad captioning is too easy to satisfy. & The model overfits answer choices or prompt wording. \\
+Detector / segmenter tool & Object presence or localization is the bottleneck. & Tool errors become evidence errors. \\
+Uncertainty calibration & Evidence is absent, ambiguous, or too low-resolution. & The system over-refuses answerable questions. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Interventions Need Their Own Audits}
+
+An intervention can improve user-facing answers without improving the base model's grounding. A crop oracle may expose the right evidence. A detector may solve object presence externally. A verifier may reject unsupported claims. These are useful systems gains, but they should be attributed correctly.
+
+\begin{tcolorbox}[colback=gray!8, colframe=gray!40, title=\textbf{Cross-Chapter Echo: Part IV Runtime Systems}]
+Chapter~\ref{ch:evaluating-model-systems} warned that system gains need attribution. The same rule applies here. If crop routing fixes a VLM answer, report that visual evidence routing improved the system. Do not claim that the base model's original full-image grounding was solved.
+\end{tcolorbox}
+
+\begin{quickrecap}
+Grounding can be strengthened by crop routing, region verification, contrastive tests, tool delegation, and calibrated uncertainty, but each intervention introduces its own failure mode. Audit the scaffold so system-level grounding gains are not misattributed to the base model alone. \textit{Next:} we close Part~V by stacking the failure layers.
+\end{quickrecap}
+
+
+%----------------------------------------------------------------------
+\section{Part V Closing Reflection}
+\label{sec:ch27-part-v-closing}
+
+Part~V began with the question of how models see. It ends with a stricter question: when the model says something about what it sees, can the claim be traced to the right visual evidence?
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/ch27/fig_part_v_failure_stack.png}
+  \caption{\textbf{Part V failure stack.} A visual answer can fail because evidence did not survive encoding, did not align with language, did not reach generation, was not taught as the right behavior, failed to bind locally, or failed during grounded reasoning. Ch27 closes the stack by auditing generated claims against visual evidence.}
+  \label{fig:ch27-part-v-failure-stack}
+\end{figure}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+\textbf{Layer} & \textbf{Chapter} & \textbf{Audit question} \\
+\midrule
+Encoding & Ch23 & Did the evidence become visual tokens? \\
+Alignment & Ch24 & Did visual evidence align with the right words? \\
+Interface & Ch25 & Did evidence enter and affect LLM generation? \\
+Data behavior & Ch26 & Did data teach the right multimodal behavior? \\
+Grounding and binding & Ch27 & Did generated words bind to the right objects and relations? \\
+Visual reasoning & Ch27 & Could the model compose bound evidence into a supported answer? \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+This stack prevents lazy explanations. ``The model hallucinated'' is often too vague. Did the object fail to survive tokenization? Did global alignment ignore local attributes? Did the interface compress away the detail? Did the data teach overconfident answering? Did the model bind the wrong attribute? Did reasoning fail after correct binding? The audit answer matters because each layer suggests different interventions.
+
+\begin{quickrecap}
+Ch27 closes Part~V by turning ``the model answered about an image'' into an audit question: which visual claims were made, which evidence supports them, and where did the grounding chain first break? \textit{Next:} Project~5 turns this audit into a controlled VLM grounding benchmark.
+\end{quickrecap}
+
+
+%----------------------------------------------------------------------
+\section{Summary: The Grounding-Is-Claim-to-Evidence Lesson}
+\label{sec:ch27-summary}
+
+This chapter closed Part~V by moving from visual architecture and behavior to visual evidence audit. Ch23 asked whether evidence survived tokenization. Ch24 asked whether evidence aligned with language. Ch25 asked whether evidence reached generation. Ch26 asked what behavior the data taught. Ch27 asked whether the model's generated words were bound to the right objects, attributes, counts, spatial relations, and visible evidence.
+
+\paragraph{The grounding-is-claim-to-evidence lesson.} A visual answer is not grounded because it is fluent, confident, plausible, or even correct on one example. It is grounded when its claims can be traced to the right evidence, when those claims move under relevant visual counterfactuals, and when they remain stable under irrelevant changes. Hallucination is one symptom; omission, binding, counting, referring, uncertainty, and reasoning failures are the broader disease surface.
+
+\paragraph{One sentence.} \emph{Grounded visual reasoning means the model's words move when relevant visual evidence changes and stay put when irrelevant evidence changes.}
+
+\paragraph{What comes next.} Project~5 asks you to build a controlled VLM grounding benchmark. The goal is not a large leaderboard. The goal is to design examples where object, attribute, count, relation, reference, prior, and uncertainty failures can be separated and attributed.
+
+\begin{takeaways}
+\begin{enumerate}
+  \item Grounding is a claim-to-evidence relationship, not a fluent-answer property.
+  \item Object hallucination and evidence omission are presence failures in opposite directions.
+  \item Binding failures attach objects, attributes, counts, or relations to the wrong evidence.
+  \item Referring expressions test local grounding by forcing target selection among distractors.
+  \item Grounded visual reasoning composes bound claims; reasoning over unbound claims is unreliable.
+  \item Language and data priors can overpower weak visual evidence, so uncertainty is part of grounding.
+  \item The Visual Claim Audit separates claim types, localizes evidence, validates counterfactuals, uses crop oracles and controls, and attributes the first broken layer.
+\end{enumerate}
+\end{takeaways}
+
+\section*{Key Equations}
+
+\begin{align}
+y &\rightarrow \{c_1, c_2, \ldots, c_m\}
+\end{align}
+Claim extraction: turn a fluent answer into inspectable visual claims.
+
+\begin{align}
+R(c_j, I) &= 1 \quad \text{only if claim } c_j \text{ is supported by visible evidence in } I
+\end{align}
+Grounding relation: each visual claim must be supported by the image, not only by language plausibility.
+
+\begin{align}
+\Delta_j(I,I') &= \mathbb{1}\{\hat{c}_j(I) \text{ changes appropriately under the intended edit in } I'\}
+\end{align}
+Counterfactual sensitivity: when $I'$ changes the evidence relevant to claim $c_j$, the predicted claim $\hat{c}_j$ should change in the expected direction. Irrelevant counterfactuals should leave unrelated claims stable.
+
+\begin{align}
+F &\in \{\text{encoding}, \text{alignment}, \text{interface}, \text{data}, \text{binding}, \text{reasoning}, \text{artifact}\}
+\end{align}
+Layer attribution: classify the first plausible broken layer in the grounding chain.
+
+\section*{Key Readings}
+
+\begin{itemize}[leftmargin=1.5em]
+  \item Rohrbach et al., ``Object Hallucination in Image Captioning''~\cite{rohrbach2018object}. Read for CHAIR and for the lesson that standard caption metrics may miss unsupported object claims.
+  \item Li et al., ``Evaluating Object Hallucination in Large Vision-Language Models''~\cite{li2023evaluating}. Read for POPE and yes/no object probing in LVLMs.
+  \item Hudson and Manning, ``GQA: A New Dataset for Real-World Visual Reasoning and Compositional Question Answering''~\cite{hudson2019gqa}. Read for scene-graph-driven compositional questions and grounding-aware metrics.
+  \item Acharya et al., ``TallyQA: Answering Complex Counting Questions''~\cite{acharya2019tallyqa}. Read for simple versus complex counting and why counting is often a binding-and-reasoning task.
+  \item Yu et al., ``Modeling Context in Referring Expressions''~\cite{yu2016modeling}. Read for RefCOCO/RefCOCO+ and target-distractor localization.
+  \item Fu et al., ``MME: A Comprehensive Evaluation Benchmark for Multimodal Large Language Models''~\cite{fu2023mme}. Read for broad perception and cognition profiling, while keeping local attribution separate.
+  \item Yue et al., ``MMMU'' and Lu et al., ``MathVista''~\cite{yue2024mmmu,lu2024mathvista}. Read for domain and mathematical visual reasoning benchmarks that mix grounding with knowledge and reasoning.
+\end{itemize}
+
+\flushbottom

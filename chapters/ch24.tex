@@ -93,11 +93,11 @@ Suppose a vision-only encoder places a white cup and a white candle close togeth
 
 Alignment reorganizes the representation space so that linguistic queries retrieve semantically appropriate visual evidence. It teaches the model that captions, category names, attributes, and phrases are not just strings; they are addresses into a visual embedding space. A text query such as ``small cup on the left'' should land near images or regions that express that phrase, not merely near visually similar textures.
 
-\begin{tcolorbox}[colback=blue!5, colframe=blue!40, title=\textbf{Alignment as Semantic Addressing}]
+\begin{tcolorbox}[colback=themelightblue, colframe=themeblue, title=\textbf{Alignment as Semantic Addressing}]
 Vision-only pretraining can produce strong visual features. Cross-modal alignment gives those features names. It makes it possible to ask, in language, for ``a cup,'' ``a red object,'' or ``a table setting'' and compare that query to an image representation.
 \end{tcolorbox}
 
-\begin{tcolorbox}[colback=blue!5, colframe=blue!40, title=\textbf{Alignment Is Semantic Addressing, Not Scene Understanding}]
+\begin{tcolorbox}[colback=themelightblue, colframe=themeblue, title=\textbf{Alignment Is Semantic Addressing, Not Scene Understanding}]
 A text query can retrieve an image because alignment made the image searchable by language. That does not imply the model has built a complete scene representation. Searchability is weaker than grounded understanding.
 \end{tcolorbox}
 
@@ -168,14 +168,13 @@ One common symmetric form is:
 
 This is why contrastive image-text learning can scale without a fixed label set. The caption itself supplies supervision. Instead of predicting one of a thousand ImageNet classes, the model predicts which text belongs with which image in a batch drawn from web-scale data.
 
-\begin{tcolorbox}[colback=blue!5, colframe=blue!40, title=\textbf{Pause and Verify}]
-Suppose a batch contains $N=4$ image-text pairs. How many image-text similarities are computed, how many are positives, and how many are off-diagonal negatives?
-
 \medskip
-\textbf{Answer.} The matrix has $4 \times 4 = 16$ similarities. Four diagonal entries are positives. Twelve off-diagonal entries are negatives. In the image-to-text direction, each image chooses among four captions; in the text-to-image direction, each caption chooses among four images.
-\end{tcolorbox}
+\noindent\fbox{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{\textbf{Pause and verify.} Suppose a batch contains $N=4$ image-text pairs. How many image-text similarities are computed, how many are positives, and how many are off-diagonal negatives?}}
+\medskip
 
-\begin{tcolorbox}[colback=blue!5, colframe=blue!40, title=\textbf{False Negatives in Contrastive Batches}]
+\noindent\textbf{Answer.} The matrix has $4 \times 4 = 16$ similarities. Four diagonal entries are positives. Twelve off-diagonal entries are negatives. In the image-to-text direction, each image chooses among four captions; in the text-to-image direction, each caption chooses among four images.
+
+\begin{tcolorbox}[colback=themelightblue, colframe=themeblue, title=\textbf{False Negatives in Contrastive Batches}]
 Off-diagonal pairs are treated as negatives, but real images and captions are many-to-many. A single image can have many valid captions, and a caption omitted from the paired text may still describe the image. Two table-setting images in the same batch may both contain cups and plates, even if only one caption is paired with each image. The contrastive loss can therefore push apart unpaired but semantically valid image-text combinations. Large-scale alignment remains powerful, but caption-level supervision is noisy in a way that especially affects fine-grained alignment and long-tail concepts.
 \end{tcolorbox}
 
@@ -224,7 +223,7 @@ CLIP showed that natural language can reference learned visual concepts and supp
 
 For the running example, the model can compare the table image to prompts such as ``a photo of a cup,'' ``a photo of a plate,'' and ``a photo of a dog.'' If alignment is strong, the cup and plate prompts score above unrelated prompts. That is open-vocabulary recognition in its simplest form.
 
-\begin{tcolorbox}[colback=blue!5, colframe=blue!40, title=\textbf{Label Prompts Are Interfaces}]
+\begin{tcolorbox}[colback=themelightblue, colframe=themeblue, title=\textbf{Label Prompts Are Interfaces}]
 Zero-shot classification is prompt-based classification, not label-free classification. The template, class name, synonyms, and language choice can all change the score: ``cup,'' ``mug,'' and ``espresso cup'' are not guaranteed to behave identically. The prompt is an alignment interface, not a fixed classifier head.
 \end{tcolorbox}
 
@@ -253,7 +252,7 @@ The model does not need a separately trained head for each phrase. It only needs
 
 The same mechanism can filter image-text training data. A CLIP-like model can score whether an image and caption seem semantically related, helping remove mismatches or select examples for later training. This creates a loop: aligned models help construct the datasets used to train stronger aligned models.
 
-\begin{tcolorbox}[colback=blue!5, colframe=blue!40, title=\textbf{Image-Level Similarity Is the Promise and the Limit}]
+\begin{tcolorbox}[colback=themelightblue, colframe=themeblue, title=\textbf{Image-Level Similarity Is the Promise and the Limit}]
 Retrieval, zero-shot classification, and open-vocabulary recognition all rely on image-level similarity. That is powerful. It also means these capabilities can look strong even when the model is weak at word-region binding. Section~\ref{sec:ch24-not-guarantee} returns to this gap.
 \end{tcolorbox}
 
@@ -485,17 +484,11 @@ Add alignment-specific tests to the controlled grounding benchmark:
 \end{itemize}
 \end{tcolorbox}
 
-\begin{tcolorbox}[colback=blue!5, colframe=blue!40, title=\textbf{Pause and Verify}]
-An image contains a red cup left of a blue plate. A model scores these captions almost equally:
-\begin{quote}
-\texttt{red cup left of blue plate} \\
-\texttt{blue cup left of red plate}
-\end{quote}
-but it strongly prefers both over \texttt{a dog in a park}. What does this suggest?
-
 \medskip
-\textbf{Answer.} Broad image-language alignment is working: the model recognizes tableware rather than dogs. Attribute binding is weak: it does not reliably connect red to cup and blue to plate.
-\end{tcolorbox}
+\noindent\fbox{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{\textbf{Pause and verify.} An image contains a red cup left of a blue plate. A model scores these captions almost equally: ``red cup left of blue plate'' and ``blue cup left of red plate,'' but it strongly prefers both over ``a dog in a park.'' What does this suggest about alignment granularity?}}
+\medskip
+
+\noindent\textbf{Answer.} Broad image-language alignment is working: the model recognizes tableware rather than dogs. Attribute binding is weak: it does not reliably connect red to cup and blue to plate.
 
 \begin{quickrecap}
 Alignment diagnostics move from broad retrieval to hard negatives, crop oracles, cross-encoder checks, probes, and language-only controls. The goal is not just to measure failure, but to locate it between encoding, alignment, interface, and evaluation bias. \textit{Next:} we summarize the alignment-is-not-grounding lesson.

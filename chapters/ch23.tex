@@ -95,7 +95,7 @@ Suppose the small cup in the running example occupies a narrow region on the lef
 
 This is why patch tokens are not visual words. A patch boundary can cut through an object. A patch can mix foreground and background. A token can encode texture but not object identity, or scene category but not color. Later layers can combine patches, but the initial discretization already sets a budget and a granularity.
 
-\begin{tcolorbox}[colback=blue!5, colframe=blue!40, title=\textbf{Visual Tokens Are Not Words}]
+\begin{tcolorbox}[colback=themelightblue, colframe=themeblue, title=\textbf{Visual Tokens Are Not Words}]
 A text token often corresponds to a word, subword, or punctuation mark. A visual token usually corresponds to a region of space after resizing and patching. It may contain:
 \begin{itemize}[nosep,leftmargin=1.5em]
   \item part of one object;
@@ -171,7 +171,7 @@ N_v = 28 \times 28 = 784.
 
 Doubling resolution quadruples the number of visual tokens. This is the first systems lesson of Part~V. Higher resolution may preserve small details, but it also increases attention cost, memory use, and the visual-token budget consumed by the image.
 
-\begin{tcolorbox}[colback=blue!5, colframe=blue!40, title=\textbf{Token Count vs. Attention Cost}]
+\begin{tcolorbox}[colback=themelightblue, colframe=themeblue, title=\textbf{Token Count vs. Attention Cost}]
 For fixed patch size:
 \[
 \text{resolution }2\times\text{ per side}
@@ -183,15 +183,14 @@ For fixed patch size:
 If visual tokens directly enter an LLM context, downstream context pressure also grows. If they pass through pooling, token selection, a Q-Former, or another interface, fewer tokens may reach the LLM. Chapter~\ref{ch:visual-language-interface} studies that bridge; this chapter tracks the encoder-side cost of representing or selecting from the evidence.
 \end{tcolorbox}
 
-\begin{tcolorbox}[colback=blue!5, colframe=blue!40, title=\textbf{Pause and Verify}]
-A $336 \times 336$ image is encoded with $14 \times 14$ patches. How many visual tokens are produced?
-
 \medskip
+\noindent\fbox{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{\textbf{Pause and verify.} A $336 \times 336$ image is encoded with $14 \times 14$ patches. How many visual tokens are produced? Think about this before reading on.}}
+\medskip
+
 \noindent\textbf{Answer.}
 \[
 \frac{336}{14} \times \frac{336}{14} = 24 \times 24 = 576.
 \]
-\end{tcolorbox}
 
 \subsection{How Visual Tokens Know Where They Are}
 
@@ -350,12 +349,11 @@ Patch size controls granularity. Larger patches are cheaper but coarser. Smaller
 
 Image resolution controls how many pixels reach the encoder before patching. Downsampling can erase small details. Upsampling cannot recover detail that was not present in the input, but feeding a higher-resolution original may keep small objects large enough to occupy multiple patches.
 
-\begin{tcolorbox}[colback=blue!5, colframe=blue!40, title=\textbf{Pause and Verify}]
-A small object occupies $12 \times 12$ pixels in a $1024 \times 1024$ image. The system resizes the image to $224 \times 224$ before using $16 \times 16$ patches. What might go wrong?
-
 \medskip
+\noindent\fbox{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{\textbf{Pause and verify.} A small object occupies $12 \times 12$ pixels in a $1024 \times 1024$ image. The system resizes the image to $224 \times 224$ before using $16 \times 16$ patches. What might go wrong?}}
+\medskip
+
 \noindent\textbf{Reasoning.} The object shrinks by a factor of $224/1024 \approx 0.22$, so it becomes roughly $2.6 \times 2.6$ pixels. It may occupy only a tiny fraction of one patch. The encoder may not preserve its color, boundary, or identity. A later grounding error may therefore originate in visual tokenization rather than language reasoning.
-\end{tcolorbox}
 
 \subsection{Global View Plus Local Crops}
 
@@ -382,7 +380,7 @@ Modern systems do not always pass every visual token forward. They may pool, mer
 
 Compression is not neutral. If the selection policy keeps the central plate and removes the small left cup, the downstream LLM cannot recover the answer. If the policy keeps a local crop around the cup, the same model may succeed. This makes token selection an attribution layer, not just an efficiency trick.
 
-\begin{tcolorbox}[colback=blue!5, colframe=blue!40, title=\textbf{More Pixels Are Not Always More Evidence}]
+\begin{tcolorbox}[colback=themelightblue, colframe=themeblue, title=\textbf{More Pixels Are Not Always More Evidence}]
 Higher resolution can help, but it is not a universal fix. More visual tokens can force stronger compression at the interface, introduce distracting local detail, or make the system choose fewer repeated checks under a fixed cost budget. Crops can preserve local detail while losing global context. Positional interpolation and aspect-ratio changes can also alter spatial relations. The right question is not ``more pixels?'' but ``which visual evidence should receive the expensive tokens?''
 \end{tcolorbox}
 

@@ -102,7 +102,7 @@ The rest of the chapter follows that progression: decoding, candidates, selectio
 \label{fig:ch18-runtime-compute-stack}
 \end{figure}
 
-\begin{tcolorbox}[colback=blue!5, colframe=blue!40, title=\textbf{Is Inference-Time Scaling Real Capability?}]
+\begin{tcolorbox}[colback=themelightblue, colframe=themeblue, title=\textbf{Is Inference-Time Scaling Real Capability?}]
 There are two defensible answers. From the user's perspective, a system that solves more tasks with the same weights is more capable. From the model-audit perspective of Chapter~\ref{ch:frontiers}, extra samples may only reveal behavior already present in the model's distribution. Ch18 uses the systems answer: runtime compute is real capability for the deployed system, even when it is not evidence that the model's weights learned a new internal algorithm.
 \end{tcolorbox}
 
@@ -384,7 +384,7 @@ Inference-time scaling is strongest in the middle: the model can sample useful c
 
 \paragraph{A concrete example.} Suppose each sample solves the algebra problem independently with probability $p = 0.25$. With $N=16$ samples, the candidate pool contains at least one correct solution with probability $a_{16} = 1 - 0.75^{16} \approx 0.99$. If an outcome verifier identifies the correct solution with probability $q = 0.8$, the system's accuracy is roughly $0.99 \times 0.8 = 0.79$. Now consider a process verifier with $q = 0.95$: the system jumps to $0.94$. Or consider a weaker model with $p = 0.05$: even at $N = 16$, $a_{16} = 1 - 0.95^{16} \approx 0.56$, and with $q = 0.8$ the system only reaches $0.45$. The bottleneck has shifted from selector to generator. These numbers are stylized, but the diagnostic question is real: is your system failing because correct candidates are absent, or because the selector cannot find them?
 
-\begin{tcolorbox}[colback=blue!5, colframe=blue!40, title=\textbf{Is Process Verification Always Better Than Outcome Verification?}]
+\begin{tcolorbox}[colback=themelightblue, colframe=themeblue, title=\textbf{Is Process Verification Always Better Than Outcome Verification?}]
 Not necessarily. Process verifiers require step-level labels or a model that can judge intermediate reasoning, which is harder to build and harder to validate than a final-answer checker. If the outcome verifier is near-exact---a unit test, an equation substitution, a formal proof checker---it may be both cheaper and more reliable than a learned process model. Process verification is most valuable when: (1) generating a complete answer is expensive, so pruning early saves substantial compute; (2) outcome verification is unreliable or incomplete, as when tests cover only part of the specification; or (3) the system needs to explain \emph{why} an answer is correct, not just \emph{that} it is correct. In the writing-room analogy, outcome verification is publishing only the stories that sell. Process verification is an editor who reads drafts paragraph by paragraph and says ``this plot thread will not resolve---cut it now.''
 \end{tcolorbox}
 

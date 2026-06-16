@@ -174,7 +174,7 @@ Human annotators change their standards over time. Early in a labeling session, 
 
 \paragraph{The practical lesson.} Preference data is not ground truth. It is a noisy approximation of a latent quality signal, filtered through human cognition or AI judgment, corrupted by systematic biases. The methods in the rest of this chapter---Bradley-Terry, reward modeling, DPO---all assume that preferences reflect an underlying quality ordering. They are only as good as this assumption.
 
-\begin{tcolorbox}[colback=blue!5, colframe=blue!40, title=\textbf{Is Preference Data Just Vibes?}]
+\begin{tcolorbox}[colback=themelightblue, colframe=themeblue, title=\textbf{Is Preference Data Just Vibes?}]
 A skeptical reading of this section might conclude that preference data is too noisy to be useful. But the empirical evidence says otherwise: models trained with preference data often outperform SFT-only baselines in human evaluation, even when individual labels are imperfect~\cite{ouyang2022instructgpt, bai2022constitutional}. The resolution is that the \emph{aggregate signal} in thousands of noisy comparisons is more informative than any individual comparison. This is the same principle behind ensemble methods in machine learning: many weak signals, properly aggregated, produce a strong signal. The Bradley-Terry model (\S\ref{sec:bradley-terry}) is precisely this aggregation mechanism.
 \end{tcolorbox}
 
@@ -367,7 +367,7 @@ This is the second InstructGPT touchpoint in Part~III. Chapter~\ref{ch:instructi
 
 This section derives the objective function that underlies both RLHF and DPO. It is self-contained---no RL background is required. If you want the RL machinery behind this objective, Chapter~\ref{ch:rl-foundations} provides it.
 
-\begin{tcolorbox}[colback=blue!5, colframe=blue!40, title=\textbf{The Core Objective: Reward Maximization with Drift Control}]
+\begin{tcolorbox}[colback=themelightblue, colframe=themeblue, title=\textbf{The Core Objective: Reward Maximization with Drift Control}]
 \textbf{Setup.} You have:
 \begin{itemize}[nosep]
   \item A \textbf{policy} $\pi_\theta(y \mid x)$: the language model you want to improve.
@@ -393,7 +393,94 @@ Two terms:
 $\beta > 0$ controls the trade-off. Large $\beta$: stay close to the reference (conservative update). Small $\beta$: trust the reward signal more (aggressive optimization). In practice, $\beta$ is a critical hyperparameter---too small and the policy reward-hacks; too large and the policy barely changes from the SFT checkpoint.
 \end{tcolorbox}
 
-\paragraph{The closed-form solution.} This is an optimization problem, not an RL problem. For a fixed prompt $x$, we want to find the distribution $\pi_\theta(\cdot \mid x)$ that maximizes Equation~\ref{eq:kl-objective}. This is a constrained optimization over probability distributions, and it has a known closed-form solution:
+\paragraph{The closed-form solution.} This is an optimization problem, not an RL problem. For a fixed prompt $x$, we want to find the distribution $\pi(\cdot \mid x)$ that maximizes Equation~\ref{eq:kl-objective}. Drop the dataset expectation for a moment and write the per-prompt objective:
+
+\begin{equation}
+\label{eq:per-prompt-kl-objective}
+\mathcal{J}_x(\pi)
+=
+\sum_y \pi(y \mid x) r(x,y)
+-
+\beta
+\sum_y \pi(y \mid x)
+\log \frac{\pi(y \mid x)}{\pi_{\text{ref}}(y \mid x)}
+\end{equation}
+
+The constraint is that $\pi(\cdot \mid x)$ must be a probability distribution:
+%
+\[
+\sum_y \pi(y \mid x)=1.
+\]
+%
+Add a normalization multiplier $\lambda$:
+
+\begin{equation}
+\label{eq:kl-lagrangian}
+\mathcal{L}_x(\pi,\lambda)
+=
+\sum_y \pi(y \mid x) r(x,y)
+-
+\beta
+\sum_y \pi(y \mid x)
+\log \frac{\pi(y \mid x)}{\pi_{\text{ref}}(y \mid x)}
++
+\lambda \left(\sum_y \pi(y \mid x)-1\right).
+\end{equation}
+
+Now take the derivative with respect to the probability assigned to a particular response $y$:
+
+\begin{align}
+\frac{\partial \mathcal{L}_x}{\partial \pi(y \mid x)}
+&=
+r(x,y)
+-
+\beta
+\left(
+\log \frac{\pi(y \mid x)}{\pi_{\text{ref}}(y \mid x)}
++ 1
+\right)
++
+\lambda .
+\end{align}
+
+At the optimum, this derivative is zero:
+
+\begin{align}
+0
+&=
+r(x,y)
+-
+\beta
+\left(
+\log \frac{\pi^*(y \mid x)}{\pi_{\text{ref}}(y \mid x)}
++ 1
+\right)
++
+\lambda .
+\end{align}
+
+Solving for the log-ratio gives
+
+\begin{align}
+\log \frac{\pi^*(y \mid x)}{\pi_{\text{ref}}(y \mid x)}
+&=
+\frac{r(x,y)}{\beta}
++
+\frac{\lambda}{\beta}
+- 1 .
+\end{align}
+
+Exponentiating both sides:
+
+\begin{align}
+\pi^*(y \mid x)
+&=
+\pi_{\text{ref}}(y \mid x)
+\exp\!\left(\frac{r(x,y)}{\beta}\right)
+\exp\!\left(\frac{\lambda}{\beta}-1\right).
+\end{align}
+
+The final exponential factor does not depend on $y$; it is just whatever constant is needed to make the probabilities sum to one. Calling its reciprocal $Z(x)$ gives the closed-form solution:
 
 \begin{equation}
 \label{eq:optimal-policy}
@@ -402,7 +489,7 @@ $\beta > 0$ controls the trade-off. Large $\beta$: stay close to the reference (
 
 where $Z(x) = \sum_y \pi_{\text{ref}}(y \mid x) \exp\!\bigl(r(x,y)/\beta\bigr)$ is the normalizing constant (partition function).
 
-\paragraph{Reading the solution.} The optimal policy is the reference policy reweighted by the exponentiated reward. High-reward responses get upweighted; low-reward responses get downweighted. The temperature $\beta$ controls how aggressively: small $\beta$ makes the reweighting sharp (nearly deterministic on the best response); large $\beta$ makes it gentle (close to the reference).
+\paragraph{Reading the solution.} The optimal policy is the reference policy reweighted by the exponentiated reward. High-reward responses get upweighted; low-reward responses get downweighted. The temperature $\beta$ controls how aggressively: small $\beta$ makes the reweighting sharp (nearly deterministic on the best response); large $\beta$ makes it gentle (close to the reference). In statistical terms, $\pi^*$ is a Gibbs distribution with base measure $\pi_{\text{ref}}$ and energy $-r(x,y)$.
 
 \paragraph{Why is this useful?} Equation~\ref{eq:optimal-policy} tells us the optimal policy in closed form---we do not need to search for it via RL. Of course, we cannot \emph{directly implement} this equation because $Z(x)$ requires summing over all possible responses, which is intractable. But we can rearrange it to eliminate $Z(x)$, and that rearrangement gives us DPO.
 
@@ -442,16 +529,37 @@ r(x, y) \;=\; \beta \log \frac{\pi^*(y \mid x)}{\pi_{\text{ref}}(y \mid x)} \;+\
 
 The reward for any response $y$ is proportional to how much the optimal policy upweights $y$ relative to the reference. The $\log Z(x)$ term depends only on the prompt, not on the response.
 
+This last term is a \emph{reward gauge}: a prompt-dependent constant that shifts every response to the same prompt by the same amount. It matters if you want absolute normalized probabilities under $\pi^*$, but it does not matter for pairwise preference comparisons, because those use reward differences for the same prompt.
+
 \subsection{Canceling the Partition Function}
 
 Now substitute Equation~\ref{eq:reward-from-policy} into the Bradley-Terry preference probability (Equation~\ref{eq:bradley-terry}):
 
 \begin{align}
 P(y_w \succ y_l \mid x) &= \sigma\!\bigl(r(x, y_w) - r(x, y_l)\bigr) \notag \\[4pt]
+&=
+\sigma\!\left(
+\left[
+\beta \log \frac{\pi^*(y_w \mid x)}{\pi_{\text{ref}}(y_w \mid x)}
++ \beta \log Z(x)
+\right]
+-
+\left[
+\beta \log \frac{\pi^*(y_l \mid x)}{\pi_{\text{ref}}(y_l \mid x)}
++ \beta \log Z(x)
+\right]
+\right) \notag \\[4pt]
 &= \sigma\!\left(\beta \log \frac{\pi^*(y_w \mid x)}{\pi_{\text{ref}}(y_w \mid x)} - \beta \log \frac{\pi^*(y_l \mid x)}{\pi_{\text{ref}}(y_l \mid x)}\right) \label{eq:dpo-cancel}
 \end{align}
 
-The $\beta \log Z(x)$ terms cancel---they appear in both $r(x, y_w)$ and $r(x, y_l)$ and subtract to zero. The intractable partition function has been eliminated.
+The $\beta \log Z(x)$ terms cancel because $Z(x)$ is a function of the prompt only. It is the same for $y_w$ and $y_l$, so it subtracts to zero. The intractable partition function has been eliminated from the preference probability.
+
+\noindent\fbox{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{%
+\textbf{Pause and verify.}\quad Why does $Z(x)$ disappear in pairwise preference learning but not in direct sampling from $\pi^*$?
+
+\smallskip
+\emph{Pairwise preference learning uses reward differences for two responses to the same prompt, so every prompt-only constant cancels. Direct sampling from $\pi^*$ needs a normalized distribution over all possible responses, so the partition function is still required. DPO avoids sampling from $\pi^*$ directly.}
+}}
 
 \subsection{The DPO Loss}
 
@@ -461,6 +569,18 @@ We do not know $\pi^*$, but we can \emph{approximate} it with our parameterized 
 \label{eq:dpo-loss}
 \boxed{\;\mathcal{L}_{\text{DPO}}(\theta) \;=\; -\mathbb{E}_{(x, y_w, y_l) \sim \mathcal{D}} \left[\log \sigma\!\left(\beta \log \frac{\pi_\theta(y_w \mid x)}{\pi_{\text{ref}}(y_w \mid x)} - \beta \log \frac{\pi_\theta(y_l \mid x)}{\pi_{\text{ref}}(y_l \mid x)}\right)\right]\;}
 \end{equation}
+
+For a language model, $\log \pi_\theta(y \mid x)$ is not a single classifier score. It is the sum of token log-probabilities over the whole response:
+
+\begin{equation}
+\label{eq:sequence-logprob}
+\log \pi_\theta(y \mid x)
+=
+\sum_{t=1}^{|y|}
+\log \pi_\theta(y_t \mid x, y_{<t}).
+\end{equation}
+
+This is why response length matters in practical DPO training: longer completions accumulate more token log-probability terms. Section~\ref{sec:dpo-mechanics} returns to this implementation detail.
 
 \paragraph{The punchline.} Equation~\ref{eq:dpo-loss} is a supervised loss on preference pairs. No reward model. No RL loop. No value function. No rollouts. You need only:
 

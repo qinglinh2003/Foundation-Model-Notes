@@ -296,7 +296,7 @@ Different syntax, same function: mark role boundaries so the training pipeline k
   \item \textbf{System prompt}: the system message sets behavioral context (``You are a helpful assistant'' vs ``You are a medical expert''). The model conditions on this at inference time, so it must appear consistently in training data.
 \end{itemize}
 
-\begin{tcolorbox}[colback=blue!3, colframe=blue!40, title={\small Template Mismatch Is a Silent Failure}]
+\begin{tcolorbox}[colback=blue!3, colframe=themeblue, title={\small Template Mismatch Is a Silent Failure}]
 A common SFT bug: the training data uses one chat template, but the inference code applies a different one. The model was trained to respond after \texttt{<|im\_end|>}\texttt{<|im\_start|>assistant}, but at inference time it sees \texttt{<|eot\_id|>}\texttt{<|start\_header\_id|>assistant}. The tokens are different; the model's learned conditional does not activate. The result is incoherent or off-topic generation---and because the model still produces grammatical text, the bug is easy to miss. \textbf{Always verify that training and inference templates are identical.}
 \end{tcolorbox}
 
@@ -556,7 +556,7 @@ Synthetic generation has a fundamental limit: the generated data cannot exceed t
 
 In May 2023, Zhou et al.\ published LIMA~\cite{zhou2023lima}, a provocatively simple result: fine-tuning LLaMA-65B on just 1{,}000 carefully curated instruction-response pairs produced a model that remained competitive in a nontrivial fraction of blind comparisons against much larger assistants. The paper's thesis, crystallized in its title (``Less Is More for Alignment''), was that alignment is primarily about surfacing pretrained capabilities, not teaching new ones---and therefore a small, high-quality dataset can go surprisingly far.
 
-\begin{tcolorbox}[colback=blue!3, colframe=blue!40, title={\small The LIMA Hypothesis}]
+\begin{tcolorbox}[colback=blue!3, colframe=themeblue, title={\small The LIMA Hypothesis}]
 ``A model's knowledge and capabilities are learnt almost entirely during pretraining, while alignment teaches it which subdistribution of formats should be used when interacting with users.''~\cite{zhou2023lima}
 
 \smallskip
