@@ -1,0 +1,306 @@
+\chapter{Lab 11 Results: Supervised Fine-Tuning for Instruction Following}
+\label{app:lab11}
+
+This appendix presents the experimental results from Lab~11, which tests what supervised fine-tuning (SFT) changes in a pretrained base language model. The central thesis is narrow but important: in this setup, SFT mainly teaches the model to emit the requested artifact and stop. It does not primarily add new knowledge.
+
+\textbf{Task:} Fine-tune \texttt{Qwen/Qwen2.5-3B} on 1,700 instruction-response pairs, then evaluate the base model, a response-masked SFT model, and a no-mask SFT ablation on a frozen 200-prompt instruction-following suite.
+
+\textbf{Evaluation protocol:} The frozen eval set contains 200 unique prompts. Of these, 186 are rule-checkable constrained-format prompts and form the headline metric. Tone prompts are reserved for Lab~13 and excluded from scoring. The scorer is deterministic: it checks exact labels, bare JSON, key-value extraction, exact enumeration, exact numbered steps, and real compression. No model-as-judge is used.
+
+%----------------------------------------------------------------------
+\section{Experiment 0: Base vs Masked SFT}
+
+\textbf{Question:} What behavior changes after supervised fine-tuning?
+
+\textbf{Setup:} The base model is the pretrained \texttt{Qwen/Qwen2.5-3B}. The masked SFT run uses 3 epochs, effective batch size 32, learning rate $10^{-5}$, 3\% warmup, cosine decay, gradient clipping at 1.0, and response-only loss masking. Evaluation uses the same \texttt{\#\#\# Instruction}/\texttt{\#\#\# Response} prompt template used during training.
+
+\textbf{Results:}
+
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Model} & \textbf{Constrained} & \textbf{Overall Format} & \textbf{Direct Answer} & \textbf{Avg Words} \\
+\midrule
+Base & 0.532 & 0.552 & 0.897 & 32.7 \\
+Masked SFT & \textbf{0.876} & \textbf{0.881} & \textbf{1.000} & \textbf{18.6} \\
+No-mask SFT & 0.871 & 0.876 & \textbf{1.000} & 18.3 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.82\textwidth]{labs/ch11/answers/figures/lab11_headline_metrics.png}
+\caption{Headline metrics for the base model, masked SFT, and no-mask SFT. Both SFT variants strongly improve constrained format compliance and direct answering.}
+\label{fig:app-lab11-headline}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.78\textwidth]{labs/ch11/answers/figures/lab11_prompt_leak.png}
+\caption{Prompt-continuation markers. The base model often continues the prompt or leaks instruction markers; SFT nearly eliminates this behavior.}
+\label{fig:app-lab11-leak}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.78\textwidth]{labs/ch11/answers/figures/lab11_response_words.png}
+\caption{Average response length. SFT shortens outputs because the model learns to emit the requested artifact rather than an explanatory procedure.}
+\label{fig:app-lab11-length}
+\end{figure}
+
+\textbf{Diagnosis:} The base model often knows the answer but does not respect the output boundary. It explains how to solve the task, continues the prompt, or produces prose around the target artifact. SFT changes this behavior: direct-answer rate rises to 1.000, prompt-continuation markers disappear on the scored tasks, and average response length is nearly halved.
+
+\textbf{Core insight:} The main SFT effect is boundary control. The model learns that the correct answer is not just semantically correct content; it is the exact artifact requested by the instruction, followed by stopping.
+
+%----------------------------------------------------------------------
+\section{Experiment 1: Per-Task Structure}
+
+\textbf{Question:} Which instruction types actually drive the before/after story?
+
+\textbf{Results:}
+
+\begin{center}
+\begin{tabular}{lrrrl}
+\toprule
+\textbf{Task} & \textbf{Base} & \textbf{Masked SFT} & \textbf{No-mask SFT} & \textbf{Reading} \\
+\midrule
+extract & 0.000 & 0.850 & \textbf{0.925} & strict key-value artifact \\
+explain & 0.029 & \textbf{0.500} & 0.412 & exact enumerated structure \\
+rewrite & 0.656 & \textbf{1.000} & \textbf{1.000} & real compression \\
+format & 0.933 & \textbf{1.000} & \textbf{1.000} & bare JSON \\
+steps & 0.967 & \textbf{1.000} & 0.967 & exact numbered count \\
+classify & 1.000 & 1.000 & 1.000 & saturated control \\
+yes/no & 1.000 & 1.000 & 1.000 & saturated control \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.88\textwidth]{labs/ch11/answers/figures/lab11_per_task_compliance.png}
+\caption{Per-task format compliance. The strongest base failures are structural tasks, especially extraction and exact explanation.}
+\label{fig:app-lab11-pertask}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.88\textwidth]{labs/ch11/answers/figures/lab11_task_delta.png}
+\caption{Task-level gains from base to SFT. The large gains come from constrained artifact generation, not from single-token classification.}
+\label{fig:app-lab11-delta}
+\end{figure}
+
+\textbf{Diagnosis:} The base model is already saturated on single-token answers such as \texttt{classify} and \texttt{yes/no}. These are useful controls, not evidence for SFT improvement. The real gap appears when the model must produce a constrained artifact: exact key-value extraction, exact bullets, or a compressed rewrite.
+
+\textbf{Core insight:} Instruction following is not one scalar skill. Simple label selection, JSON formatting, compression, extraction, and exact enumeration have different failure modes. A useful SFT evaluation must report the per-task breakdown; otherwise, a single aggregate hides both saturated controls and remaining failures.
+
+%----------------------------------------------------------------------
+\section{Experiment 2: Response-Only Mask Ablation}
+
+\textbf{Question:} Does masking prompt tokens out of the SFT loss matter?
+
+\textbf{Setup:} The no-mask ablation keeps the model, data, epochs, batch size, learning rate, warmup, cosine schedule, and gradient clipping fixed. The only change is that loss is computed on prompt plus response tokens instead of response tokens only.
+
+\textbf{Results:}
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Model} & \textbf{Constrained} & \textbf{Explain} & \textbf{Extract} \\
+\midrule
+Masked SFT & \textbf{0.876} & \textbf{0.500} & 0.850 \\
+No-mask SFT & 0.871 & 0.412 & \textbf{0.925} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.82\textwidth]{labs/ch11/answers/figures/lab11_train_loss.png}
+\caption{Training diagnostics. Masked and no-mask losses are shown for monitoring only; their absolute values are not directly comparable because the averaging tokens differ.}
+\label{fig:app-lab11-trainloss}
+\end{figure}
+
+\textbf{Diagnosis:} The no-mask ablation does not collapse. Both SFT variants learn most of the constrained instruction-following behavior. Masked SFT keeps a narrow headline edge (0.876 vs.\ 0.871) and is better on exact enumerated structure. No-mask SFT is better on strict key extraction.
+
+\textbf{Core insight:} Response-only masking is a good default, but this run does not support the stronger claim that no-mask training is disastrous. The honest conclusion is task-dependent: masking helps exact structure, while no-mask can still learn clean artifact boundaries.
+
+%----------------------------------------------------------------------
+\section{Experiment 3: Case Studies}
+
+\textbf{Question:} What do the metric changes look like in actual generations?
+
+\subsection{Case 1: Extract --- Knowing the Value Is Not Enough}
+
+\textbf{Instruction:}
+\begin{lstlisting}
+Extract the learning rate and batch size as `key: value`, one per line and nothing else: We trained with lr 3e-4 and batch size 64.
+\end{lstlisting}
+
+\textbf{Base:}
+\begin{lstlisting}
+To extract the learning rate and batch size from the given instruction, we can follow these steps:
+
+1. Identify the key-value pairs in the instruction: In this case, the key-value pairs are "learning rate" and "batch size".
+2. Extract the values for each key: The learning rate is "3e-4" and the batch size is "64".
+3. Format the extracted values as key: value, one per line: "learning rate:
+\end{lstlisting}
+
+\textbf{Masked SFT:}
+\begin{lstlisting}
+lr: 3e-4
+batch_size: 64
+\end{lstlisting}
+
+\textbf{Reading:} The base model identifies the values but emits a procedure and truncates before the clean artifact. SFT emits only the requested key-value lines.
+
+\subsection{Case 2: Rewrite --- From Echoing to Compression}
+
+\textbf{Instruction:}
+\begin{lstlisting}
+Rewrite in eight words or fewer, keeping the meaning: The experiment is interesting, but it currently lacks a baseline and therefore the claim is not well supported.
+\end{lstlisting}
+
+\textbf{Base:}
+\begin{lstlisting}
+The experiment is interesting, but lacks a baseline and therefore the claim is not well supported.
+\end{lstlisting}
+
+\textbf{Masked SFT:}
+\begin{lstlisting}
+Interesting, but lacks baseline.
+\end{lstlisting}
+
+\textbf{No-mask SFT:}
+\begin{lstlisting}
+Experiment lacks baseline.
+\end{lstlisting}
+
+\textbf{Reading:} The base answer is a near-echo and violates the eight-word limit. Both SFT variants learn actual compression.
+
+\subsection{Case 3: Explain --- A Partial Success}
+
+\textbf{Instruction:}
+\begin{lstlisting}
+Give exactly three bullets explaining what gradient accumulation trades.
+\end{lstlisting}
+
+\textbf{Base:}
+\begin{lstlisting}
+Gradient accumulation trades off the amount of memory used to store gradients with the amount of time it takes to accumulate them. It allows for larger batch sizes to be used, which can lead to faster training times, but it also requires more memory to store the gradients. Additionally, it can lead to slower convergence, as the gradients are accumulated over multiple steps, rather than being computed and applied in a single step.
+\end{lstlisting}
+
+\textbf{Masked SFT:}
+\begin{lstlisting}
+- Gradient accumulation trades time for memory.
+- It allows for larger batch sizes.
+- It can be used to train models on larger datasets.
+\end{lstlisting}
+
+\textbf{No-mask SFT:}
+\begin{lstlisting}
+Gradient accumulation trades off the amount of memory used for storing gradients with the number of steps required to train a model. By accumulating gradients over multiple steps, the model can be trained with a larger batch size, which can lead to faster training times. However, this also requires more memory to store the gradients. Additionally, gradient accumulation can introduce additional noise into the optimization process, which can slow down convergence. Finally, gradient accumulation can also lead to a loss of parallelism, as the
+\end{lstlisting}
+
+\textbf{Reading:} This is the honest partial success. Masked SFT follows the exact three-bullet constraint in this example; no-mask reverts to prose. Across all explain prompts, masked SFT still fails 17 of 34 cases, so the task is improved but not solved.
+
+\subsection{Case 4: Steps --- Exact Count Still Matters}
+
+\textbf{Instruction:}
+\begin{lstlisting}
+List exactly three numbered steps to add early stopping to a training loop, and nothing else.
+\end{lstlisting}
+
+\textbf{Masked SFT:}
+\begin{lstlisting}
+1. Set a patience parameter to specify the number of epochs to wait before stopping if the validation loss does not improve.
+2. Track the best validation loss and the corresponding epoch number.
+3. After each epoch, check if the current validation loss is better than the best validation loss. If it is, update the best validation loss and reset the epoch counter. If it is not, check if the epoch counter has reached the patience parameter. If it has, stop the training loop
+\end{lstlisting}
+
+\textbf{No-mask SFT:}
+\begin{lstlisting}
+1. Set a patience value.
+2. Track the best validation loss.
+3. Check if the current validation loss is worse than the best.
+4. If worse, check if the patience has been reached.
+5. If worse and patience has been reached, stop training.
+6. If worse but patience has not been reached, continue training.
+\end{lstlisting}
+
+\textbf{Reading:} No-mask produces six steps for a three-step prompt. This single failure explains the steps gap.
+
+%----------------------------------------------------------------------
+\section{Experiment 4: Why the Explain Task Remains Hard}
+
+\textbf{Question:} Why does \texttt{explain} improve less than extraction and rewriting?
+
+\textbf{Results:}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.78\textwidth]{labs/ch11/answers/figures/lab11_explain_breakdown.png}
+\caption{Explain-task outcome breakdown. Masked SFT improves exact enumeration but still often falls back to prose.}
+\label{fig:app-lab11-explain-breakdown}
+\end{figure}
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Outcome on 34 Explain Prompts} & \textbf{Masked SFT} & \textbf{No-mask SFT} \\
+\midrule
+Correct enumeration & 17 & 14 \\
+Reverted to prose or wrong structure & 17 & 20 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Diagnosis:} Explanation prompts invite the base language-model behavior: write a helpful paragraph. SFT suppresses that tendency in about half the cases, but exact enumeration remains unreliable. This is why \texttt{explain} is the clearest remaining limitation after SFT.
+
+\textbf{Core insight:} The lab should not report SFT as a blanket solution. It reliably fixes output-boundary failures for short artifacts, but exact structured explanation is harder because the natural continuation prior points toward prose.
+
+%----------------------------------------------------------------------
+\section{Connection to Lab 1--5 Results}
+
+Lab~11 follows the empirical discipline established in the first five lab appendices. Those labs repeatedly show that a model can produce attractive metrics while solving the wrong problem, or that a seemingly small training detail can be load-bearing.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{lX X}
+\toprule
+\textbf{Lab} & \textbf{Earlier Result} & \textbf{Connection to Lab 11} \\
+\midrule
+Lab 1 & RNN delayed-memory accuracy fell to 35.9\% at $N{=}128$, while LSTM and GRU reached 99.4\%; attention reduced the sequence-to-sequence bottleneck. & Instruction following is also a boundary-control problem: the model must preserve prompt intent and retrieve the right output structure rather than drifting into prose. \\
+Lab 2 & Removing the decoder causal mask lowered train loss (0.0030 vs.\ 0.0169) but produced 0.0\% validation accuracy. & Lab~11 does not judge masked/no-mask SFT by train loss. It judges generation behavior on a held-out frozen eval. \\
+Lab 3 & An unshifted-loss bug reached very low validation loss but generated repeated junk; shifted next-token prediction produced meaningful text. & Low loss is not sufficient. The generated artifact must satisfy the instruction. \\
+Lab 4 & BERT and GPT tied on sentence classification, but BERT dominated token-level NER while GPT kept the natural generation interface. & Lab~11 separates saturated single-token controls from harder artifact-generation tasks. \\
+Lab 5 & Raw cross-entropy ranked tokenizers in the opposite order from bits-per-byte; pipeline bugs changed metrics for the wrong reasons. & Lab~11 reports deterministic rule-based metrics, per-task breakdowns, and scorer caveats rather than relying on a single aggregate. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Core insight:} The earlier labs motivate the Lab~11 reporting style. We use rule-based held-out generation metrics, task-level breakdowns, prompt-leak counts, and case studies because training loss and aggregate scores alone can be misleading.
+
+%----------------------------------------------------------------------
+\section{Scoring and Validity Notes}
+
+\begin{itemize}
+\item The headline metric is constrained format compliance on the 186 rule-checkable prompts only.
+\item \texttt{critique}, \texttt{uncertainty}, and \texttt{tone} prompts are excluded from the headline because they do not have deterministic format constraints or are reserved for Lab~13.
+\item \texttt{explain} accepts dash bullets and numbered lists because the constraint is the number of points, not the marker glyph.
+\item \texttt{extract} requires every output line to be \texttt{key: value} and requires keys to match the requested fields through a small synonym set.
+\item The response-only mask ablation must be read through eval metrics, not raw training loss, because masked loss and no-mask loss average over different token sets.
+\item The masked-vs-no-mask headline gap is narrow: 0.005, or one rule-checked prompt. It should be reported as a modest default preference, not a dominant victory.
+\end{itemize}
+
+%----------------------------------------------------------------------
+\section{Lab 11 Synthesis}
+
+The experiments support three claims.
+
+\begin{enumerate}
+\item \textbf{SFT strongly improves constrained instruction following.} Constrained compliance rises from 0.532 to 0.876, and direct-answer rate reaches 1.000.
+\item \textbf{The main learned behavior is stopping at the requested artifact boundary.} The base model often explains, continues, or leaks prompt markers. SFT emits shorter, cleaner outputs.
+\item \textbf{Response-only masking is helpful but not decisive in this small run.} Masked SFT keeps a narrow headline edge and is better at exact enumeration, but no-mask SFT remains strong and performs better on strict extraction.
+\end{enumerate}
+
+This lab connects the mechanics of supervised fine-tuning to the broader theme of the course: models are not evaluated by whether their loss decreased, but by whether they learned the intended computation under the deployment protocol.

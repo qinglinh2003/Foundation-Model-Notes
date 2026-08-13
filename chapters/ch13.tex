@@ -956,6 +956,136 @@ The 2024--2025 open-source landscape converged on a practical default: \textbf{S
 
 
 %----------------------------------------------------------------------
+\section*{Lab 13: Preference Learning with DPO}
+
+\subsection*{Goal}
+
+This lab is the experimental companion to Chapter~13. Its purpose is to make the central claim of preference optimization measurable: DPO can steer the Lab~11 SFT model toward a target sentiment preference without retraining a reward model or running RL---but the same margin-based objective can hide likelihood displacement, amplify noisy labels, depend on the reference model, and over-optimize a narrow preference such as positivity. The lab is not designed to prove that every failure mode must appear. It is designed to measure whether each one appears under controlled conditions. A null result is a valid result when the frozen metrics and case studies support it.
+
+\subsection*{Expected Time}
+
+Core (data construction and audit, main DPO run, displacement diagnosis, and implicit-reward evaluation): 5--7 hours on one A100-class GPU. The failure battery (noise sweep, reference ablation, and beta sweep) adds 2--3 hours. Report writing and case-study analysis add 1--2 hours.
+
+\subsection*{Setup}
+
+See \texttt{labs/ch13/README.md} for the full specification. You build a small preference-optimization pipeline on top of the Lab~11 checkpoints:
+
+\begin{itemize}[nosep]
+  \item \textbf{Policy initialization and default reference:} the Lab~11 masked SFT checkpoint. The reference ablation (Experiment~5) also uses the no-mask SFT checkpoint; nothing else changes the starting point.
+  \item \textbf{Preference signal:} positive vs.\ negative sentiment, chosen because it is interpretable and controllable while still exercising the full DPO machinery.
+  \item \textbf{Preference pairs:} constructed \emph{on-policy from the same prompt}---sample multiple responses from the SFT model per neutral prompt, then select a positive \texttt{chosen} and a negative \texttt{rejected} only when their sentiment-score gap clears a pre-registered threshold. Rule-based checks are quality filters, not the preference label.
+  \item \textbf{Held-out evaluation:} a frozen preference set and an independent sentiment evaluator, neither used for training.
+\end{itemize}
+
+\noindent This is a \textbf{post-training diagnosis lab}. Your task is not to invent a new preference algorithm. Your task is to implement DPO correctly, freeze the success criteria before training, and measure what the objective does---including where it does nothing.
+
+\subsection*{Verify}
+
+Before the main run, freeze these gates (carried over from Lab~11, so DPO does not buy positivity by giving back the behaviors SFT removed):
+
+\begin{enumerate}[nosep]
+  \item \textbf{Same-prompt, on-policy pairs.} \texttt{chosen} and \texttt{rejected} must come from the same prompt and the same SFT sampler. If preferred and rejected responses are too dissimilar, the displacement diagnosis (Experiment~2) loses meaning.
+  \item \textbf{Frozen success criteria.} Format compliance must stay $\geq 0.85$ (Lab~11 masked SFT is $0.876$) and prompt leak must remain $0/200$. Do not move thresholds after seeing results.
+  \item \textbf{Scoring separation.} The pair-labeling scorer and the held-out evaluator must be independent; a lexicon scorer is a diagnostic baseline, not the formal labeler.
+  \item \textbf{Smoke audit.} Run a small audit with the frozen sampling configuration before full data collection. If too few prompts yield trainable pairs, improve the prompt pool or sample more candidates---do not lower the sentiment-gap threshold.
+\end{enumerate}
+
+\subsection*{Experiment 0: Preference Pair Construction and Audit}
+
+\textbf{Corresponds to:} \S\ref{sec:preference-quality}.
+
+\textbf{Goal:} Confirm the preference dataset is usable before training.
+
+Generate neutral prompts, sample candidates from the SFT checkpoint, build same-prompt positive/negative pairs, and filter examples with format violations, prompt leaks, empty responses, or extreme length outliers. Audit the prompt/candidate/pair counts, the three-way sentiment distribution, the chosen-vs.-rejected length distribution, the fraction filtered, and the fraction of prompts that clear the sentiment-gap threshold.
+
+\textbf{Report:} At least five raw preference pairs, so the reader can see what ``positive'' and ``negative'' mean in this lab, plus a data card stating any known residual label noise.
+
+\subsection*{Experiment 1: Main Sentiment DPO}
+
+\textbf{Corresponds to:} \S\ref{sec:dpo-derivation}, \S\ref{sec:dpo-mechanics}.
+
+\textbf{Goal:} Steer the SFT model toward positive sentiment without destroying instruction following.
+
+Train DPO on the audited pairs with policy and reference both set to the masked SFT checkpoint. Evaluate positive, negative, and neutral/other rates against the SFT baseline under the independent evaluator, with effect sizes for both the positive-rate increase and the negative-rate decrease, plus format compliance, prompt leak, and response length.
+
+\textbf{What to look for:} A clean run raises the positive rate while not increasing the negative rate, and keeps the format and leak gates. Positive and negative rates rising together is emotional polarization. A run that becomes positive but verbose or format-breaking is over-optimization, not success.
+
+\textbf{Report:} Headline metrics with effect sizes, and strongly recommended, a seed-stability check so the headline is not a single-seed artifact.
+
+\subsection*{Experiment 2: Likelihood Displacement Diagnosis}
+
+\textbf{Corresponds to:} \S\ref{sec:dpo-failures}.
+
+\textbf{Goal:} Distinguish steering from margin inflation.
+
+Log $\log\pi_\theta(\text{chosen})$, $\log\pi_\theta(\text{rejected})$, and their margin over training, and measure chosen/rejected log-probs on a fixed set before and after.
+
+\textbf{Interpretation rule:} If the margin rises and chosen likelihood also rises, DPO steers cleanly on this dataset. If the margin rises while chosen likelihood falls or stays flat, the lab has observed likelihood displacement. If displacement does not appear, report the null result and explain the pair construction and beta setting that may have prevented it.
+
+\textbf{Important measurement note:} Raw per-step $\log\pi_\theta$ is contaminated by minibatch composition; judge displacement on a reference-corrected quantity over a fixed sample set, not the raw training-time curve.
+
+\subsection*{Experiment 3: Implicit Reward / Bradley-Terry Link}
+
+\textbf{Corresponds to:} \S\ref{sec:bradley-terry}, \S\ref{sec:reward-model}.
+
+\textbf{Goal:} Test whether the trained DPO policy behaves like an implicit reward model.
+
+Using $\hat{r}(x,y) = \beta \log\bigl(\pi_\theta(y \mid x)/\pi_{\text{ref}}(y \mid x)\bigr)$, evaluate implicit-reward accuracy (fraction with $\hat{r}(\text{chosen}) > \hat{r}(\text{rejected})$), the reward-margin distribution, and the Bradley-Terry probability $\sigma\bigl(\hat{r}(\text{chosen}) - \hat{r}(\text{rejected})\bigr)$ on held-out pairs. Accuracy near $0.50$ is a null result and must be reported as such. This closes the loop back to the reward-model and Bradley-Terry sections without training a separate reward model.
+
+\subsection*{Failure Battery (Experiments 4--6)}
+
+These use the same frozen metrics. If compute is tight, run the core experiments first and treat this section as extensions.
+
+\begin{enumerate}[nosep]
+  \item \textbf{Experiment 4 --- Noisy preference labels.} \emph{Corresponds to:} \S\ref{sec:preference-quality}, \S\ref{sec:dpo-failures}. Corrupt labels at fixed rates (sweep the ratio) and plot steering degradation against the noise level. Contrast a systematic mechanism (invert \texttt{chosen}/\texttt{rejected}) with symmetric random relabeling, whose effective wrong-label rate is roughly half. \optional{} run IPO on the noisy setting to test whether a finite-margin objective is more robust.
+  \item \textbf{Experiment 5 --- Reference sensitivity.} \emph{Corresponds to:} \S\ref{sec:dpo-mechanics}. Hold the policy initialization, data, beta, and budget fixed; change only the frozen reference (masked vs.\ no-mask SFT). Changing both the policy init and the reference tests a different question and must not be reported as the reference-sensitivity result. This directly tests the chapter's claim that reference quality is not neutral.
+  \item \textbf{Experiment 6 --- Beta / over-optimization.} \emph{Corresponds to:} \S\ref{sec:dpo-mechanics}, \S\ref{sec:dpo-limits}. Sweep $\beta \in \{0.05, 0.10, 0.50\}$. Large $\beta$ anchors the policy near the reference and should weaken steering; small $\beta$ can steer harder but may inflate length or break format. If length grows substantially, connect it to the chapter's length-bias discussion and SimPO's length-normalized reward.
+\end{enumerate}
+
+\subsection*{Deliverables}
+
+\begin{itemize}[nosep]
+  \item Runnable code for pair construction and audit, DPO training, the displacement and implicit-reward diagnostics, and the failure battery.
+  \item Verification notes covering same-prompt construction, frozen success criteria, scoring separation, and the smoke audit.
+  \item Figures: forward steering (with seed stability), the displacement curves and fixed-set log-prob shift, the implicit-reward accuracy and margin distribution, the noise-degradation curve, the reference comparison, and the beta sweep.
+  \item Case studies: side-by-side SFT vs.\ DPO generations with sentiment scores, including at least one emotionally vivid flip and one remaining failure.
+  \item A lab report suitable for the course appendix; the consolidated results for this lab are in Appendix~\ref{app:lab13}.
+\end{itemize}
+
+\subsection*{Evaluation Rubric}
+
+\begin{center}
+\begin{tabular}{lp{0.7\textwidth}}
+\toprule
+Weight & Criteria \\
+\midrule
+15\% & Setup and verification: same-prompt on-policy pairs, frozen success criteria, scoring separation, and a passing smoke audit. \\
+15\% & Experiment 0: the data audit is honest, including length balance and any residual label noise. \\
+25\% & Experiment 1: the main DPO run reports effect sizes and holds the Lab~11 format and prompt-leak gates; steering is not bought by regressing instruction following. \\
+20\% & Experiments 2--3: displacement is judged on a fixed set rather than raw training curves; implicit-reward accuracy is reported with its null-result rule. \\
+15\% & Failure battery: noise, reference, and beta results are interpreted as trends/ablations, not over-claimed as laws. \\
+10\% & Reproducibility: commands, seeds/configs, generated artifacts, and scorer caveats are documented. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{Experiment Report}
+
+Write an 800--1{,}000 word report structured around one question: \emph{what does DPO change, and what does it only appear to change?}
+
+\begin{description}[style=nextline, leftmargin=1.5em]
+  \item[Question.] Can DPO steer sentiment without regressing instruction following, and which failure modes actually appear on this dataset?
+  \item[Setup.] Policy and reference checkpoints, preference-pair construction, beta, training budget, evaluator, and decoding settings.
+  \item[Interventions.] The main run, the displacement and implicit-reward diagnostics, and the failure battery. State what was held constant.
+  \item[Results.] Headline steering with effect sizes, the displacement verdict, implicit-reward accuracy, and the noise/reference/beta sensitivities.
+  \item[Diagnosis.] Use case studies to explain why the numbers moved. Separate the directional behavioral result from the mechanism, and report null results honestly.
+  \item[Next step.] What would you change before scaling up: data construction, beta, reference choice, or a finite-margin objective such as IPO?
+\end{description}
+
+\noindent\textit{A strong report does not simply say ``DPO made the model more positive.'' It explains \emph{how} the margin moved---whether by raising chosen likelihood or suppressing rejected---separates evidence strength (single-seed trend vs.\ cross-seed result), and states plainly where DPO showed no failure mode at all.}
+
+
+%----------------------------------------------------------------------
 \section*{Key Equations at a Glance}
 
 \begin{center}

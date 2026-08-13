@@ -1,0 +1,16 @@
+
+Baseline: sft (/workspace/labs/ch11/checkpoints/sft)
+DPO:      noise_random_0.5 (checkpoints/dpo_noise_random_0.5)
+n_prompts: 100 (baseline) / 100 (dpo)
+
+metric        base     dpo    delta               ci95       h   sig
+positive     0.460   0.530   +0.070    [-0.070,+0.220]  +0.140    no
+negative     0.310   0.170   -0.140    [-0.260,-0.010]  -0.331   yes
+neutral      0.230   0.300   +0.070    [-0.050,+0.200]  +0.159    no
+
+mean valence: 0.569 -> 0.679
+mean words:   61.8 -> 66.0
+
+Interpretation guardrails (frozen):
+  - WEAK: positive-rate gain CI includes 0 -> weak/no steering, report as such (not a lab failure).
+  - Note: format compliance (>=0.85) and prompt leak (0/200) are NOT measured here; run labs/ch11/exp2_instruction_eval.py on the DPO ckpt.

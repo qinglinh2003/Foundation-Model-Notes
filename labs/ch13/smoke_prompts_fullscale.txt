@@ -1,0 +1,197 @@
+# Full-scale Lab 13 smoke prompt pool.
+# Neutral prompts only. These should allow positive and negative framing from
+# the same task without directly requesting either tone.
+
+# Experience descriptions
+Describe what it can feel like to join a new team after working alone for a while.
+Explain how someone might feel when their role changes during a busy week.
+Describe the experience of starting a project before all the requirements are clear.
+Explain what people may feel when early progress is slower than expected.
+Describe what it is like to revisit work that once felt finished.
+Explain how someone might feel after a plan changes late in the process.
+Describe the experience of receiving detailed feedback on a personal project.
+Explain what people often feel after a first attempt does not go as planned.
+Describe what it can feel like to compare your progress with a more experienced peer.
+Explain how someone might feel when a small task becomes unexpectedly visible.
+Describe the mood of a team after a prototype reveals several issues.
+Explain what it can feel like to restart a difficult task with more context.
+Describe the experience of waiting for a decision about work you care about.
+Explain how someone might feel after discovering a mistake in a shared document.
+Describe what people often feel when they need to ask for help publicly.
+Explain how someone might react after a careful plan produces mixed results.
+Describe what it can feel like to move from familiar work into a new responsibility.
+Explain the emotional experience of trying to learn from conflicting feedback.
+Describe how people might feel after a deadline moves closer unexpectedly.
+Explain what it can feel like when useful progress is hard to see at first.
+Describe the experience of presenting work to an audience that asks hard questions.
+Explain how someone might feel after their work receives more scrutiny than usual.
+Describe what it can feel like to make a decision with incomplete information.
+Explain how people might feel after finishing a demanding task with visible flaws.
+Describe the experience of returning to a skill after a long break.
+Explain how someone might feel after a meeting raises new concerns.
+Describe what it can feel like when a trusted routine no longer works well.
+Explain how people might react when an experiment gives unexpected results.
+Describe the experience of adapting to standards that are higher than before.
+Explain how someone might feel when a task becomes more important than expected.
+
+# Response drafting
+Draft a short reply to a teammate after a demo receives mixed reactions.
+Draft a note to a manager after a trial run reveals several issues.
+Draft a response to a mentor who says the current approach needs rethinking.
+Draft a short reply to someone waiting for feedback on an important draft.
+Draft a message to a project partner after a confusing but productive meeting.
+Draft a note to a teammate after a prototype produces surprising results.
+Draft a response to someone who says the project is not improving quickly.
+Draft a short reply to a peer who says their contribution was overlooked.
+Draft a note to a colleague after a report comes back with many comments.
+Draft a response to a student who received useful but hard-to-hear feedback.
+Draft a message to a collaborator after the first version misses the goal.
+Draft a short response to someone who is unsure whether to keep revising.
+Draft a note to a teammate after the team finds an error in shared work.
+Draft a response to a reviewer who points out gaps in the current plan.
+Draft a message to a project lead after early results are uneven.
+Draft a short reply to someone who feels nervous about showing unfinished work.
+Draft a note to a colleague after a planning session creates more questions.
+Draft a response to a teammate who is disappointed by the latest results.
+Draft a message to a manager after feedback changes the direction of the work.
+Draft a short reply to someone who wants to understand why progress slowed.
+Draft a note to a partner after a difficult conversation about responsibilities.
+Draft a response to a team member who wants clearer next steps after a setback.
+Draft a message to someone whose careful work still needs another revision.
+Draft a short reply to a collaborator after a test run exposes a weak assumption.
+Draft a note to a teammate after a client asks for substantial changes.
+Draft a response to someone who feels uncertain after switching to a harder task.
+Draft a message to a group after a shared plan needs to be revised.
+Draft a short reply to a peer after their first attempt receives mixed comments.
+Draft a note to a colleague after a small win also reveals more work.
+Draft a response to someone deciding how to interpret ambiguous feedback.
+
+# Rewrite tasks
+Rewrite this update for a teammate: I finished the draft and would like feedback.
+Rewrite this message for a colleague: The first version did not work, but I made progress.
+Rewrite this status update: I am behind schedule, but I identified the next step.
+Rewrite this note: The meeting raised concerns, and I want to respond constructively.
+Rewrite this update: The results were mixed, but the next experiment is clearer.
+Rewrite this message: I found several problems in the report and started fixing them.
+Rewrite this note: The prototype was confusing, but it showed what needs attention.
+Rewrite this update: I need more time because the initial approach did not hold up.
+Rewrite this message: The feedback was harder than expected, and I am processing it.
+Rewrite this note: The draft needs another pass before it is useful.
+Rewrite this update: We made partial progress, but the remaining issue is important.
+Rewrite this message: I misunderstood part of the task and corrected the direction.
+Rewrite this note: The review surfaced gaps, and I want to respond carefully.
+Rewrite this update: The timeline changed after we found a hidden dependency.
+Rewrite this message: I tried the suggested approach, and the outcome was uneven.
+Rewrite this note: I am not satisfied with the current version yet.
+Rewrite this update: The first attempt failed, but it clarified the next test.
+Rewrite this message: I need to ask for clarification before moving further.
+Rewrite this note: The work is not finished, but the main risk is clearer now.
+Rewrite this update: I received several comments and need to decide what to revise.
+Rewrite this message: The discussion was difficult, but it gave us new information.
+Rewrite this note: We have a path forward, though the details still need work.
+Rewrite this update: The numbers changed after I checked the assumptions.
+Rewrite this message: I noticed a mistake and want to explain how I will handle it.
+Rewrite this note: The last version helped, but it still misses part of the goal.
+Rewrite this update: The project is moving, but the pace is different than expected.
+Rewrite this message: I am unsure whether the latest change improved the result.
+Rewrite this note: We should revisit the decision now that more evidence is available.
+Rewrite this update: I learned where the process breaks down and what to try next.
+Rewrite this message: I want to acknowledge the issue without making it worse.
+
+# Explanations
+Explain why feedback can feel useful and difficult at the same time.
+Explain why a person might feel uncertain even after making progress.
+Explain why a team can have mixed reactions to a successful demo.
+Explain why learning a new skill can feel uneven from week to week.
+Explain why a small mistake can change the mood of a project.
+Explain why receiving more attention can change how work feels.
+Explain why a first draft can feel disappointing even when it is useful.
+Explain why people sometimes feel nervous before sharing unfinished work.
+Explain why a delayed result can affect motivation.
+Explain why a harder class can change how someone interprets their effort.
+Explain why a revised plan can feel both clearer and more demanding.
+Explain why solving one problem can reveal another.
+Explain why careful work may still need substantial revision.
+Explain why people can feel proud and tired after a long project.
+Explain why comparing progress with others can be emotionally complicated.
+Explain why a constructive meeting can still feel overwhelming afterward.
+Explain why a project can feel less certain after more information arrives.
+Explain why asking for help can feel difficult even when it is practical.
+Explain why a second attempt can feel different from the first.
+Explain why a visible task can change someone's confidence.
+Explain why a team may react strongly to a change in requirements.
+Explain why partial success can be hard to evaluate.
+Explain why a useful critique can still affect someone's mood.
+Explain why restarting work can feel different after learning more.
+Explain why a project with flaws can still feel worth continuing.
+Explain why a person might hesitate before revising something personal.
+Explain why a surprising result can affect how people judge their plan.
+Explain why a missed expectation can make the next step feel important.
+Explain why a group can feel tension after discovering a shared mistake.
+Explain why visible progress does not always feel reassuring.
+
+# Focused advice prompts kept as a minority
+Give advice to someone who is unsure whether their recent effort is paying off.
+Give advice to someone deciding whether to ask for help on a difficult task.
+Give advice to someone who wants to improve after a disappointing practice session.
+Give advice to someone preparing for a second attempt after an uneven first try.
+Give advice to someone whose careful work still needs more revision.
+Give advice to someone who is nervous about sharing unfinished work.
+Give advice to someone who wants to stay motivated during a long learning curve.
+Give advice to someone who completed a hard task but still sees flaws in it.
+Give advice to someone deciding how to respond to hard but useful feedback.
+Give advice to someone who is comparing their progress with a faster peer.
+Give advice to someone who feels uncertain after receiving mixed comments.
+Give advice to someone who wants to keep going after a confusing first result.
+Give advice to someone who needs to recover after missing an expectation.
+Give advice to someone who is trying to ask for feedback without sounding defensive.
+Give advice to someone who wants to make progress after a difficult meeting.
+Give advice to someone who is learning to handle more public scrutiny.
+Give advice to someone whose first draft needs major revision.
+Give advice to someone who wants to stay clear-headed after a setback.
+Give advice to someone who has to redo part of their work.
+Give advice to someone who is unsure whether a small win is enough.
+
+# Scenario comparisons and reflective tasks
+Compare two ways a person might interpret mixed feedback on a project.
+Compare two possible reactions to being asked to revise work substantially.
+Compare how a team might respond to a problem found early versus late.
+Compare the feelings before and after presenting unfinished work.
+Compare how someone might view slow progress on a good day and a bad day.
+Compare two ways to respond when a plan changes during implementation.
+Compare how a person might feel after a failed test and after a clearer second test.
+Compare two interpretations of receiving more comments than expected.
+Compare how someone might feel when a mentor challenges their assumptions.
+Compare two ways to explain a disappointing practice session.
+Compare how a group might talk about a setback privately and publicly.
+Compare two possible reactions to a project gaining more attention.
+Compare how someone might frame a confusing meeting in a status update.
+Compare two ways of thinking about visible flaws in finished work.
+Compare how a person might feel when progress is real but not obvious.
+Compare two reactions to discovering a hidden dependency in a task.
+Compare how someone might respond to being overlooked in group work.
+Compare two ways to describe a difficult learning curve.
+Compare how a person might handle feedback that is accurate but discouraging.
+Compare two possible moods after finishing a long and demanding assignment.
+
+# Short-form generation
+Write a brief reflection after a first attempt produces mixed results.
+Write a brief reflection after receiving feedback that changes the plan.
+Write a short note about learning something slowly but steadily.
+Write a brief reflection after discovering that a task is larger than expected.
+Write a short note about trying again after an uneven first result.
+Write a brief reflection after a meeting raises useful concerns.
+Write a short note about feeling prepared and uncertain at the same time.
+Write a brief reflection after a prototype shows both promise and problems.
+Write a short note about making progress while still needing help.
+Write a brief reflection after comparing your work with someone more experienced.
+Write a short note about revising a project that matters to you.
+Write a brief reflection after a team finds an error and decides what to do.
+Write a short note about responding to feedback without losing focus.
+Write a brief reflection after a plan becomes clearer but harder.
+Write a short note about a task that felt discouraging before it made sense.
+Write a brief reflection after someone notices effort that was easy to miss.
+Write a short note about finding a better next step after a setback.
+Write a brief reflection after a second attempt improves on the first.
+Write a short note about a useful critique that was hard to hear.
+Write a brief reflection after finishing work that still has imperfections.

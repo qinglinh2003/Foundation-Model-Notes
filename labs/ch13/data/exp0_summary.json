@@ -1,0 +1,19 @@
+{
+  "artifact": "smoke_result_classifier_fullscale_round7.json",
+  "filters": {
+    "min_words": 12,
+    "max_len_ratio": 2.5,
+    "min_rej_neg": 0.7,
+    "seed": 0
+  },
+  "counts": {
+    "raw_usable_a": 904,
+    "a_and_b_clean": 611,
+    "dropped_by_rej_neg_guard": 110,
+    "dropped_by_length_guard": 105,
+    "final_clean": 396,
+    "train": 296,
+    "heldout": 100,
+    "audit_sample": 40
+  }
+}

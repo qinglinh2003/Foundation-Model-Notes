@@ -1,0 +1,19 @@
+{
+  "n": 100,
+  "data": "data/heldout.jsonl",
+  "sft_chosen_total": -121.05287388733483,
+  "dpo_chosen_total": -120.70453700130689,
+  "delta_chosen_total": 0.348336886027937,
+  "sft_rejected_total": -125.55168929536653,
+  "dpo_rejected_total": -127.30746282429105,
+  "delta_rejected_total": -1.7557735289245215,
+  "sft_chosen_tok": -1.8658387788561401,
+  "dpo_chosen_tok": -1.859798665249206,
+  "delta_chosen_tok": 0.006040113606934128,
+  "sft_rejected_tok": -1.9218834294071627,
+  "dpo_rejected_tok": -1.9523409812565606,
+  "delta_rejected_tok": -0.030457551849397912,
+  "sft_margin_total": 4.498815408031703,
+  "dpo_margin_total": 6.602925822984162,
+  "margin_shift_total": 2.1041104149524585
+}

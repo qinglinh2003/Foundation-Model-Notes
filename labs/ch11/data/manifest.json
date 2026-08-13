@@ -1,0 +1,19 @@
+{
+  "total": 1700,
+  "by_source": {
+    "dolly": 1000,
+    "template": 400,
+    "distill": 300
+  },
+  "by_task_type": {
+    "qa": 560,
+    "classify": 273,
+    "extract": 205,
+    "explain": 175,
+    "rewrite": 163,
+    "format": 208,
+    "debug": 50,
+    "critique": 10,
+    "uncertainty": 56
+  }
+}

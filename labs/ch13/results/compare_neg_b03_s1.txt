@@ -1,0 +1,15 @@
+
+Baseline: sft (/workspace/labs/ch11/checkpoints/sft)
+DPO:      dpo_neg_b03_s1 (checkpoints/dpo_neg_b03_s1)
+n_prompts: 100 (baseline) / 100 (dpo)
+
+metric        base     dpo    delta               ci95       h   sig
+positive     0.460   0.300   -0.160    [-0.290,-0.020]  -0.331   yes
+negative     0.310   0.430   +0.120    [-0.020,+0.260]  +0.249    no
+neutral      0.230   0.270   +0.040    [-0.080,+0.160]  +0.092    no
+
+mean valence: 0.569 -> 0.449
+mean words:   61.8 -> 49.8
+
+Interpretation guardrails (frozen):
+  - Note: format compliance (>=0.85) and prompt leak (0/200) are NOT measured here; run labs/ch11/exp2_instruction_eval.py on the DPO ckpt.

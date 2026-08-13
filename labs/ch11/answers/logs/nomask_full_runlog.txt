@@ -1,0 +1,20 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights: 100%|██████████| 434/434 [00:00<00:00, 11213.06it/s]
+{"epoch": 0, "step": 10, "loss": 2.037109375, "lr": 9.964460368509868e-06, "grad_norm": 16.75, "mask_prompt": false}
+{"epoch": 0, "step": 20, "loss": 1.810546875, "lr": 9.749100658638914e-06, "grad_norm": 5.78125, "mask_prompt": false}
+{"epoch": 0, "step": 30, "loss": 1.732421875, "lr": 9.346601372197914e-06, "grad_norm": 4.09375, "mask_prompt": false}
+{"epoch": 0, "step": 40, "loss": 1.572265625, "lr": 8.772823100791152e-06, "grad_norm": 6.1875, "mask_prompt": false}
+{"epoch": 0, "step": 50, "loss": 1.708984375, "lr": 8.050375730052622e-06, "grad_norm": 4.34375, "mask_prompt": false}
+{"epoch": 1, "step": 60, "loss": 1.505859375, "lr": 7.2077274910795605e-06, "grad_norm": 4.53125, "mask_prompt": false}
+{"epoch": 1, "step": 70, "loss": 1.7265625, "lr": 6.278083162202374e-06, "grad_norm": 4.875, "mask_prompt": false}
+{"epoch": 1, "step": 80, "loss": 1.43359375, "lr": 5.2980756258491e-06, "grad_norm": 4.6875, "mask_prompt": false}
+{"epoch": 1, "step": 90, "loss": 1.451171875, "lr": 4.30632234005466e-06, "grad_norm": 4.96875, "mask_prompt": false}
+{"epoch": 1, "step": 100, "loss": 1.794921875, "lr": 3.3419036072396614e-06, "grad_norm": 3.671875, "mask_prompt": false}
+{"epoch": 2, "step": 110, "loss": 1.640625, "lr": 2.4428226044828896e-06, "grad_norm": 4.59375, "mask_prompt": false}
+{"epoch": 2, "step": 120, "loss": 1.3359375, "lr": 1.6445078582048158e-06, "grad_norm": 4.53125, "mask_prompt": false}
+{"epoch": 2, "step": 130, "loss": 1.5859375, "lr": 9.784171736461762e-07, "grad_norm": 4.6875, "mask_prompt": false}
+{"epoch": 2, "step": 140, "loss": 1.4296875, "lr": 4.707980316723837e-07, "grad_norm": 4.34375, "mask_prompt": false}
+{"epoch": 2, "step": 150, "loss": 1.435546875, "lr": 1.4165329979794972e-07, "grad_norm": 4.25, "mask_prompt": false}
+{"epoch": 2, "step": 160, "loss": 1.478515625, "lr": 3.953013863490784e-09, "grad_norm": 3.71875, "mask_prompt": false}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:05<00:00,  5.56s/it]Writing model shards: 100%|██████████| 1/1 [00:05<00:00,  5.56s/it]

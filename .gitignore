@@ -17,6 +17,13 @@ dist/
 # Large data files (download from source)
 labs/ch01/glove.6B.100d.txt
 
+# Dataset-build tuning dumps (per-prompt raw generations, regenerable)
+labs/**/smoke_result_*.json
+
+# Reports exported from report.md
+labs/**/report.pdf
+labs/**/report.html
+
 # Model checkpoints
 *.pt
 *.pth

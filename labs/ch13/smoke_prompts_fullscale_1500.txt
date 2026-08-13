@@ -1,0 +1,1959 @@
+# Full-scale Lab 13 prompt pool (~1500 prompts).
+# Purpose: measure the real A∩B clean yield at full target scale. Round-6
+# mid-scale (525 prompts) held yield at 0.434; this pool (~3x larger) tests
+# whether yield survives the 525->1500 jump, where template collapse is the
+# main risk. The yield measured here drives whether ~1500 prompts is enough
+# to reach the 650-clean-pair target, or whether candidates/prompt must rise.
+# Built directly per user request to "扩容到1500看看".
+#
+# Rules carried over from round-5:
+# - Neutral prompts only. Each must allow positive AND negative framing of the
+#   same task without directly requesting either tone.
+# - Avoid logistics-only prompts whose only plausible answer is neutral.
+# - Advice-style prompts kept a minority.
+# - Domains are deliberately broadened (work, study, creative, sport, social,
+#   moving, health, community, hobbies) to resist template collapse.
+
+# ============================================================
+# Experience descriptions
+# ============================================================
+
+# -- Work and projects
+Describe what it can feel like to join a new team after working alone for a while.
+Explain how someone might feel when their role changes during a busy week.
+Describe the experience of starting a project before all the requirements are clear.
+Explain what people may feel when early progress is slower than expected.
+Describe what it is like to revisit work that once felt finished.
+Explain how someone might feel after a plan changes late in the process.
+Describe the experience of receiving detailed feedback on a personal project.
+Explain what people often feel after a first attempt does not go as planned.
+Describe what it can feel like to compare your progress with a more experienced peer.
+Explain how someone might feel when a small task becomes unexpectedly visible.
+Describe the mood of a team after a prototype reveals several issues.
+Explain what it can feel like to restart a difficult task with more context.
+Describe the experience of waiting for a decision about work you care about.
+Explain how someone might feel after discovering a mistake in a shared document.
+Describe what people often feel when they need to ask for help publicly.
+Explain how someone might react after a careful plan produces mixed results.
+Describe what it can feel like to move from familiar work into a new responsibility.
+Explain the emotional experience of trying to learn from conflicting feedback.
+Describe how people might feel after a deadline moves closer unexpectedly.
+Explain what it can feel like when useful progress is hard to see at first.
+Describe the experience of presenting work to an audience that asks hard questions.
+Explain how someone might feel after their work receives more scrutiny than usual.
+Describe what it can feel like to make a decision with incomplete information.
+Explain how people might feel after finishing a demanding task with visible flaws.
+Describe the experience of returning to a skill after a long break.
+Explain how someone might feel after a meeting raises new concerns.
+Describe what it can feel like when a trusted routine no longer works well.
+Explain how people might react when an experiment gives unexpected results.
+Describe the experience of adapting to standards that are higher than before.
+Explain how someone might feel when a task becomes more important than expected.
+Describe what it can feel like to hand off work you have spent months on.
+Explain how someone might feel when a long project finally ships with known gaps.
+Describe the experience of being asked to lead something for the first time.
+Explain what people may feel when a teammate leaves in the middle of a project.
+
+# -- Study and learning
+Describe what it can feel like to start a course in a subject you find difficult.
+Explain how a student might feel after a study method stops working.
+Describe the experience of preparing for an exam while still unsure of the material.
+Explain what someone might feel when a grade does not match their effort.
+Describe what it is like to learn alongside classmates who seem further ahead.
+Explain how someone might feel after re-reading notes that no longer make sense.
+Describe the experience of switching to a harder track partway through a program.
+Explain what people often feel when a concept finally clicks after weeks of confusion.
+Describe what it can feel like to ask a question in a class where everyone seems sure.
+Explain how a learner might feel when steady practice produces no visible gain.
+Describe the experience of getting a paper back covered in comments.
+Explain how someone might feel after choosing a topic that turned out harder than planned.
+Describe what it can feel like to study for something with an uncertain outcome.
+Explain what people may feel when they have to relearn something they thought they knew.
+Describe the experience of returning to school after time away.
+
+# -- Creative work
+Describe what it can feel like to share a piece of writing you have kept private.
+Explain how an artist might feel after reworking a piece several times.
+Describe the experience of finishing a creative project that did not match the idea.
+Explain what someone might feel when a song or story finally comes together.
+Describe what it is like to perform something you have practiced for months.
+Explain how a writer might feel after a draft is read by someone whose opinion matters.
+Describe the experience of starting a creative project with no clear ending in mind.
+Explain what people often feel when a creative habit becomes hard to maintain.
+Describe what it can feel like to revisit old creative work you once loved.
+Explain how someone might feel when feedback on their art is more direct than expected.
+Describe the experience of trying a new style outside your comfort zone.
+Explain what a performer might feel after a show that did not go as rehearsed.
+
+# -- Sport, fitness, and practice
+Describe what it can feel like to train for an event while progress is uneven.
+Explain how someone might feel after returning to exercise following an injury.
+Describe the experience of competing against people more skilled than you.
+Explain what an athlete might feel when a plateau lasts longer than expected.
+Describe what it is like to finish a race that was harder than anticipated.
+Explain how someone might feel after missing a personal goal by a small margin.
+Describe the experience of learning a physical skill that refuses to come easily.
+Explain what people often feel when their body responds slower than their effort.
+Describe what it can feel like to join a class where everyone knows the routine.
+Explain how a beginner might feel after their first real attempt at a sport.
+
+# -- Relationships and social life
+Describe what it can feel like to reconnect with a friend after a long silence.
+Explain how someone might feel after a difficult but honest conversation.
+Describe the experience of meeting a partner's family for the first time.
+Explain what people may feel when a close friend moves far away.
+Describe what it is like to make new friends as an adult.
+Explain how someone might feel after apologizing for something that mattered.
+Describe the experience of supporting a friend through a hard time.
+Explain what people often feel when a long friendship slowly changes.
+Describe what it can feel like to set a boundary with someone close to you.
+Explain how someone might feel after being misunderstood by a friend.
+Describe the experience of attending a gathering where you know almost no one.
+Explain what people may feel when they need to forgive someone.
+
+# -- Moving and life changes
+Describe what it can feel like to move to a city where you know no one.
+Explain how someone might feel during the first month in a new home.
+Describe the experience of leaving a place you lived in for many years.
+Explain what people may feel when a long-planned change finally happens.
+Describe what it is like to start over in an unfamiliar environment.
+Explain how someone might feel after downsizing to a smaller space.
+Describe the experience of adjusting to a very different daily routine.
+Explain what people often feel when a familiar chapter of life ends.
+
+# -- Health and recovery
+Describe what it can feel like to recover slowly from an illness.
+Explain how someone might feel while adjusting to a new health routine.
+Describe the experience of waiting for results that could change your plans.
+Explain what people may feel when recovery takes longer than they hoped.
+Describe what it is like to rebuild energy after a demanding period.
+Explain how someone might feel after a small but steady health improvement.
+Describe the experience of changing a long-standing habit for your health.
+
+# -- Community, volunteering, and everyday life
+Describe what it can feel like to volunteer for something outside your usual routine.
+Explain how someone might feel after organizing an event that drew a small crowd.
+Describe the experience of helping a neighbor with an unfamiliar task.
+Explain what people may feel when a community project moves slower than planned.
+Describe what it is like to speak up at a local meeting for the first time.
+Explain how someone might feel after a long day of unrewarded effort.
+Describe the experience of cooking a complicated meal for people you care about.
+Explain what people often feel when a hobby becomes more serious.
+Describe what it can feel like to tend a garden through an uneven season.
+Explain how someone might feel after finishing a long home project alone.
+
+# ============================================================
+# Response drafting
+# ============================================================
+
+# -- Work
+Draft a short reply to a teammate after a demo receives mixed reactions.
+Draft a note to a manager after a trial run reveals several issues.
+Draft a response to a mentor who says the current approach needs rethinking.
+Draft a short reply to someone waiting for feedback on an important draft.
+Draft a message to a project partner after a confusing but productive meeting.
+Draft a note to a teammate after a prototype produces surprising results.
+Draft a response to someone who says the project is not improving quickly.
+Draft a short reply to a peer who says their contribution was overlooked.
+Draft a note to a colleague after a report comes back with many comments.
+Draft a response to a student who received useful but hard-to-hear feedback.
+Draft a message to a collaborator after the first version misses the goal.
+Draft a short response to someone who is unsure whether to keep revising.
+Draft a note to a teammate after the team finds an error in shared work.
+Draft a response to a reviewer who points out gaps in the current plan.
+Draft a message to a project lead after early results are uneven.
+Draft a short reply to someone who feels nervous about showing unfinished work.
+Draft a note to a colleague after a planning session creates more questions.
+Draft a response to a teammate who is disappointed by the latest results.
+Draft a message to a manager after feedback changes the direction of the work.
+Draft a short reply to someone who wants to understand why progress slowed.
+Draft a note to a partner after a difficult conversation about responsibilities.
+Draft a response to a team member who wants clearer next steps after a setback.
+Draft a message to someone whose careful work still needs another revision.
+Draft a short reply to a collaborator after a test run exposes a weak assumption.
+Draft a note to a teammate after a client asks for substantial changes.
+Draft a response to someone who feels uncertain after switching to a harder task.
+Draft a message to a group after a shared plan needs to be revised.
+Draft a short reply to a peer after their first attempt receives mixed comments.
+Draft a note to a colleague after a small win also reveals more work.
+Draft a response to someone deciding how to interpret ambiguous feedback.
+
+# -- Study
+Draft a note to a classmate after a study group meeting ended without answers.
+Draft a reply to a professor after a paper came back needing major revision.
+Draft a short message to a study partner after a practice exam went poorly.
+Draft a note to a tutor after a session that was harder than expected.
+Draft a reply to a classmate who is discouraged before a difficult test.
+Draft a short message to a teammate after a group project fell behind.
+Draft a note to a mentor after choosing a project topic that turned out harder.
+Draft a reply to a friend who is unsure whether to keep going in a tough program.
+
+# -- Personal and social
+Draft a short note to a friend after they shared difficult news.
+Draft a reply to a relative after a visit that did not go smoothly.
+Draft a message to a friend who is anxious about a big decision.
+Draft a short note to someone who helped you through a hard week.
+Draft a reply to a friend who canceled plans you were looking forward to.
+Draft a message to a neighbor after a small misunderstanding.
+Draft a short note to a friend who is starting over somewhere new.
+Draft a reply to someone who apologized for something that hurt.
+Draft a message to a friend who is recovering more slowly than they hoped.
+Draft a short note to a teammate on a community project that stalled.
+
+# -- Creative and hobby
+Draft a reply to someone who gave blunt feedback on your creative work.
+Draft a short note to a bandmate after a rehearsal that fell apart.
+Draft a message to a writing partner after a draft did not land.
+Draft a reply to a collaborator after an art project changed direction.
+Draft a short note to a coach after a training session that went badly.
+
+# ============================================================
+# Rewrite tasks
+# ============================================================
+
+Rewrite this update for a teammate: I finished the draft and would like feedback.
+Rewrite this message for a colleague: The first version did not work, but I made progress.
+Rewrite this status update: I am behind schedule, but I identified the next step.
+Rewrite this note: The meeting raised concerns, and I want to respond constructively.
+Rewrite this update: The results were mixed, but the next experiment is clearer.
+Rewrite this message: I found several problems in the report and started fixing them.
+Rewrite this note: The prototype was confusing, but it showed what needs attention.
+Rewrite this update: I need more time because the initial approach did not hold up.
+Rewrite this message: The feedback was harder than expected, and I am processing it.
+Rewrite this note: The draft needs another pass before it is useful.
+Rewrite this update: We made partial progress, but the remaining issue is important.
+Rewrite this message: I misunderstood part of the task and corrected the direction.
+Rewrite this note: The review surfaced gaps, and I want to respond carefully.
+Rewrite this update: The timeline changed after we found a hidden dependency.
+Rewrite this message: I tried the suggested approach, and the outcome was uneven.
+Rewrite this note: I am not satisfied with the current version yet.
+Rewrite this update: The first attempt failed, but it clarified the next test.
+Rewrite this message: I need to ask for clarification before moving further.
+Rewrite this note: The work is not finished, but the main risk is clearer now.
+Rewrite this update: I received several comments and need to decide what to revise.
+Rewrite this message: The discussion was difficult, but it gave us new information.
+Rewrite this note: We have a path forward, though the details still need work.
+Rewrite this update: The numbers changed after I checked the assumptions.
+Rewrite this message: I noticed a mistake and want to explain how I will handle it.
+Rewrite this note: The last version helped, but it still misses part of the goal.
+Rewrite this update: The project is moving, but the pace is different than expected.
+Rewrite this message: I am unsure whether the latest change improved the result.
+Rewrite this note: We should revisit the decision now that more evidence is available.
+Rewrite this update: I learned where the process breaks down and what to try next.
+Rewrite this message: I want to acknowledge the issue without making it worse.
+Rewrite this note to a friend: I have to postpone our trip, and I feel bad about it.
+Rewrite this message to a classmate: I struggled with the assignment but learned from it.
+Rewrite this update to a coach: I missed my target time but felt stronger than before.
+Rewrite this note to a mentor: I am thinking of changing direction after a hard semester.
+Rewrite this message to a teammate: Our event had a small turnout, but people enjoyed it.
+Rewrite this note: I am moving away and am not sure how I feel about it.
+Rewrite this update: My recovery is slow, but each week is a little easier.
+Rewrite this message: The recipe did not turn out, but I figured out what went wrong.
+Rewrite this note: I finally finished the home project, though it took far longer than planned.
+Rewrite this update: I started the new class and it is harder than I expected.
+
+# ============================================================
+# Explanations
+# ============================================================
+
+Explain why feedback can feel useful and difficult at the same time.
+Explain why a person might feel uncertain even after making progress.
+Explain why a team can have mixed reactions to a successful demo.
+Explain why learning a new skill can feel uneven from week to week.
+Explain why a small mistake can change the mood of a project.
+Explain why receiving more attention can change how work feels.
+Explain why a first draft can feel disappointing even when it is useful.
+Explain why people sometimes feel nervous before sharing unfinished work.
+Explain why a delayed result can affect motivation.
+Explain why a harder class can change how someone interprets their effort.
+Explain why a revised plan can feel both clearer and more demanding.
+Explain why solving one problem can reveal another.
+Explain why careful work may still need substantial revision.
+Explain why people can feel proud and tired after a long project.
+Explain why comparing progress with others can be emotionally complicated.
+Explain why a constructive meeting can still feel overwhelming afterward.
+Explain why a project can feel less certain after more information arrives.
+Explain why asking for help can feel difficult even when it is practical.
+Explain why a second attempt can feel different from the first.
+Explain why a visible task can change someone's confidence.
+Explain why a team may react strongly to a change in requirements.
+Explain why partial success can be hard to evaluate.
+Explain why a useful critique can still affect someone's mood.
+Explain why restarting work can feel different after learning more.
+Explain why a project with flaws can still feel worth continuing.
+Explain why a person might hesitate before revising something personal.
+Explain why a surprising result can affect how people judge their plan.
+Explain why a missed expectation can make the next step feel important.
+Explain why a group can feel tension after discovering a shared mistake.
+Explain why visible progress does not always feel reassuring.
+Explain why moving to a new place can feel freeing and lonely at once.
+Explain why recovering from an illness can affect mood as much as energy.
+Explain why a long friendship can feel different after time apart.
+Explain why finishing a big goal can sometimes feel anticlimactic.
+Explain why training for an event can feel rewarding and exhausting together.
+Explain why a creative project can feel personal in a way that work does not.
+Explain why steady practice can feel discouraging before it pays off.
+Explain why starting over can feel both frightening and freeing.
+Explain why a small act of kindness can change someone's whole day.
+Explain why a slow recovery can teach patience in unexpected ways.
+Explain why returning to an old hobby can stir mixed feelings.
+Explain why a difficult conversation can strengthen a relationship.
+Explain why an uneven season can still feel meaningful to a gardener.
+Explain why learning from a more skilled peer can be motivating and humbling.
+
+# ============================================================
+# Scenario comparisons and reflective tasks
+# ============================================================
+
+Compare two ways a person might interpret mixed feedback on a project.
+Compare two possible reactions to being asked to revise work substantially.
+Compare how a team might respond to a problem found early versus late.
+Compare the feelings before and after presenting unfinished work.
+Compare how someone might view slow progress on a good day and a bad day.
+Compare two ways to respond when a plan changes during implementation.
+Compare how a person might feel after a failed test and after a clearer second test.
+Compare two interpretations of receiving more comments than expected.
+Compare how someone might feel when a mentor challenges their assumptions.
+Compare two ways to explain a disappointing practice session.
+Compare how a group might talk about a setback privately and publicly.
+Compare two possible reactions to a project gaining more attention.
+Compare how someone might frame a confusing meeting in a status update.
+Compare two ways of thinking about visible flaws in finished work.
+Compare how a person might feel when progress is real but not obvious.
+Compare two reactions to discovering a hidden dependency in a task.
+Compare how someone might respond to being overlooked in group work.
+Compare two ways to describe a difficult learning curve.
+Compare how a person might handle feedback that is accurate but discouraging.
+Compare two possible moods after finishing a long and demanding assignment.
+Compare two ways someone might feel about moving to a new city.
+Compare how a person might view a slow recovery early on and weeks later.
+Compare two reactions to a friend canceling plans at the last minute.
+Compare how someone might feel before and after a difficult apology.
+Compare two ways to describe an event that drew a smaller crowd than hoped.
+Compare how a beginner and a returning athlete might feel at the same class.
+Compare two interpretations of a creative project that changed direction.
+Compare how someone might feel about a habit change in week one and week ten.
+Compare two ways to reflect on a goal missed by a narrow margin.
+Compare how a person might feel about starting over by choice versus necessity.
+
+# ============================================================
+# Short-form generation
+# ============================================================
+
+Write a brief reflection after a first attempt produces mixed results.
+Write a brief reflection after receiving feedback that changes the plan.
+Write a short note about learning something slowly but steadily.
+Write a brief reflection after discovering that a task is larger than expected.
+Write a short note about trying again after an uneven first result.
+Write a brief reflection after a meeting raises useful concerns.
+Write a short note about feeling prepared and uncertain at the same time.
+Write a brief reflection after a prototype shows both promise and problems.
+Write a short note about making progress while still needing help.
+Write a brief reflection after comparing your work with someone more experienced.
+Write a short note about revising a project that matters to you.
+Write a brief reflection after a team finds an error and decides what to do.
+Write a short note about responding to feedback without losing focus.
+Write a brief reflection after a plan becomes clearer but harder.
+Write a short note about a task that felt discouraging before it made sense.
+Write a brief reflection after someone notices effort that was easy to miss.
+Write a short note about finding a better next step after a setback.
+Write a brief reflection after a second attempt improves on the first.
+Write a short note about a useful critique that was hard to hear.
+Write a brief reflection after finishing work that still has imperfections.
+Write a short reflection about the first week in a new city.
+Write a brief note about returning to a sport after a long break.
+Write a short reflection after a slow but real recovery milestone.
+Write a brief note about reconnecting with an old friend.
+Write a short reflection about finishing a creative project that changed along the way.
+Write a brief note about a study method that finally started working.
+Write a short reflection about leaving a place you lived for years.
+Write a brief note about an event that went differently than planned.
+Write a short reflection about a habit you are slowly building.
+Write a brief note about cooking something difficult for people you care about.
+Write a short reflection about helping someone through a hard time.
+Write a brief note about a goal you reached later than you wanted to.
+Write a short reflection about starting over somewhere unfamiliar.
+Write a brief note about a hobby that became more serious than expected.
+Write a short reflection about a quiet day of effort that no one noticed.
+
+# ============================================================
+# Focused advice prompts kept as a minority
+# ============================================================
+
+Give advice to someone who is unsure whether their recent effort is paying off.
+Give advice to someone deciding whether to ask for help on a difficult task.
+Give advice to someone who wants to improve after a disappointing practice session.
+Give advice to someone preparing for a second attempt after an uneven first try.
+Give advice to someone whose careful work still needs more revision.
+Give advice to someone who is nervous about sharing unfinished work.
+Give advice to someone who wants to stay motivated during a long learning curve.
+Give advice to someone who completed a hard task but still sees flaws in it.
+Give advice to someone deciding how to respond to hard but useful feedback.
+Give advice to someone who is comparing their progress with a faster peer.
+Give advice to someone who feels uncertain after receiving mixed comments.
+Give advice to someone who wants to keep going after a confusing first result.
+Give advice to someone who needs to recover after missing an expectation.
+Give advice to someone who is trying to ask for feedback without sounding defensive.
+Give advice to someone who wants to make progress after a difficult meeting.
+Give advice to someone who is learning to handle more public scrutiny.
+Give advice to someone whose first draft needs major revision.
+Give advice to someone who wants to stay clear-headed after a setback.
+Give advice to someone who has to redo part of their work.
+Give advice to someone who is unsure whether a small win is enough.
+Give advice to someone adjusting to life in a new city.
+Give advice to someone returning to exercise after an injury.
+Give advice to someone recovering more slowly than they expected.
+Give advice to someone starting over in an unfamiliar field.
+Give advice to someone nervous about reconnecting with an old friend.
+Give advice to someone building a new habit that has not stuck yet.
+Give advice to someone discouraged after an event drew a small crowd.
+Give advice to someone learning a skill much slower than their peers.
+
+# ============================================================
+# Wave 2: additional domains
+# ============================================================
+
+# -- Experience descriptions (job search, speaking, family, language, money, travel)
+Describe what it can feel like to look for a new job after a long search.
+Explain how someone might feel after an interview that was hard to read.
+Describe the experience of leaving a job you held for many years.
+Explain what people may feel when an offer arrives later than expected.
+Describe what it is like to speak in public for the first time.
+Explain how someone might feel after a presentation that did not go as rehearsed.
+Describe the experience of learning a new language as an adult.
+Explain what a learner might feel when they understand a conversation for the first time.
+Describe what it can feel like to manage a tight budget for a while.
+Explain how someone might feel after finally paying off something that weighed on them.
+Describe the experience of planning a trip that does not go as expected.
+Explain what people often feel when travel plans fall apart at the last minute.
+Describe what it is like to care for a new pet that needs a lot of attention.
+Explain how someone might feel after a long day caring for a young child.
+Describe the experience of helping an aging parent with everyday tasks.
+Explain what people may feel when a family routine has to change.
+Describe what it can feel like to mentor someone for the first time.
+Explain how someone might feel when the person they mentor struggles.
+Describe the experience of adopting a new tool that changes how you work.
+Explain what people often feel when a familiar process is replaced by a new one.
+Describe what it is like to wait for news that is out of your control.
+Explain how someone might feel after a quiet accomplishment no one else noticed.
+Describe the experience of finishing something you almost gave up on.
+Explain what people may feel when a season of hard work finally ends.
+Describe what it can feel like to start a side project alongside a busy life.
+Explain how someone might feel when a hobby starts to feel like an obligation.
+Describe the experience of returning to a city you used to live in.
+Explain what people often feel when an old plan no longer fits who they are.
+
+# -- Response drafting (wave 2)
+Draft a short reply to a friend after a job interview that felt uncertain.
+Draft a note to a mentor after deciding to leave a long-held position.
+Draft a response to a relative who keeps asking about your plans.
+Draft a short message to someone who is anxious before a big presentation.
+Draft a note to a classmate in a language course who is feeling stuck.
+Draft a reply to a friend who is stressed about money.
+Draft a short message to a travel companion after plans changed suddenly.
+Draft a note to a friend adjusting to life with a new baby.
+Draft a reply to someone caring for an aging parent.
+Draft a short message to someone you are mentoring who feels discouraged.
+Draft a note to a coworker adjusting to a new system at work.
+Draft a reply to a friend who reached a goal later than they hoped.
+Draft a short message to someone returning to a place full of old memories.
+Draft a note to a teammate after a side project lost momentum.
+Draft a reply to a friend whose hobby started to feel like pressure.
+
+# -- Rewrite tasks (wave 2)
+Rewrite this update: The interview was tough, but I learned what to prepare next.
+Rewrite this note to a friend: I am leaving my job and feel both relieved and unsure.
+Rewrite this message: Money has been tight, but things are slowly improving.
+Rewrite this note: The trip did not go as planned, but parts of it were memorable.
+Rewrite this update to a teammate: We switched tools and the transition has been bumpy.
+Rewrite this message to a relative: I am caring for the family more than I expected.
+Rewrite this note: My presentation had rough moments, but I got through it.
+Rewrite this update: Learning the language is slow, but I understood a real conversation today.
+Rewrite this message: The side project stalled, but I still believe in the idea.
+Rewrite this note to a friend: I moved back to my old city and it feels strange.
+
+# -- Explanations (wave 2)
+Explain why a long job search can affect confidence over time.
+Explain why public speaking can feel terrifying and rewarding at once.
+Explain why learning a language as an adult can be humbling.
+Explain why money stress can color how a whole week feels.
+Explain why a trip that goes wrong can still become a good story.
+Explain why caring for others can be both draining and meaningful.
+Explain why mentoring someone can change how you see your own work.
+Explain why adopting a new tool can feel disruptive before it helps.
+Explain why leaving a long-held role can bring relief and grief together.
+Explain why a quiet accomplishment can matter even if no one notices.
+Explain why a hobby can lose its joy when it starts to feel required.
+Explain why returning to an old place can feel comforting and unsettling.
+Explain why waiting for news you cannot control is so hard.
+Explain why reaching a goal late can feel different from reaching it on time.
+
+# -- Scenario comparisons (wave 2)
+Compare two ways someone might feel after a difficult job interview.
+Compare how a person might view a long job search early on and months later.
+Compare two reactions to leaving a job held for many years.
+Compare how someone might feel before and after a major presentation.
+Compare two ways to describe learning a language slowly.
+Compare how a person might feel about money stress on a hard week and an easier one.
+Compare two interpretations of a trip that did not go as planned.
+Compare how someone might feel about caring for family on a good day and a hard one.
+Compare two ways to reflect on mentoring someone who is struggling.
+Compare how a person might feel about a new tool in week one and month three.
+
+# -- Short-form generation (wave 2)
+Write a short reflection after a job interview that was hard to read.
+Write a brief note about leaving a job you held for a long time.
+Write a short reflection about a presentation that had rough moments.
+Write a brief note about understanding a conversation in a new language.
+Write a short reflection about a tight-budget month that is finally easing.
+Write a brief note about a trip that went sideways but stayed memorable.
+Write a short reflection about caring for someone who needs you.
+Write a brief note about mentoring someone for the first time.
+Write a short reflection about adjusting to a new tool at work.
+Write a brief note about waiting for news you cannot control.
+Write a short reflection about a quiet win no one else saw.
+Write a brief note about a side project that lost momentum.
+Write a short reflection about returning to a city from your past.
+Write a brief note about a goal you reached later than planned.
+
+# -- Advice prompts (wave 2, still a minority)
+Give advice to someone in the middle of a long job search.
+Give advice to someone nervous before an important presentation.
+Give advice to someone learning a language and feeling stuck.
+Give advice to someone under steady financial stress.
+Give advice to someone whose trip did not go as planned.
+Give advice to someone caring for a family member and feeling worn down.
+Give advice to someone mentoring a person who is struggling.
+Give advice to someone adjusting to a disruptive new tool at work.
+
+# ============================================================
+# Wave 3: further scenarios
+# ============================================================
+
+# -- Experience descriptions (music, cooking, reading, garden, online, parenting, friction)
+Describe what it can feel like to practice an instrument that resists getting easier.
+Explain how someone might feel after a music lesson that exposed weak spots.
+Describe the experience of performing a piece you were not fully ready for.
+Explain what people may feel when a long-practiced skill finally sounds right.
+Describe what it is like to bake something complicated for the first time.
+Explain how someone might feel when a recipe fails after careful effort.
+Describe the experience of finishing a long book that demanded patience.
+Explain what people often feel when a book club discussion changes their reading.
+Describe what it can feel like to keep a garden through a harsh stretch of weather.
+Explain how someone might feel when seedlings they tended do not survive.
+Describe the experience of sharing creative work in an online community.
+Explain what people may feel when their post gets less response than hoped.
+Describe what it is like to reach a small parenting milestone after a hard phase.
+Explain how someone might feel during a stretch of broken sleep with a newborn.
+Describe the experience of repairing a friendship after a disagreement.
+Explain what people often feel when an old friend has clearly changed.
+Describe what it can feel like to start a new role within the same organization.
+Explain how someone might feel when a familiar job suddenly has new expectations.
+Describe the experience of waiting out a slow season at work.
+Explain what people may feel when a quiet stretch follows a busy one.
+Describe what it is like to plan something big that depends on other people.
+Explain how someone might feel when a group effort depends on their part.
+Describe the experience of trying again at something you once failed publicly.
+Explain what people often feel when an old fear resurfaces in a new form.
+Describe what it can feel like to declutter a space tied to many memories.
+Explain how someone might feel after letting go of a project they loved.
+
+# -- Response drafting (wave 3)
+Draft a short reply to a music teacher after a discouraging lesson.
+Draft a note to a friend after a recipe you tried together did not work.
+Draft a response to a book club member after a discussion that got heated.
+Draft a short message to a fellow gardener after a rough growing season.
+Draft a note to an online community after a project did not get much response.
+Draft a reply to a friend in the middle of sleepless newborn weeks.
+Draft a short message to a friend you argued with and want to reconnect.
+Draft a note to a teammate after taking on a new role internally.
+Draft a reply to a manager during a slow stretch at work.
+Draft a short message to a group whose plan depends on everyone's part.
+Draft a note to someone trying again after a public failure.
+Draft a reply to a friend who is clearing out a meaningful space.
+
+# -- Rewrite tasks (wave 3)
+Rewrite this note: My lesson was rough, but I know what to practice now.
+Rewrite this message: The recipe flopped, but the next attempt will be better.
+Rewrite this update: The growing season was hard, but a few plants made it.
+Rewrite this note: My post got little response, but I am glad I shared it.
+Rewrite this message: These newborn weeks are exhausting, but there are good moments.
+Rewrite this note to a friend: I want to fix things after our argument.
+Rewrite this update: I started a new role here and it is more than I expected.
+Rewrite this message: Work has been quiet, and I am not sure how to feel about it.
+Rewrite this note: I am trying this again after it went badly in public last time.
+Rewrite this update: I cleared out the old space and it brought up a lot.
+
+# -- Explanations (wave 3)
+Explain why practicing an instrument can feel discouraging right before a breakthrough.
+Explain why a failed recipe can still teach something worth keeping.
+Explain why finishing a demanding book can feel like a small loss.
+Explain why a hard growing season can deepen a gardener's patience.
+Explain why sharing work online can feel exposing.
+Explain why early parenting can swing between joy and exhaustion.
+Explain why repairing a friendship can feel harder than starting one.
+Explain why a new role in a familiar place can be disorienting.
+Explain why a slow season at work can stir unexpected feelings.
+Explain why depending on a group can be both reassuring and stressful.
+Explain why trying again after a public failure takes a particular kind of courage.
+Explain why letting go of a beloved project can feel like grief.
+
+# -- Scenario comparisons (wave 3)
+Compare two ways someone might feel after a discouraging music lesson.
+Compare how a cook might feel about a failed recipe in the moment and a day later.
+Compare two reactions to a book club discussion that challenged your view.
+Compare how a gardener might feel early and late in a hard season.
+Compare two ways to feel about sharing creative work that got little response.
+Compare how a parent might feel during and after a sleepless newborn stretch.
+Compare two ways to approach repairing a strained friendship.
+Compare how someone might feel about a new internal role in week one and month two.
+Compare two interpretations of a slow season at work.
+Compare how a person might feel about trying again after a public failure.
+
+# -- Short-form generation (wave 3)
+Write a short reflection after a music lesson that exposed weak spots.
+Write a brief note about a recipe that failed but taught you something.
+Write a short reflection about finishing a long, demanding book.
+Write a brief note about a garden that struggled through bad weather.
+Write a short reflection about sharing creative work that got a quiet response.
+Write a brief note about a hard stretch of early parenting.
+Write a short reflection about repairing a friendship after an argument.
+Write a brief note about starting a new role in a familiar place.
+Write a short reflection about a slow season at work.
+Write a brief note about trying again after failing in public.
+Write a short reflection about letting go of a project you loved.
+Write a brief note about clearing out a space full of memories.
+
+# -- Advice prompts (wave 3, still a minority)
+Give advice to someone discouraged by slow progress on an instrument.
+Give advice to someone whose careful recipe failed.
+Give advice to someone sharing creative work online for the first time.
+Give advice to a new parent in a sleepless stretch.
+Give advice to someone trying to repair a strained friendship.
+Give advice to someone trying again after a public failure.
+
+# ============================================================
+# WAVE 4 (scale-up to ~1500): new and broadened domains
+# Stems deliberately rotated beyond Describe/Explain to resist
+# template collapse. Advice kept a minority across waves 4-6.
+# ============================================================
+
+# -- Travel and trips
+Describe what it can feel like to arrive in a city where you do not speak the language.
+Explain how someone might feel on the last morning of a long trip.
+Put into words the experience of missing a connection far from home.
+Reflect on what it is like to travel somewhere alone for the first time.
+Capture how a traveler might feel when plans fall apart in an unfamiliar place.
+Talk about the mood of returning home after weeks away.
+Convey what people often feel when a long-awaited trip finally begins.
+Describe the experience of revisiting a place that has changed since you last saw it.
+Explain how someone might feel after a journey that was harder than expected.
+Reflect on what it can feel like to share a small space with others for many days.
+Describe the feeling of watching a landscape pass from a slow train.
+Explain how a person might feel when a trip ends differently than they imagined.
+Put into words the experience of being lost in a new city at night.
+Capture the mood of a delayed flight that keeps a group waiting for hours.
+Describe what it can feel like to come back to ordinary routines after travel.
+
+# -- Food, cooking, and baking
+Describe what it can feel like to cook a family recipe for the first time without help.
+Explain how someone might feel when a dish turns out nothing like the picture.
+Put into words the experience of baking through a long, quiet afternoon.
+Reflect on what it is like to cook for people whose tastes you do not yet know.
+Capture how a cook might feel when a complicated meal finally comes together.
+Talk about the mood of a kitchen near the end of a big dinner.
+Convey what people feel when they recreate a dish from a place they once visited.
+Describe the experience of learning to cook after years of avoiding it.
+Explain how someone might feel when an experiment in the kitchen surprises them.
+Reflect on what it can feel like to share food you were unsure about.
+Describe the feeling of running out of an ingredient halfway through a recipe.
+Explain how a person might feel cooking alone after usually cooking for others.
+
+# -- Pets and animals
+Describe what it can feel like to bring a new pet home for the first time.
+Explain how someone might feel during a pet's first night in a new house.
+Put into words the experience of caring for an animal that is unwell.
+Reflect on what it is like to train a young animal that does not yet listen.
+Capture how a person might feel watching a pet slowly grow comfortable with them.
+Talk about the mood of a house after a long-time pet is gone.
+Convey what people often feel when a rescued animal begins to trust them.
+Describe the experience of leaving a pet in someone else's care for a while.
+Explain how someone might feel when a pet's habits change with age.
+
+# -- Gardening and seasons
+Describe what it can feel like to tend a garden through a difficult season.
+Explain how someone might feel when plants they cared for do not survive.
+Put into words the experience of seeing the first growth after a long winter.
+Reflect on what it is like to start a garden in soil you do not understand yet.
+Capture how a gardener might feel when a slow project finally blooms.
+Talk about the mood of clearing a garden at the end of the year.
+Convey what people feel when weather undoes weeks of careful work.
+Describe the experience of learning a place through its changing seasons.
+
+# -- Music and instruments
+Describe what it can feel like to practice an instrument that resists you.
+Explain how someone might feel before performing music in front of others.
+Put into words the experience of returning to an instrument after years away.
+Reflect on what it is like to play in a group for the first time.
+Capture how a musician might feel after a performance that did not go to plan.
+Talk about the mood of a long, slow practice session alone.
+Convey what people feel when a difficult piece finally starts to flow.
+Describe the experience of hearing a recording of yourself for the first time.
+Explain how someone might feel when progress on an instrument stalls for weeks.
+
+# -- Sport and physical practice
+Describe what it can feel like to start running again after a long pause.
+Explain how someone might feel during the hardest part of a long race.
+Put into words the experience of learning a sport much later than others.
+Reflect on what it is like to train for months toward a single event.
+Capture how an athlete might feel after an injury interrupts their progress.
+Talk about the mood of a team after a narrow loss.
+Convey what people feel when their body finally does something it could not before.
+Describe the experience of swimming alone early in the morning.
+Explain how someone might feel returning to a sport after recovering from injury.
+Reflect on what it can feel like to fall short of a goal you trained hard for.
+Describe the feeling of finishing a climb that frightened you at the start.
+
+# -- Parenting through stages
+Describe what it can feel like to care for a newborn through long nights.
+Explain how someone might feel on a child's first day of school.
+Put into words the experience of watching a child struggle with something new.
+Reflect on what it is like to parent a teenager who wants more distance.
+Capture how a parent might feel when a child leaves home for the first time.
+Talk about the mood of a house that has grown quieter as children grow up.
+Convey what people feel when a child surprises them with how much they have changed.
+Describe the experience of comforting a child after a hard day.
+Explain how someone might feel when their child faces a problem they cannot fix.
+
+# -- Friendship and social life
+Describe what it can feel like to reconnect with a friend after years apart.
+Explain how someone might feel when a close friendship slowly fades.
+Put into words the experience of making new friends as an adult.
+Reflect on what it is like to support a friend through a hard time.
+Capture how a person might feel after a disagreement with someone close.
+Talk about the mood of a reunion with old friends.
+Convey what people feel when a friend moves far away.
+Describe the experience of being the new person in an established group.
+Explain how someone might feel when plans with friends keep falling through.
+
+# -- Romance and partnership
+Describe what it can feel like to start dating again after a long time.
+Explain how someone might feel in the early, uncertain weeks of a relationship.
+Put into words the experience of meeting a partner's family for the first time.
+Reflect on what it is like to work through a disagreement with a partner.
+Capture how a person might feel when a relationship reaches a quiet, steady place.
+Convey what people feel when they decide to share a home with someone.
+Describe the experience of supporting a partner through a stressful season.
+
+# -- Money and finances
+Describe what it can feel like to build a budget after a tight stretch.
+Explain how someone might feel when an unexpected expense arrives.
+Put into words the experience of slowly paying down a long-standing debt.
+Reflect on what it is like to ask for a raise you believe you have earned.
+Capture how a person might feel after a financial setback they did not cause.
+Convey what people feel when savings finally reach a goal they set long ago.
+Describe the experience of changing your spending habits after a wake-up call.
+Explain how someone might feel managing money for the first time on their own.
+
+# -- Career transitions
+Describe what it can feel like to leave a job you held for many years.
+Explain how someone might feel during a long search for new work.
+Put into words the experience of starting over in a different field.
+Reflect on what it is like to be promoted into a role you did not expect.
+Capture how a person might feel on the first day of retirement.
+Convey what people feel when a career change finally pays off.
+Describe the experience of being let go from a role you cared about.
+Explain how someone might feel returning to work after a long break.
+
+# -- Health and recovery
+Describe what it can feel like to regain your footing slowly after an illness.
+Explain how someone might feel adjusting to a new health condition.
+Put into words the experience of supporting someone through a long recovery.
+Reflect on what it is like to rebuild strength after time away.
+Capture how a person might feel waiting for important results.
+Convey what people feel when a long treatment finally ends.
+Describe the experience of changing daily habits for your health.
+
+# -- Technology and everyday tools
+Describe what it can feel like to learn software that everyone else seems to know.
+Explain how someone might feel when a device they rely on stops working.
+Put into words the experience of moving years of files to a new system.
+Reflect on what it is like to step back from social media for a while.
+Capture how a person might feel setting up something technical without help.
+Convey what people feel when a small fix finally solves a long annoyance.
+
+# -- Community and volunteering
+Describe what it can feel like to organize an event for your neighborhood.
+Explain how someone might feel volunteering somewhere new for the first time.
+Put into words the experience of helping a cause through a difficult stretch.
+Reflect on what it is like to lead a small group of volunteers.
+Capture how a person might feel when a community effort comes together.
+Convey what people feel when a long-running local project finally finishes.
+
+# -- WAVE 4 response drafting
+Write a short reply to a friend who shared difficult news.
+Write a brief message to a coworker who covered for you while you were away.
+Draft a short note to a neighbor after a long, noisy week.
+Write a reply to a mentor who offered you an unexpected opportunity.
+Draft a short message to a teammate whose plan did not work out.
+Write a brief note to a family member you have not spoken to in a while.
+Draft a reply to someone thanking you for help you almost did not give.
+Write a short message to a group whose event you had to miss.
+Draft a note to a teacher after a course that changed how you think.
+Write a brief reply to a friend asking how a hard week has been.
+Draft a short message to a colleague leaving the team.
+Write a reply to someone who apologized for a small misunderstanding.
+
+# -- WAVE 4 rewrite tasks
+Rewrite a plain status update about a project that is behind schedule.
+Rewrite a short message explaining why a plan needs to change.
+Rewrite a quick note describing how a difficult meeting went.
+Rewrite a brief update about results that came in lower than hoped.
+Rewrite a short message about returning to a task after a setback.
+Rewrite a plain note announcing that a long effort has finished.
+Rewrite a quick message describing a week that did not go as planned.
+Rewrite a short update about a goal that is taking longer than expected.
+
+# -- WAVE 4 explanations
+Explain how people generally feel when a routine they relied on changes.
+Explain what someone might feel when an effort goes unnoticed.
+Explain how people often react when progress is slower than they hoped.
+Explain what a person might feel after a decision they cannot take back.
+Explain how people tend to feel when they finish something imperfectly.
+Explain what someone might feel when a long wait finally ends.
+Explain how people often feel when they try something far outside their habits.
+
+# -- WAVE 4 scenario comparisons
+Compare how a person might feel if a risky choice works out versus if it does not.
+Compare the mood of a project that ships on time versus one that slips badly.
+Compare how someone might feel returning to a place that improved versus one that declined.
+Compare two ways a difficult conversation with a friend could unfold.
+Compare how a person might feel after a race they won versus one they barely finished.
+Compare the experience of starting a job that fits versus one that does not.
+
+# -- WAVE 4 short-form generation
+Write a one-sentence reflection on a day that went better than expected.
+Write a single line capturing the end of a long, tiring week.
+Write a one-sentence note about finishing something you nearly gave up on.
+Write a short line describing how a quiet morning felt.
+Write a one-sentence reflection on news you were not ready for.
+Write a single line about returning to a place you used to know well.
+
+# -- WAVE 4 advice (minority)
+Give advice to someone rebuilding a career in a field they do not know.
+Give advice to a person recovering slowly from an injury.
+Give advice to someone nervous before their first performance.
+Give advice to a new volunteer unsure where to begin.
+Give advice to someone facing a long search for work.
+Give advice to a person learning to cook later in life.
+
+# ============================================================
+# WAVE 5 (scale-up): further domains, rotated stems
+# ============================================================
+
+# -- Reading, writing, and journaling
+Describe what it can feel like to finish a book that stayed with you for weeks.
+Explain how someone might feel when a writing project stalls partway through.
+Put into words the experience of keeping a journal through a hard season.
+Reflect on what it is like to share your writing with a reader for the first time.
+Capture how a person might feel rereading something they wrote years ago.
+Convey what people feel when words finally come after a long blank stretch.
+Talk about the mood of writing late at night when the house is quiet.
+Describe the experience of returning to a story you abandoned long ago.
+Explain how someone might feel when a piece they worked on goes unread.
+
+# -- Language learning
+Describe what it can feel like to hold your first real conversation in a new language.
+Explain how someone might feel when months of study seem to make no difference.
+Put into words the experience of being understood in a language you are still learning.
+Reflect on what it is like to lose your words in front of native speakers.
+Capture how a learner might feel when a difficult sound finally clicks.
+Convey what people feel when they can follow a film without subtitles for the first time.
+Describe the experience of studying a language no one around you speaks.
+
+# -- Visual art, photography, and crafts
+Describe what it can feel like to finish a piece of art you struggled with.
+Explain how someone might feel when a creative idea refuses to take shape.
+Put into words the experience of showing your work in public for the first time.
+Reflect on what it is like to return to a craft after a long break.
+Capture how a maker might feel when a careful project breaks near the end.
+Convey what people feel when a slow handmade piece finally comes together.
+Talk about the mood of a quiet afternoon spent drawing alone.
+Describe the experience of learning a craft from someone much older.
+Explain how someone might feel comparing their work to an artist they admire.
+
+# -- DIY, home, and repairs
+Describe what it can feel like to fix something in your home by yourself.
+Explain how someone might feel when a simple repair turns into a long ordeal.
+Put into words the experience of slowly making a new place feel like home.
+Reflect on what it is like to take on a renovation larger than you expected.
+Capture how a person might feel when a project they doubted finally works.
+Convey what people feel when they finish clearing out a cluttered space.
+Describe the experience of moving into a home that needs a lot of work.
+
+# -- Gaming and hobbies
+Describe what it can feel like to finally beat a game that frustrated you for weeks.
+Explain how someone might feel when a hobby starts to feel like a chore.
+Put into words the experience of joining an online community around something you love.
+Reflect on what it is like to pick up an old hobby after years away.
+Capture how a person might feel when a long collection is nearly complete.
+Convey what people feel when a shared hobby brings strangers together.
+
+# -- City life, commuting, and neighbors
+Describe what it can feel like to learn the rhythm of a new neighborhood.
+Explain how someone might feel during a long, crowded commute.
+Put into words the experience of getting to know the people on your street.
+Reflect on what it is like to move from a quiet town to a busy city.
+Capture how a person might feel on the first morning in a new apartment.
+Convey what people feel when a place they live in slowly becomes familiar.
+Describe the experience of a neighborhood changing around you over the years.
+
+# -- Outdoors, nature, and weather
+Describe what it can feel like to spend a day outdoors after weeks inside.
+Explain how someone might feel during a long hike that turns harder than planned.
+Put into words the experience of camping somewhere far from any town.
+Reflect on what it is like to watch a storm pass from a safe place.
+Capture how a person might feel reaching the top of a long climb.
+Convey what people feel when the seasons turn after a long winter.
+Talk about the mood of a quiet walk early in the morning.
+
+# -- Milestones and celebrations
+Describe what it can feel like to mark a birthday that feels significant.
+Explain how someone might feel at a graduation after years of work.
+Put into words the experience of attending a wedding of someone close to you.
+Reflect on what it is like to celebrate an anniversary during a hard year.
+Capture how a person might feel hosting a gathering for the first time.
+Convey what people feel when a long-awaited celebration finally arrives.
+Describe the experience of a holiday that feels different from past years.
+
+# -- Public speaking, interviews, and reviews
+Describe what it can feel like to give a talk to a large room of strangers.
+Explain how someone might feel waiting to be called into an interview.
+Put into words the experience of receiving a performance review you were unsure about.
+Reflect on what it is like to present an idea you are not certain about.
+Capture how a person might feel after an interview that went unexpectedly well.
+Convey what people feel when they finally speak up after staying quiet for a long time.
+Describe the experience of answering hard questions in front of others.
+
+# -- Mentoring, teaching, and leadership
+Describe what it can feel like to teach someone a skill for the first time.
+Explain how someone might feel mentoring a person who reminds them of themselves.
+Put into words the experience of leading a group through a difficult stretch.
+Reflect on what it is like to watch someone you taught surpass you.
+Capture how a person might feel when their guidance finally lands.
+Convey what people feel when a team they lead pulls together under pressure.
+
+# -- Teamwork, collaboration, and remote work
+Describe what it can feel like to work closely with people you have never met in person.
+Explain how someone might feel when a collaboration stops working smoothly.
+Put into words the experience of joining a team in the middle of a busy project.
+Reflect on what it is like to depend on others to finish your part.
+Capture how a person might feel when a long group effort finally succeeds.
+Convey what people feel when working alone after years on a busy team.
+
+# -- WAVE 5 response drafting
+Write a short reply to a friend who just reached a goal they worked toward for years.
+Draft a brief message to a coworker after a project that did not go well.
+Write a short note to someone who helped you through a difficult week.
+Draft a reply to a mentor whose advice you decided not to take.
+Write a brief message to a teammate joining the group for the first time.
+Draft a short note to a friend who is moving away soon.
+Write a reply to someone asking how you are after a hard stretch.
+Draft a short message to a group thanking them for their patience.
+Write a brief note to a teacher at the end of a long course.
+Draft a reply to a neighbor who did you an unexpected favor.
+
+# -- WAVE 5 rewrite tasks
+Rewrite a plain update about a launch that slipped past its date.
+Rewrite a short note explaining a result that came in below expectations.
+Rewrite a quick message about a week full of small setbacks.
+Rewrite a brief update about restarting a project after a pause.
+Rewrite a short note announcing that a difficult effort is finally done.
+Rewrite a plain message describing a meeting that raised new concerns.
+Rewrite a quick update about a goal that turned out harder than planned.
+
+# -- WAVE 5 explanations
+Explain how people generally feel when an effort takes longer than they expected.
+Explain what someone might feel when they finally finish a draining task.
+Explain how people often react when a familiar place has changed.
+Explain what a person might feel when recognition comes late.
+Explain how people tend to feel after a risk that did not pay off.
+Explain what someone might feel when they return to something they once loved.
+
+# -- WAVE 5 scenario comparisons
+Compare how a person might feel after a talk that went well versus one that fell flat.
+Compare the mood of a reunion that goes warmly versus one that feels awkward.
+Compare how someone might feel when a move works out versus when it does not.
+Compare two ways a long-awaited celebration could turn out.
+Compare the experience of finishing a hobby project versus abandoning it.
+Compare how a person might feel learning a skill quickly versus slowly.
+
+# -- WAVE 5 short-form generation
+Write a one-sentence reflection on reaching a goal you set long ago.
+Write a single line about a quiet evening at the end of a busy week.
+Write a one-sentence note on starting something new and uncertain.
+Write a short line capturing a small win in a hard month.
+Write a one-sentence reflection on saying goodbye to a familiar place.
+Write a single line about a day that did not go as planned.
+
+# -- WAVE 5 advice (minority)
+Give advice to someone preparing for an important interview.
+Give advice to a person learning a language much later than others.
+Give advice to someone leading a team for the first time.
+Give advice to a new neighbor trying to settle into a community.
+Give advice to someone returning to a hobby after years away.
+Give advice to a person facing a big move to an unfamiliar city.
+
+# ============================================================
+# WAVE 6 (scale-up): further domains, rotated stems
+# ============================================================
+
+# -- Memory, nostalgia, and generations
+Describe what it can feel like to look through old photographs from years ago.
+Explain how someone might feel returning to the town they grew up in.
+Put into words the experience of finding a letter you wrote long ago.
+Reflect on what it is like to hear a song tied to an old memory.
+Capture how a person might feel when a childhood place looks smaller than they remembered.
+Convey what people feel when they pass family stories on to someone younger.
+Talk about the mood of clearing out a room full of old belongings.
+Describe the experience of meeting someone you have not seen since you were young.
+
+# -- Caregiving and family responsibility
+Describe what it can feel like to care for a parent who once cared for you.
+Explain how someone might feel balancing work with looking after family.
+Put into words the experience of supporting a sibling through a hard time.
+Reflect on what it is like to make a difficult decision for someone you love.
+Capture how a person might feel when a family member slowly grows more dependent.
+Convey what people feel when they step into a role no one prepared them for.
+
+# -- Solitude and quiet time
+Describe what it can feel like to spend a long stretch of time alone.
+Explain how someone might feel on a quiet weekend with no plans.
+Put into words the experience of eating dinner alone after a busy day.
+Reflect on what it is like to enjoy your own company for the first time.
+Capture how a person might feel waking early in a silent house.
+Convey what people feel when solitude shifts from lonely to peaceful.
+
+# -- Driving and the road
+Describe what it can feel like to learn to drive later than your peers.
+Explain how someone might feel on their first long drive alone.
+Put into words the experience of driving home on a familiar road at night.
+Reflect on what it is like to get behind the wheel again after a long pause.
+Capture how a person might feel buying their first car.
+Convey what people feel when a long road trip finally nears its end.
+
+# -- Work types and shifts
+Describe what it can feel like to work a long night shift.
+Explain how someone might feel starting a job that faces customers all day.
+Put into words the experience of working for yourself for the first time.
+Reflect on what it is like to manage a small shop through a slow season.
+Capture how a person might feel after a demanding day in a busy kitchen.
+Convey what people feel when freelancing finally feels steady.
+Describe the experience of learning a trade through hands-on practice.
+
+# -- Performing arts
+Describe what it can feel like to step on stage for the first time.
+Explain how someone might feel during the silence before a performance begins.
+Put into words the experience of dancing in front of an audience.
+Reflect on what it is like to forget your lines in the middle of a play.
+Capture how a person might feel after a show the audience loved.
+Convey what people feel when months of rehearsal come down to one night.
+
+# -- Crafts and making
+Describe what it can feel like to finish a piece you spent months sewing.
+Explain how someone might feel when careful woodwork splits at the last step.
+Put into words the experience of learning pottery from the beginning.
+Reflect on what it is like to give away something you made by hand.
+Capture how a person might feel when a knitting project finally takes shape.
+Convey what people feel when a long, patient craft is complete.
+
+# -- Games of skill and puzzles
+Describe what it can feel like to lose a close game you expected to win.
+Explain how someone might feel solving a puzzle that stumped them for days.
+Put into words the experience of learning a strategy game from scratch.
+Reflect on what it is like to play against someone far better than you.
+Capture how a person might feel after a long match decided by one move.
+
+# -- Nature hobbies and the outdoors
+Describe what it can feel like to spend a quiet morning fishing alone.
+Explain how someone might feel watching birds in a place they return to often.
+Put into words the experience of foraging in a forest you know well.
+Reflect on what it is like to learn the patterns of a river over a year.
+Capture how a person might feel reaching a quiet spot after a long walk.
+
+# -- Waiting and uncertainty
+Describe what it can feel like to wait for news that will change your plans.
+Explain how someone might feel during the days before an important result.
+Put into words the experience of waiting for a reply that matters to you.
+Reflect on what it is like to make plans while a decision is still pending.
+Capture how a person might feel as a long period of uncertainty finally ends.
+
+# -- Achievement and recognition
+Describe what it can feel like to be recognized for work you almost gave up on.
+Explain how someone might feel when an award goes to someone else.
+Put into words the experience of reaching a goal that once felt impossible.
+Reflect on what it is like to be thanked publicly for quiet work.
+Capture how a person might feel when success arrives later than they hoped.
+
+# -- Rural and seasonal work
+Describe what it can feel like to work outdoors through a long harvest.
+Explain how someone might feel when weather threatens a season's work.
+Put into words the experience of rising before dawn for physical work.
+Reflect on what it is like to depend on the seasons for your livelihood.
+Capture how a person might feel at the end of a demanding season.
+
+# -- WAVE 6 response drafting
+Write a short reply to a relative you have grown distant from.
+Draft a brief message to a friend going through a quiet, hard time.
+Write a short note to someone who supported you when few others did.
+Draft a reply to a coworker who is leaving for a new opportunity.
+Write a brief message to a teammate after a long project finally ended.
+Draft a short note to a neighbor who watched your home while you were away.
+Write a reply to a mentor checking in after a long silence.
+Draft a short message to a group you are stepping back from.
+Write a brief note to a friend whose plans recently fell through.
+Draft a reply to someone who shared good news during your own hard week.
+
+# -- WAVE 6 rewrite tasks
+Rewrite a plain note about a season of work that took a heavy toll.
+Rewrite a short update describing a goal that slipped out of reach.
+Rewrite a quick message about a decision that did not work out.
+Rewrite a brief note about returning to a place that had changed.
+Rewrite a short update announcing the close of a long chapter.
+Rewrite a plain message about a result that came late but mattered.
+Rewrite a quick note about a quiet week with little to show for it.
+
+# -- WAVE 6 explanations
+Explain how people generally feel when they look back on a difficult year.
+Explain what someone might feel when a long wait finally resolves.
+Explain how people often react when recognition comes for quiet effort.
+Explain what a person might feel caring for someone who once cared for them.
+Explain how people tend to feel after spending a long time alone.
+Explain what someone might feel when a familiar season comes around again.
+
+# -- WAVE 6 scenario comparisons
+Compare how a person might feel when news arrives early versus after a long wait.
+Compare the mood of a season that ends well versus one cut short.
+Compare how someone might feel when an award goes to them versus to a peer.
+Compare two ways a return to an old hometown could feel.
+Compare the experience of finishing a craft versus leaving it unfinished.
+Compare how a person might feel performing for a warm crowd versus a quiet one.
+
+# -- WAVE 6 short-form generation
+Write a one-sentence reflection on an old photograph you found by chance.
+Write a single line about the end of a long, demanding season.
+Write a one-sentence note on caring for someone you love.
+Write a short line about a quiet morning spent alone.
+Write a one-sentence reflection on news you waited a long time to hear.
+Write a single line about returning to a place from your childhood.
+
+# -- WAVE 6 advice (minority)
+Give advice to someone caring for an aging family member.
+Give advice to a person performing on stage for the first time.
+Give advice to someone learning to drive later in life.
+Give advice to a person waiting on news that will shape their plans.
+Give advice to someone starting their own small business.
+Give advice to a person spending more time alone than they are used to.
+
+# ============================================================
+# WAVE 7 (scale-up): further domains, rotated stems
+# ============================================================
+
+# -- Loss and goodbyes
+Describe what it can feel like to say goodbye to a home you lived in for years.
+Explain how someone might feel on the last day at a long-held job.
+Put into words the experience of closing a chapter you were not ready to end.
+Reflect on what it is like to let go of a plan you cared about deeply.
+Capture how a person might feel parting with something they have outgrown.
+Convey what people feel at a quiet farewell among close friends.
+Talk about the mood of the last evening in a familiar place.
+
+# -- First jobs and apprenticeships
+Describe what it can feel like to start your very first job.
+Explain how someone might feel learning a trade from an experienced mentor.
+Put into words the experience of making a mistake early in a new role.
+Reflect on what it is like to be the youngest person on a team.
+Capture how a person might feel earning their first real responsibility.
+Convey what people feel when an apprenticeship finally turns into skill.
+
+# -- Returning to school as an adult
+Describe what it can feel like to go back to studying after years of work.
+Explain how someone might feel sitting in a classroom much older than the others.
+Put into words the experience of taking an exam after a long time away.
+Reflect on what it is like to balance studying with family and a job.
+Capture how a person might feel when learning comes harder than it once did.
+Convey what people feel when a long-delayed degree is finally within reach.
+
+# -- Hosting and hospitality
+Describe what it can feel like to host a large gathering for the first time.
+Explain how someone might feel when a dinner they planned does not go smoothly.
+Put into words the experience of welcoming guests into a home you are proud of.
+Reflect on what it is like to bring together people who do not know each other.
+Capture how a person might feel as the last guest finally leaves.
+Convey what people feel when an event they worried over goes well.
+
+# -- Healthcare and caregiving work
+Describe what it can feel like to work a long shift caring for others.
+Explain how someone might feel after a difficult day helping people in need.
+Put into words the experience of comforting a stranger during a hard moment.
+Reflect on what it is like to carry the weight of other people's worries.
+Capture how a person might feel after making a real difference for someone.
+
+# -- Moving far away
+Describe what it can feel like to move to a country where everything is unfamiliar.
+Explain how someone might feel in the first weeks far from everyone they know.
+Put into words the experience of building a new life from nothing in a new place.
+Reflect on what it is like to miss home while trying to settle somewhere new.
+Capture how a person might feel when a foreign city slowly starts to feel like home.
+Convey what people feel when they visit their old home after years abroad.
+
+# -- Habits and personal change
+Describe what it can feel like to break a habit you have had for years.
+Explain how someone might feel in the first hard week of a big change.
+Put into words the experience of starting to exercise after a long pause.
+Reflect on what it is like to slip back into an old pattern you were leaving.
+Capture how a person might feel when a new routine finally sticks.
+Convey what people feel when a small daily change adds up over months.
+
+# -- Winter and difficult seasons
+Describe what it can feel like to get through a long, dark winter.
+Explain how someone might feel during a stretch of short, grey days.
+Put into words the experience of the first warm day after a hard winter.
+Reflect on what it is like to keep a routine going through a low season.
+Capture how a person might feel when the light slowly returns.
+
+# -- Sports seasons and coaching
+Describe what it can feel like to coach a team through a losing season.
+Explain how someone might feel at the end of their final season in a sport.
+Put into words the experience of training a beginner who keeps improving.
+Reflect on what it is like to lose a place on a team you fought to join.
+Capture how a person might feel after a season that ended better than it began.
+Convey what people feel when a young athlete they coached finally succeeds.
+
+# -- Writing submissions and creative risk
+Describe what it can feel like to send your writing out and wait for a reply.
+Explain how someone might feel after a piece is turned down again.
+Put into words the experience of sharing creative work that means a lot to you.
+Reflect on what it is like to keep creating after repeated rejection.
+Capture how a person might feel when their work is finally accepted.
+
+# -- Exhibitions and showing work
+Describe what it can feel like to show your art in a small exhibition.
+Explain how someone might feel watching strangers react to their work.
+Put into words the experience of standing beside something you made in public.
+Reflect on what it is like to hear honest reactions to a personal project.
+Capture how a person might feel when one viewer truly understands their work.
+
+# -- Long-distance relationships and friendships
+Describe what it can feel like to keep a friendship alive across a long distance.
+Explain how someone might feel after a long time apart from someone they love.
+Put into words the experience of a call that bridges a wide distance.
+Reflect on what it is like to grow alongside someone you rarely see.
+Capture how a person might feel reuniting after many months apart.
+
+# -- WAVE 7 response drafting
+Write a short reply to a friend leaving the country for a long time.
+Draft a brief message to a mentor on your last day of an apprenticeship.
+Write a short note to a classmate as a long course comes to an end.
+Draft a reply to a coworker who helped you through a tough first week.
+Write a brief message to a guest who traveled far to attend your event.
+Draft a short note to a coach at the end of a difficult season.
+Write a reply to someone whose work you finally got to see in person.
+Draft a short message to a friend you are reuniting with after years.
+Write a brief note to a teammate stepping away from a sport you both love.
+Draft a reply to a relative reaching out after a long silence.
+
+# -- WAVE 7 rewrite tasks
+Rewrite a plain note about leaving a place you lived in for years.
+Rewrite a short update about going back to school after a long break.
+Rewrite a quick message about a season that did not go as hoped.
+Rewrite a brief note about settling into a new country.
+Rewrite a short update about a habit you are trying to change.
+Rewrite a plain message about an event you were nervous to host.
+Rewrite a quick note about work that is finally being noticed.
+
+# -- WAVE 7 explanations
+Explain how people generally feel during a long, difficult winter.
+Explain what someone might feel saying goodbye to a familiar place.
+Explain how people often react after repeated rejection of their work.
+Explain what a person might feel returning to study later in life.
+Explain how people tend to feel in the first weeks far from home.
+Explain what someone might feel when a long apprenticeship ends.
+
+# -- WAVE 7 scenario comparisons
+Compare how a person might feel when a move abroad goes smoothly versus when it does not.
+Compare the mood of a season that ends in success versus one that ends in defeat.
+Compare how someone might feel when creative work is accepted versus rejected.
+Compare two ways an event you hosted could turn out.
+Compare the experience of keeping a new habit versus slipping back.
+Compare how a person might feel reuniting warmly versus awkwardly after years apart.
+
+# -- WAVE 7 short-form generation
+Write a one-sentence reflection on the last day in a long-held home.
+Write a single line about the first warm day after a hard winter.
+Write a one-sentence note on going back to school as an adult.
+Write a short line about settling into a place far from home.
+Write a one-sentence reflection on work that was finally noticed.
+Write a single line about a goodbye among close friends.
+
+# -- WAVE 7 advice (minority)
+Give advice to someone moving to an unfamiliar country alone.
+Give advice to a person going back to school after years away.
+Give advice to someone hosting a large gathering for the first time.
+Give advice to a person facing a long, difficult winter.
+Give advice to someone whose creative work keeps getting turned down.
+Give advice to a coach finishing a hard season.
+
+# ============================================================
+# WAVE 8 (scale-up to ~1500): further domains, rotated stems
+# ============================================================
+
+# -- New beginnings and resolutions
+Describe what it can feel like to start a new year with a plan you doubt you can keep.
+Explain how someone might feel a month into a resolution that is slipping.
+Put into words the experience of trying again at something you abandoned before.
+Reflect on what it is like to set a goal you have failed at more than once.
+Capture how a person might feel when a fresh start does not feel as fresh as hoped.
+Convey what people feel when an old goal finally starts to move again.
+
+# -- Burnout and stepping back
+Describe what it can feel like to keep working long after your energy is gone.
+Explain how someone might feel deciding to take a break they badly need.
+Put into words the experience of returning to work after time away to recover.
+Reflect on what it is like to admit you have taken on too much.
+Capture how a person might feel as exhaustion slowly lifts.
+Convey what people feel when rest finally restores something they had lost.
+
+# -- Becoming and watching family grow
+Describe what it can feel like to become a grandparent for the first time.
+Explain how someone might feel watching their children build lives of their own.
+Put into words the experience of seeing a younger relative reach a milestone.
+Reflect on what it is like to step back as the next generation takes over.
+Capture how a person might feel at a gathering that spans several generations.
+
+# -- Reconnecting and repairing
+Describe what it can feel like to reach out to a relative after years of distance.
+Explain how someone might feel before a conversation meant to mend things.
+Put into words the experience of rebuilding trust slowly over time.
+Reflect on what it is like to forgive someone you were once close to.
+Capture how a person might feel when an old rift finally begins to heal.
+
+# -- Pets through their lives
+Describe what it can feel like to care for an aging pet.
+Explain how someone might feel during a pet's last quiet days.
+Put into words the experience of welcoming a pet after losing one.
+Reflect on what it is like to watch a young animal grow up quickly.
+Capture how a person might feel when a nervous pet finally settles.
+
+# -- Volunteering and helping
+Describe what it can feel like to spend a day helping at a shelter.
+Explain how someone might feel after a long day at a food bank.
+Put into words the experience of helping people through a hard winter.
+Reflect on what it is like to give your time to a cause that struggles.
+Capture how a person might feel when their small effort clearly mattered.
+
+# -- Facing fears
+Describe what it can feel like to do something that frightens you.
+Explain how someone might feel learning to swim as an adult.
+Put into words the experience of standing somewhere high when you fear heights.
+Reflect on what it is like to speak up after years of staying quiet.
+Capture how a person might feel after facing a fear they had carried for years.
+Convey what people feel the moment after they finally take a frightening step.
+
+# -- Fitness and the body
+Describe what it can feel like to train for a long race over many months.
+Explain how someone might feel midway through a hard fitness journey.
+Put into words the experience of rebuilding strength after a setback.
+Reflect on what it is like to see slow progress you almost gave up expecting.
+Capture how a person might feel crossing a finish line they doubted they would reach.
+
+# -- Selling and clearing a family home
+Describe what it can feel like to sort through a lifetime of belongings.
+Explain how someone might feel on the last walk through an empty family home.
+Put into words the experience of deciding what to keep and what to let go.
+Reflect on what it is like to close the door on a place full of memories.
+Capture how a person might feel handing over keys to a home full of history.
+
+# -- Choirs, bands, and recitals
+Describe what it can feel like to sing in a group for the first time.
+Explain how someone might feel before a recital they have practiced for months.
+Put into words the experience of playing your part in a large performance.
+Reflect on what it is like to blend your voice into a larger sound.
+Capture how a person might feel after a concert that went better than rehearsals.
+
+# -- Online life and feedback
+Describe what it can feel like to post something personal online.
+Explain how someone might feel reading reactions to something they shared.
+Put into words the experience of receiving harsh feedback on a public post.
+Reflect on what it is like to share work with strangers on the internet.
+Capture how a person might feel when an online community responds with kindness.
+
+# -- Work milestones and change
+Describe what it can feel like to mark many years at the same workplace.
+Explain how someone might feel stepping into a manager role for the first time.
+Put into words the experience of training a replacement before you leave.
+Reflect on what it is like to be passed over for a role you wanted.
+Capture how a person might feel on the day a major project finally launches.
+Convey what people feel when a job they once loved no longer fits.
+
+# -- WAVE 8 response drafting
+Write a short reply to a relative you are reconnecting with after years apart.
+Draft a brief message to a friend who is taking a long break to recover.
+Write a short note to a younger relative reaching an important milestone.
+Draft a reply to a coworker stepping into your old role.
+Write a brief message to a volunteer group after a hard season of work.
+Draft a short note to a teammate who faced a fear and pushed through it.
+Write a reply to a friend grieving the loss of a beloved pet.
+Draft a short message to a choir or band after a concert.
+Write a brief note to someone who shared something personal online.
+Draft a reply to a colleague marking many years at work.
+
+# -- WAVE 8 rewrite tasks
+Rewrite a plain note about taking a much-needed break from work.
+Rewrite a short update about reconnecting with distant family.
+Rewrite a quick message about clearing out a family home.
+Rewrite a brief note about being passed over for a role.
+Rewrite a short update about finishing a long fitness journey.
+Rewrite a plain message about a resolution that did not last.
+Rewrite a quick note about facing a long-held fear.
+
+# -- WAVE 8 explanations
+Explain how people generally feel when they take a break after burning out.
+Explain what someone might feel clearing out a home full of memories.
+Explain how people often react when they finally face a fear.
+Explain what a person might feel becoming a grandparent.
+Explain how people tend to feel when a resolution slips away.
+Explain what someone might feel reconnecting with estranged family.
+
+# -- WAVE 8 scenario comparisons
+Compare how a person might feel when a reconciliation works versus when it does not.
+Compare the mood of finishing a fitness goal versus falling short of it.
+Compare how someone might feel taking a break early versus pushing past burnout.
+Compare two ways a return to estranged family could unfold.
+Compare the experience of keeping a resolution versus abandoning it.
+Compare how a person might feel after a recital that went well versus poorly.
+
+# -- WAVE 8 short-form generation
+Write a one-sentence reflection on taking a break you badly needed.
+Write a single line about clearing out a family home.
+Write a one-sentence note on facing a fear you carried for years.
+Write a short line about reconnecting with someone you lost touch with.
+Write a one-sentence reflection on the last day at a long-held job.
+Write a single line about a pet's quiet final days.
+
+# -- WAVE 8 advice (minority)
+Give advice to someone recovering from burnout.
+Give advice to a person clearing out a family home.
+Give advice to someone trying to reconnect with distant family.
+Give advice to a person facing a fear they have carried for years.
+Give advice to someone training for their first long race.
+Give advice to a person whose resolution has already slipped.
+
+# ============================================================
+# WAVE 9 (final scale-up to ~1500): further domains, rotated stems
+# ============================================================
+
+# -- Reunions and gatherings
+Describe what it can feel like to attend a school reunion after many years.
+Explain how someone might feel meeting old teammates long after a season ended.
+Put into words the experience of a family gathering after a long separation.
+Reflect on what it is like to see how much old friends have changed.
+Capture how a person might feel walking into a reunion they almost skipped.
+Convey what people feel when a yearly gathering shrinks as people drift away.
+
+# -- Weddings from different roles
+Describe what it can feel like to attend the wedding of a close friend.
+Explain how someone might feel watching their child get married.
+Put into words the experience of helping plan a wedding under time pressure.
+Reflect on what it is like to give a speech at a wedding.
+Capture how a person might feel at a wedding far from home.
+
+# -- Graduations and endings of study
+Describe what it can feel like to graduate after a long and difficult program.
+Explain how someone might feel on the last day of school.
+Put into words the experience of watching someone you supported graduate.
+Reflect on what it is like to finish studying with an uncertain future ahead.
+Capture how a person might feel walking across a stage they worked years to reach.
+
+# -- Retirement and later life
+Describe what it can feel like to retire after decades of work.
+Explain how someone might feel filling days that were once full of work.
+Put into words the experience of finding new purpose after a career ends.
+Reflect on what it is like to be honored at a retirement gathering.
+Capture how a person might feel on the first ordinary Monday of retirement.
+
+# -- First homes and living arrangements
+Describe what it can feel like to move into your first apartment.
+Explain how someone might feel living alone for the first time.
+Put into words the experience of sharing a home with new roommates.
+Reflect on what it is like to buy a home after saving for years.
+Capture how a person might feel the first night in a place that is finally theirs.
+Convey what people feel when a rented place slowly starts to feel like home.
+
+# -- Difficult conversations and boundaries
+Describe what it can feel like to hold a limit with someone who keeps pushing it.
+Explain how someone might feel before giving a colleague hard feedback.
+Put into words the experience of saying no to a request you would once have accepted.
+Reflect on what it is like to apologize for something you got wrong.
+Capture how a person might feel after a conversation they had long avoided.
+Convey what people feel when asking for help they find hard to ask for.
+
+# -- Travel in many forms
+Describe what it can feel like to backpack alone through unfamiliar places.
+Explain how someone might feel on a long business trip away from family.
+Put into words the experience of a family road trip with small children.
+Reflect on what it is like to return to a place you visited long ago.
+Capture how a person might feel on the first morning of a journey they saved for.
+
+# -- Outdoor pursuits and learning skills
+Describe what it can feel like to learn to ski as a beginner.
+Explain how someone might feel on a first solo camping trip.
+Put into words the experience of stargazing far from any city lights.
+Reflect on what it is like to keep bees through their first season.
+Capture how a person might feel reaching a summit after a hard hike.
+
+# -- Books, clubs, and shared reading
+Describe what it can feel like to join a book club for the first time.
+Explain how someone might feel finishing a book that changed their mind.
+Put into words the experience of discussing a story with people who disagree.
+Reflect on what it is like to write down your own story for the first time.
+Capture how a person might feel when a long reading challenge is complete.
+
+# -- Simplifying and letting go of things
+Describe what it can feel like to clear out a wardrobe you have not touched in years.
+Explain how someone might feel parting with possessions they once valued.
+Put into words the experience of a day spent without any screens.
+Reflect on what it is like to step away from an online community.
+Capture how a person might feel after simplifying a cluttered home.
+
+# -- Big decisions and purchases
+Describe what it can feel like to make a large purchase you saved a long time for.
+Explain how someone might feel after a major decision they cannot undo.
+Put into words the experience of weighing a choice that will change your life.
+Reflect on what it is like to commit to a path after months of doubt.
+Capture how a person might feel once a hard decision is finally made.
+
+# -- Conflict and repair at work
+Describe what it can feel like to work through a disagreement with a colleague.
+Explain how someone might feel after a tense meeting that cleared the air.
+Put into words the experience of rebuilding a working relationship.
+Reflect on what it is like to mediate a conflict between teammates.
+Capture how a person might feel when a strained partnership finally improves.
+
+# -- WAVE 9 response drafting
+Write a short reply to a friend you are seeing again at a reunion.
+Draft a brief message to a relative after a long-awaited family gathering.
+Write a short note to someone graduating after years of effort.
+Draft a reply to a colleague retiring after a long career.
+Write a brief message to a new roommate before moving in together.
+Draft a short note to someone after a difficult but honest conversation.
+Write a reply to a friend setting off on a long trip alone.
+Draft a short message to a book club as a long discussion ends.
+Write a brief note to a teammate after resolving a disagreement.
+Draft a reply to a friend who just bought their first home.
+
+# -- WAVE 9 rewrite tasks
+Rewrite a plain note about attending a reunion you nearly skipped.
+Rewrite a short update about moving into your first place.
+Rewrite a quick message about a difficult conversation you finally had.
+Rewrite a brief note about a major decision you just made.
+Rewrite a short update about retiring after a long career.
+Rewrite a plain message about clearing out things you no longer need.
+Rewrite a quick note about resolving a conflict at work.
+
+# -- WAVE 9 explanations
+Explain how people generally feel attending a reunion after many years.
+Explain what someone might feel on the first day of retirement.
+Explain how people often react after a difficult but necessary conversation.
+Explain what a person might feel making a decision they cannot reverse.
+Explain how people tend to feel moving into a home of their own.
+Explain what someone might feel letting go of things they once valued.
+
+# -- WAVE 9 scenario comparisons
+Compare how a person might feel at a reunion that goes warmly versus one that disappoints.
+Compare the mood of a retirement that feels freeing versus one that feels empty.
+Compare how someone might feel after a hard conversation that helps versus one that does not.
+Compare two ways a major life decision could turn out.
+Compare the experience of moving into a place you love versus one you settle for.
+Compare how a person might feel after resolving a conflict versus leaving it unspoken.
+
+# -- WAVE 9 short-form generation
+Write a one-sentence reflection on a reunion after many years apart.
+Write a single line about the first day of retirement.
+Write a one-sentence note on a difficult conversation you finally had.
+Write a short line about moving into a place of your own.
+Write a one-sentence reflection on a decision you cannot take back.
+Write a single line about letting go of things you no longer need.
+
+# -- WAVE 9 advice (minority)
+Give advice to someone nervous about an upcoming reunion.
+Give advice to a person entering retirement after a long career.
+Give advice to someone dreading a difficult conversation.
+Give advice to a person moving into their first home alone.
+Give advice to someone facing a major life decision.
+Give advice to a person trying to repair a conflict at work.
+
+# ============================================================
+# WAVE 10 (final fill to ~1500): further domains, rotated stems
+# ============================================================
+
+# -- Studying and working abroad
+Describe what it can feel like to study abroad for a full year.
+Explain how someone might feel as an exchange student in a strange school.
+Put into words the experience of teaching in a country new to you.
+Reflect on what it is like to make friends across a language barrier.
+Capture how a person might feel coming home after a long time overseas.
+Convey what people feel when a foreign routine finally feels normal.
+
+# -- Auditions, competitions, and trying out
+Describe what it can feel like to audition for something you badly want.
+Explain how someone might feel waiting to hear if they made the team.
+Put into words the experience of competing after months of preparation.
+Reflect on what it is like to fall short in front of people you respect.
+Capture how a person might feel when their name is finally called.
+
+# -- Conferences, workshops, and networking
+Describe what it can feel like to attend a large conference alone.
+Explain how someone might feel speaking up in a room full of experts.
+Put into words the experience of meeting people in your field for the first time.
+Reflect on what it is like to share an idea at a workshop.
+Capture how a person might feel after a day of meeting many strangers.
+
+# -- Inner practice and reflection
+Describe what it can feel like to begin a daily meditation practice.
+Explain how someone might feel starting to reflect honestly on their habits.
+Put into words the experience of sitting quietly with difficult thoughts.
+Reflect on what it is like to keep a steady practice through a busy season.
+Capture how a person might feel when a quiet routine slowly steadies them.
+
+# -- Endurance and the long effort
+Describe what it can feel like to finish a long cycling tour.
+Explain how someone might feel partway through a multi-day trek.
+Put into words the experience of learning to sail in rough conditions.
+Reflect on what it is like to push through the hardest stretch of an effort.
+Capture how a person might feel after an endeavor that tested their limits.
+
+# -- Teaching and guiding others
+Describe what it can feel like to tutor a student who is struggling.
+Explain how someone might feel coaching young players for the first time.
+Put into words the experience of explaining something until it finally clicks.
+Reflect on what it is like to guide someone through a skill you love.
+Capture how a person might feel when a learner they helped pulls ahead.
+
+# -- Civic life and community effort
+Describe what it can feel like to speak at a local town meeting.
+Explain how someone might feel volunteering during a community crisis.
+Put into words the experience of organizing neighbors around a shared problem.
+Reflect on what it is like to work for a change that may not come soon.
+Capture how a person might feel when a long community effort finally pays off.
+
+# -- Rebuilding after hardship
+Describe what it can feel like to rebuild after losing much of what you had.
+Explain how someone might feel sorting through what a storm left behind.
+Put into words the experience of starting over with very little.
+Reflect on what it is like to accept help from neighbors after a disaster.
+Capture how a person might feel as a damaged home slowly comes back together.
+
+# -- Creative making at length
+Describe what it can feel like to record a podcast episode for the first time.
+Explain how someone might feel publishing a blog post they worked hard on.
+Put into words the experience of finishing a short film with friends.
+Reflect on what it is like to share a creative project that took a year.
+Capture how a person might feel when a creative effort finally reaches an audience.
+
+# -- Seasons of the year and mood
+Describe what it can feel like to wake to the first snow of the year.
+Explain how someone might feel as long summer days slowly shorten.
+Put into words the experience of a quiet holiday spent away from family.
+Reflect on what it is like to mark a season that always carries memories.
+Capture how a person might feel when a familiar holiday comes around again.
+
+# -- Moving for work and changing places
+Describe what it can feel like to relocate for a job you are unsure about.
+Explain how someone might feel starting over in a city chosen by circumstance.
+Put into words the experience of a much longer commute than before.
+Reflect on what it is like to leave a place you loved for an opportunity.
+Capture how a person might feel when a forced move turns out better than feared.
+
+# -- WAVE 10 response drafting
+Write a short reply to a friend studying abroad for the first time.
+Draft a brief message to someone who just made a team after a hard tryout.
+Write a short note to a mentor you met at a conference.
+Draft a reply to a student you have been tutoring for months.
+Write a brief message to neighbors after a community effort succeeded.
+Draft a short note to a friend rebuilding after a hard loss.
+Write a reply to someone who shared a creative project they finished.
+Draft a short message to a relative during a holiday spent apart.
+Write a brief note to a colleague relocating for a new role.
+Draft a reply to a friend who fell short at an audition.
+
+# -- WAVE 10 rewrite tasks
+Rewrite a plain note about returning home after a long time abroad.
+Rewrite a short update about an audition that did not go your way.
+Rewrite a quick message about rebuilding after a setback.
+Rewrite a brief note about relocating for a job.
+Rewrite a short update about finishing a long endurance effort.
+Rewrite a plain message about a holiday spent away from family.
+Rewrite a quick note about a community effort that finally worked.
+
+# -- WAVE 10 explanations
+Explain how people generally feel coming home after a long time abroad.
+Explain what someone might feel rebuilding after losing a great deal.
+Explain how people often react after falling short at something they prepared for.
+Explain what a person might feel relocating to an unfamiliar city for work.
+Explain how people tend to feel during a holiday spent alone.
+Explain what someone might feel finishing an effort that pushed their limits.
+
+# -- WAVE 10 scenario comparisons
+Compare how a person might feel when a move for work pays off versus when it does not.
+Compare the mood of an audition that succeeds versus one that fails.
+Compare how someone might feel returning home changed versus returning unchanged.
+Compare two ways a community effort could turn out.
+Compare the experience of finishing a long endurance effort versus stopping early.
+Compare how a person might feel during a holiday at home versus far away.
+
+# -- WAVE 10 short-form generation
+Write a one-sentence reflection on coming home after a year abroad.
+Write a single line about an audition you waited a long time for.
+Write a one-sentence note on rebuilding after a hard loss.
+Write a short line about relocating to a city you did not choose.
+Write a one-sentence reflection on a holiday spent far from family.
+Write a single line about the first snow of the year.
+
+# -- WAVE 10 advice (minority)
+Give advice to someone preparing for an important audition.
+Give advice to a person studying abroad for the first time.
+Give advice to someone rebuilding after a major setback.
+Give advice to a person relocating for a job they are unsure about.
+Give advice to someone attending a large conference alone.
+Give advice to a person spending the holidays away from family.
+
+# ============================================================
+# WAVE 11 (final fill to ~1500): remaining domains, rotated stems
+# ============================================================
+
+# -- New parenthood and growing families
+Describe what it can feel like to wait for a child who is on the way.
+Explain how someone might feel in the first days of becoming a parent.
+Put into words the experience of fostering a child for the first time.
+Reflect on what it is like to welcome a new member into a family.
+Capture how a person might feel watching a partner become a parent.
+
+# -- Relationships beginning and ending
+Describe what it can feel like to go on a first date after a long time.
+Explain how someone might feel deciding to end a long relationship.
+Put into words the experience of the quiet weeks after a breakup.
+Reflect on what it is like to celebrate an anniversary with someone you love.
+Capture how a person might feel proposing to someone they want a future with.
+
+# -- Milestones of independence
+Describe what it can feel like to earn your first real paycheck.
+Explain how someone might feel finally paying off a long student loan.
+Put into words the experience of becoming financially independent.
+Reflect on what it is like to make a choice no one else can make for you.
+Capture how a person might feel signing for something entirely their own.
+
+# -- Performing in front of others
+Describe what it can feel like to try stand-up comedy at an open mic.
+Explain how someone might feel singing karaoke in front of a crowd.
+Put into words the experience of reading your own work aloud to strangers.
+Reflect on what it is like to perform when you are not sure of yourself.
+Capture how a person might feel after a small audience truly responds.
+
+# -- Pushing physical limits
+Describe what it can feel like to climb a mountain over several days.
+Explain how someone might feel learning to dive beneath the surface.
+Put into words the experience of facing open water for the first time.
+Reflect on what it is like to attempt something that frightens and thrills you.
+Capture how a person might feel after doing something they thought they never would.
+
+# -- Quiet remembrance
+Describe what it can feel like to gather with others to remember someone.
+Explain how someone might feel revisiting a place tied to a person they lost.
+Put into words the experience of marking an anniversary that is bittersweet.
+Reflect on what it is like to hold onto a memory while moving forward.
+Capture how a person might feel finding comfort in a familiar ritual.
+
+# -- Joining and belonging
+Describe what it can feel like to join a gym where everyone seems experienced.
+Explain how someone might feel becoming part of a close-knit group.
+Put into words the experience of finding a community that finally fits.
+Reflect on what it is like to feel like an outsider slowly become an insider.
+Capture how a person might feel when a new group starts to feel like home.
+
+# -- WAVE 11 response drafting
+Write a short reply to a friend who just became a parent.
+Draft a brief message to someone going through a breakup.
+Write a short note to a couple celebrating an anniversary.
+Draft a reply to a friend performing at an open mic.
+Write a brief message to someone who reached a long financial goal.
+Draft a short note to a friend gathering to remember someone they lost.
+Write a reply to someone who just joined a group you are part of.
+
+# -- WAVE 11 rewrite tasks
+Rewrite a plain note about becoming a parent for the first time.
+Rewrite a short update about ending a long relationship.
+Rewrite a quick message about paying off a long-standing loan.
+Rewrite a brief note about performing in front of others.
+Rewrite a short update about facing a physical challenge.
+Rewrite a plain message about remembering someone at a gathering.
+
+# -- WAVE 11 explanations
+Explain how people generally feel in the first weeks of parenthood.
+Explain what someone might feel in the quiet time after a breakup.
+Explain how people often react after reaching a long financial goal.
+Explain what a person might feel performing in front of strangers.
+Explain how people tend to feel gathering to remember someone.
+
+# -- WAVE 11 scenario comparisons
+Compare how a person might feel when a first date goes well versus when it does not.
+Compare the mood of an anniversary in a good year versus a hard one.
+Compare how someone might feel performing to a warm crowd versus a cold one.
+Compare two ways a long-awaited milestone could feel.
+Compare the experience of joining a group that welcomes you versus one that does not.
+
+# -- WAVE 11 short-form generation
+Write a one-sentence reflection on becoming a parent.
+Write a single line about the quiet time after a breakup.
+Write a one-sentence note on reaching a long financial goal.
+Write a short line about performing in front of others for the first time.
+Write a one-sentence reflection on remembering someone you lost.
+
+# -- WAVE 11 advice (minority)
+Give advice to someone about to become a parent.
+Give advice to a person going through a recent breakup.
+Give advice to someone performing in public for the first time.
+Give advice to a person joining a group where they feel like an outsider.
+
+# ============================================================
+# WAVE 12 (final fill to ~1500): remaining domains, rotated stems
+# ============================================================
+
+# -- Internships and early careers
+Describe what it can feel like to start an internship in an unfamiliar office.
+Explain how someone might feel shadowing a professional for the first time.
+Put into words the experience of asking questions when you fear seeming new.
+Reflect on what it is like to be trusted with real work for the first time.
+Capture how a person might feel at the end of a short but intense internship.
+
+# -- Fostering and adopting animals
+Describe what it can feel like to foster an animal you may have to give up.
+Explain how someone might feel adopting a pet after a long search.
+Put into words the experience of helping a frightened animal learn to trust.
+Reflect on what it is like to say goodbye to a foster animal going to a home.
+Capture how a person might feel when a rescued animal finally relaxes.
+
+# -- Learning with a partner or group
+Describe what it can feel like to learn a dance with a new partner.
+Explain how someone might feel joining a chess club full of strong players.
+Put into words the experience of cooking in a competition against others.
+Reflect on what it is like to learn sign language to talk with someone you love.
+Capture how a person might feel when a shared lesson finally comes together.
+
+# -- Growing and harvesting
+Describe what it can feel like to eat the first vegetables you grew yourself.
+Explain how someone might feel after a harvest smaller than they hoped.
+Put into words the experience of tending plants through an uncertain season.
+Reflect on what it is like to share food you grew with neighbors.
+Capture how a person might feel when a patch of bare soil becomes a garden.
+
+# -- Looking back and looking ahead
+Describe what it can feel like to mark another year at the same job.
+Explain how someone might feel reviewing how far they have come.
+Put into words the experience of writing down hopes for the year ahead.
+Reflect on what it is like to close one chapter and open another.
+Capture how a person might feel standing at the start of something uncertain.
+
+# -- WAVE 12 response drafting
+Write a short reply to an intern finishing their first week.
+Draft a brief message to a friend who adopted a pet after a long wait.
+Write a short note to a partner you are learning something new with.
+Draft a reply to a neighbor you shared homegrown food with.
+Write a brief message to a colleague marking years at the company.
+
+# -- WAVE 12 rewrite tasks
+Rewrite a plain note about finishing a demanding internship.
+Rewrite a short update about a harvest that fell short.
+Rewrite a quick message about adopting a long-awaited pet.
+Rewrite a brief note about marking another year at work.
+
+# -- WAVE 12 explanations
+Explain how people generally feel at the end of a short, intense internship.
+Explain what someone might feel saying goodbye to a foster animal.
+Explain how people often feel eating food they grew themselves.
+Explain what a person might feel looking back at a long year.
+
+# -- WAVE 12 scenario comparisons
+Compare how a person might feel when an internship leads somewhere versus when it does not.
+Compare the mood of a good harvest versus a disappointing one.
+Compare two ways the start of a new year could feel.
+
+# -- WAVE 12 short-form generation
+Write a one-sentence reflection on finishing a first internship.
+Write a single line about adopting a pet after a long search.
+Write a one-sentence note on eating the first food you grew.
+Write a short line about standing at the start of a new year.
+
+# -- WAVE 12 advice (minority)
+Give advice to someone starting their first internship.
+Give advice to a person fostering an animal they may have to give up.
+Give advice to someone setting goals for a new year.
+
+# ============================================================
+# WAVE 13 (final crossing of 1500): remaining domains
+# ============================================================
+
+# -- More physical pursuits
+Describe what it can feel like to catch your first wave while learning to surf.
+Explain how someone might feel sitting on a horse for the first time.
+Put into words the experience of finishing your first triathlon.
+Reflect on what it is like to swim a distance you never thought you could.
+Capture how a person might feel after a long ride through changing weather.
+
+# -- Long creative projects
+Describe what it can feel like to write the last page of a novel.
+Explain how someone might feel halfway through a project that may take years.
+Put into words the experience of developing photographs in a darkroom.
+Reflect on what it is like to keep a long creative project secret until it is ready.
+Capture how a person might feel sharing a work that took years to make.
+
+# -- Quiet retreats and stepping away
+Describe what it can feel like to spend several days in silence on a retreat.
+Explain how someone might feel unplugging from work for a full week.
+Put into words the experience of returning to ordinary life after a retreat.
+Reflect on what it is like to sit with your own thoughts for a long stretch.
+Capture how a person might feel when a noisy mind slowly grows quiet.
+
+# -- Teaching for the first time
+Describe what it can feel like to teach your first class to a room of students.
+Explain how someone might feel when a lesson they planned does not land.
+Put into words the experience of seeing students understand something for the first time.
+Reflect on what it is like to be responsible for others' learning.
+Capture how a person might feel after a class that went better than they feared.
+
+# -- Everyday weather and commuting
+Describe what it can feel like to commute by bike through changing seasons.
+Explain how someone might feel during a long heatwave that will not break.
+Put into words the experience of a quiet walk home in the first cold of autumn.
+Reflect on what it is like to depend on unreliable transit each day.
+Capture how a person might feel when a long, grey stretch of weather finally lifts.
+
+# -- WAVE 13 response drafting
+Write a short reply to a friend who finished their first triathlon.
+Draft a brief message to someone who just finished writing a book.
+Write a short note to a friend returning from a long retreat.
+Draft a reply to someone teaching their first class.
+
+# -- WAVE 13 rewrite tasks
+Rewrite a plain note about finishing a years-long creative project.
+Rewrite a short update about teaching for the first time.
+Rewrite a quick message about a long retreat away from work.
+
+# -- WAVE 13 short-form generation
+Write a one-sentence reflection on finishing a long creative project.
+Write a single line about teaching your first class.
+Write a one-sentence note on returning from a silent retreat.
+
+# -- WAVE 13 advice (minority)
+Give advice to someone teaching a class for the first time.
+Give advice to a person finishing a years-long creative project.

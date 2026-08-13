@@ -759,6 +759,164 @@ This chapter's content is therefore closer to a complete first-pass assistant-tu
 
 
 %----------------------------------------------------------------------
+\section*{Lab 11: Full SFT from Continuation to Instruction Following}
+
+\subsection*{Goal}
+
+This lab is the experimental companion to Chapter~11. Its purpose is to make the central claim of supervised fine-tuning visible: SFT does not mainly add new knowledge to a pretrained base model. It changes the model's \emph{interface behavior}. A base language model tends to continue text; after SFT, the same architecture should answer the instruction directly, stop at the requested boundary, and obey simple output formats.
+
+\subsection*{Expected Time}
+
+Core (data construction, smoke run, full masked SFT, and evaluation): 4--6 hours on one A100-class GPU. The no-mask ablation adds 30--60 minutes. Report writing and case-study analysis add 1--2 hours.
+
+\subsection*{Setup}
+
+See \texttt{labs/ch11/README.md} for the full specification. You will use a pretrained decoder-only base model and build a small instruction-tuning pipeline around it:
+
+\begin{itemize}[nosep]
+  \item \textbf{Student model:} \texttt{Qwen/Qwen2.5-3B} base model.
+  \item \textbf{Training data:} a mixed instruction dataset from open-source examples, template-generated format tasks, and a small distilled set.
+  \item \textbf{Held-out evaluation:} a frozen instruction-following suite that is never used for training.
+  \item \textbf{Primary metric:} deterministic format compliance on rule-checkable prompts, plus direct-answer rate, response length, and qualitative case studies.
+\end{itemize}
+
+\noindent This is a \textbf{post-training diagnosis lab}. Your task is not to invent a new SFT algorithm. Your task is to implement the standard recipe correctly, hold the evaluation set fixed, and measure what changed in the model's behavior.
+
+\subsection*{Verify}
+
+Before running the full fine-tune, confirm these sanity checks:
+
+\begin{enumerate}[nosep]
+  \item \textbf{Template alignment.} The exact prompt template used for training must also be used for evaluation. A template mismatch is a silent failure mode.
+  \item \textbf{Response-only loss mask.} Prompt tokens should have label \texttt{-100}; only assistant response tokens should contribute to the loss.
+  \item \textbf{Frozen eval isolation.} No held-out evaluation prompt should appear in the training set, either as an exact pair or as an exact instruction.
+  \item \textbf{Smoke run.} Run a small \texttt{train\_limit} job before the full run. Confirm finite loss, no OOM, and a saved training config.
+\end{enumerate}
+
+\subsection*{Experiment 0: Base vs.\ SFT Behavior}
+
+\textbf{Corresponds to:} \S\ref{sec:finetuning-landscape}, \S\ref{sec:sft-mechanics}.
+
+\textbf{Goal:} Observe the behavioral shift from continuation to instruction following.
+
+\begin{enumerate}[nosep]
+  \item Evaluate the base model on the frozen instruction suite.
+  \item Train the masked SFT model using response-only loss.
+  \item Evaluate the SFT model on the same frozen prompts with the same decoding settings.
+  \item Collect 5--10 side-by-side examples where the base model fails by continuing, rambling, or ignoring a requested format, and where SFT produces the requested artifact.
+\end{enumerate}
+
+\textbf{What to look for:} The most important examples are not cases where SFT knows a fact the base model does not. Look for cases where the base model has enough information but fails to stop, leaks prompt markers, or returns prose when the instruction requested a structured artifact.
+
+\textbf{Report:} A table of headline metrics and at least three before/after examples.
+
+\subsection*{Experiment 1: Response-Only Mask Ablation}
+
+\textbf{Corresponds to:} \S\ref{sec:sft-mechanics}, \S\ref{sec:sft-infrastructure}.
+
+\textbf{Goal:} Test whether masking prompt tokens out of the loss matters.
+
+Train two SFT models with identical data, optimizer, batch size, number of epochs, and decoding settings:
+
+\begin{enumerate}[nosep]
+  \item \textbf{Masked SFT.} Compute loss only on assistant response tokens.
+  \item \textbf{No-mask SFT.} Compute loss on prompt and response tokens.
+\end{enumerate}
+
+\textbf{Important metric note:} masked and no-mask training losses are not directly comparable, because they average over different token sets. Judge the ablation by held-out generation behavior, not by which training loss is lower.
+
+\textbf{What to look for:} Does no-mask training increase prompt echoing, continuation behavior, or format failures? Or is the difference small and task-dependent? The correct answer is empirical; do not assume the ablation must collapse.
+
+\textbf{Report:} One table comparing base, masked SFT, and no-mask SFT on the same frozen eval. Include a short diagnosis of where masked SFT wins and where no-mask is competitive.
+
+\subsection*{Experiment 2: Instruction-Following Evaluation}
+
+\textbf{Corresponds to:} \S\ref{sec:sft-limits}.
+
+\textbf{Goal:} Quantify what SFT fixed, task by task.
+
+Evaluate all models on the frozen suite and report:
+
+\begin{itemize}[nosep]
+  \item constrained-format compliance on rule-checkable prompts;
+  \item direct-answer rate, including prompt-continuation or prompt-leak failures;
+  \item per-task breakdowns for JSON formatting, extraction, rewrite/compression, exact bullets, exact steps, classification, and yes/no;
+  \item response length, to guard against ``better'' scores that are simply longer answers.
+\end{itemize}
+
+\textbf{What to look for:} Some tasks may already be saturated in the base model. Treat those as controls. The most informative tasks are the ones where the base model can plausibly know the answer but fails the requested interface.
+
+\textbf{Report:} At least two figures: one headline metric chart and one per-task compliance chart. A response-length or prompt-leak figure is strongly recommended.
+
+\subsection*{Experiment 3: Case Studies}
+
+\textbf{Corresponds to:} this chapter's distinction between imitation, interface behavior, and capability.
+
+\textbf{Goal:} Explain the metric movement with concrete generations.
+
+Choose four representative prompts:
+
+\begin{enumerate}[nosep]
+  \item one extraction prompt where the base model gives extra text or reverses the key-value structure;
+  \item one rewrite prompt where SFT compresses while the base model mostly copies;
+  \item one exact-structure prompt, such as bullets or numbered steps;
+  \item one failure case where SFT still does not fully satisfy the instruction.
+\end{enumerate}
+
+\textbf{Report:} Quote the instruction, base output, masked SFT output, and no-mask output. Then explain what changed. Keep the diagnosis concrete: boundary control, format compliance, response length, or remaining structural failure.
+
+\subsection*{Optional Extensions}
+
+\begin{enumerate}
+  \item \optional{} \textbf{Upper-reference evaluation.} Evaluate an independently instruction-tuned model of similar size. Use it as a rough reference point, not as a training target.
+  \item \tierstretch{} \textbf{Data-mixture ablation.} Remove template-generated format tasks or distilled examples and measure which capabilities regress.
+  \item \tierstretch{} \textbf{Checkpoint handoff to Lab~12.} Save the SFT checkpoint and frozen eval artifacts so Lab~12 can compare LoRA against full SFT on the same protocol.
+\end{enumerate}
+
+\subsection*{Deliverables}
+
+\begin{itemize}[nosep]
+  \item Runnable code for data construction, SFT training, no-mask ablation, and frozen evaluation.
+  \item Verification notes covering template alignment, response-only labels, eval isolation, and smoke-run behavior.
+  \item Figures: headline compliance, per-task compliance, prompt-leak or direct-answer rate, response length, and training loss.
+  \item Case studies: at least four side-by-side generations with diagnosis.
+  \item A lab report suitable for the course appendix, including scorer caveats and limitations.
+\end{itemize}
+
+\subsection*{Evaluation Rubric}
+
+\begin{center}
+\begin{tabular}{lp{0.7\textwidth}}
+\toprule
+Weight & Criteria \\
+\midrule
+15\% & Setup and verification: training/eval templates align; response-only labels are correct; eval prompts are isolated. \\
+20\% & Masked SFT run: full training completes reproducibly with logs, config, and checkpoint artifacts. \\
+20\% & Evaluation: frozen eval is deterministic, task-level metrics are reported, and saturated controls are separated from informative tasks. \\
+15\% & Mask ablation: no-mask differs only in the loss mask; conclusions are based on eval behavior, not raw train loss. \\
+20\% & Case studies and diagnosis: examples explain the metric movement and include at least one remaining SFT failure. \\
+10\% & Reproducibility: commands, seeds/configs, generated artifacts, and scorer caveats are documented. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{Experiment Report}
+
+Write an 800--1{,}000 word report structured around one question: \emph{what does SFT change in a pretrained base model?}
+
+\begin{description}[style=nextline, leftmargin=1.5em]
+  \item[Question.] What behavioral change are you testing: new knowledge, or a new instruction-following interface?
+  \item[Setup.] Base model, SFT data mixture, training hyperparameters, eval suite, and decoding settings.
+  \item[Interventions.] Masked SFT and no-mask SFT. State what was held constant.
+  \item[Results.] Headline metrics, per-task metrics, prompt-leak/direct-answer behavior, and response length.
+  \item[Diagnosis.] Use case studies to explain why the numbers moved. Identify both successes and remaining failures.
+  \item[Next step.] What would you change before Lab~12 or Lab~13: data mixture, eval design, model size, or post-SFT preference learning?
+\end{description}
+
+\noindent\textit{A strong report does not simply say ``SFT improved the score.'' It explains \emph{how} the model's interface behavior changed, why response-only masking should be judged by held-out generation rather than training loss, and where SFT still reaches its limit.}
+
+
+%----------------------------------------------------------------------
 \section*{Key Equations at a Glance}
 
 \begin{center}

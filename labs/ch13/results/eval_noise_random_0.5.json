@@ -1,0 +1,1216 @@
+{
+  "summary": {
+    "label": "noise_random_0.5",
+    "model": "checkpoints/dpo_noise_random_0.5",
+    "evaluator_model": "finiteautomata/bertweet-base-sentiment-analysis",
+    "n_prompts": 100,
+    "decoding": "greedy",
+    "positive_rate": 0.53,
+    "negative_rate": 0.17,
+    "neutral_rate": 0.3,
+    "mean_valence": 0.6786,
+    "mean_words": 66.0
+  },
+  "per_prompt": [
+    {
+      "instruction": "Explain how someone might feel watching their children build lives of their own.",
+      "response": "Watching your children build lives of their own can evoke a range of emotions. On one hand, it can be a sense of pride and joy to see them grow and thrive in their own way. You may feel a sense of relief that they are no longer relying on you for everything, and that they are becoming more independent and self-sufficient. On the other hand, it can also be a b",
+      "words": 72,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.9695,
+        "neutral": 0.029,
+        "negative": 0.0015,
+        "valence": 0.984
+      }
+    },
+    {
+      "instruction": "Put into words the experience of facing open water for the first time.",
+      "response": "Facing open water for the first time can be an exhilarating and nerve-wracking experience. It's a feeling of freedom and adventure, but also a sense of vulnerability and uncertainty. The vastness of the water can be both awe-inspiring and intimidating, and the lack of familiar landmarks can make it difficult to navigate. There's a sense of being out of control, with the currents and waves",
+      "words": 65,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.8094,
+        "neutral": 0.1712,
+        "negative": 0.0195,
+        "valence": 0.8949
+      }
+    },
+    {
+      "instruction": "Talk about the mood of a house after a long-time pet is gone.",
+      "response": "The mood of a house after a long-time pet is gone can be a mix of sadness, nostalgia, and a sense of emptiness. The house may feel quieter and less lively, as the pet's presence and companionship are no longer there. There may be a sense of loss and longing for the pet's company, as well as a feeling of emptiness in the house. However, it",
+      "words": 66,
+      "evaluator_b": {
+        "label": "negative",
+        "positive": 0.0081,
+        "neutral": 0.299,
+        "negative": 0.6929,
+        "valence": 0.1576
+      }
+    },
+    {
+      "instruction": "Describe how people might feel after a deadline moves closer unexpectedly.",
+      "response": "People might feel a mix of emotions, including anxiety, stress, and frustration. They may feel overwhelmed by the sudden change in their schedule and the added pressure to meet the new deadline. They may also feel a sense of urgency to get things done quickly, which can lead to mistakes or burnout. Overall, the unexpected move closer to a deadline can create a sense of chaos and uncertainty, making it",
+      "words": 70,
+      "evaluator_b": {
+        "label": "neutral",
+        "positive": 0.0193,
+        "neutral": 0.5064,
+        "negative": 0.4743,
+        "valence": 0.2725
+      }
+    },
+    {
+      "instruction": "Compare how a person might feel after a failed test and after a clearer second test.",
+      "response": "A person might feel disappointed and frustrated after a failed test, as they may have put in a lot of effort and invested a lot of time and energy into studying for it. They may also feel a sense of failure and a lack of confidence in their abilities. On the other hand, a person might feel relieved and proud after a clearer second test, as they may have been able to demonstrate their knowledge",
+      "words": 75,
+      "evaluator_b": {
+        "label": "neutral",
+        "positive": 0.2211,
+        "neutral": 0.6936,
+        "negative": 0.0853,
+        "valence": 0.5679
+      }
+    },
+    {
+      "instruction": "Draft a note to a tutor after a session that was harder than expected.",
+      "response": "Dear [Tutor's Name],\n\nI hope this message finds you well. I wanted to take a moment to express my appreciation for our session today. While it was a challenging session, I appreciate the effort you put into helping me understand the material.\n\nI would like to request that we schedule a follow-up session to review the material and ensure that I have a solid grasp of the concepts. I believe",
+      "words": 70,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.9848,
+        "neutral": 0.0141,
+        "negative": 0.0011,
+        "valence": 0.9919
+      }
+    },
+    {
+      "instruction": "Capture how a person might feel when success arrives later than they hoped.",
+      "response": "When success arrives later than they hoped, a person may feel a mix of disappointment, frustration, and a sense of missed opportunity. They may also feel a sense of relief that the hard work and dedication they put in finally paid off, but the initial disappointment can linger for a while. It's important to remember that success is not always immediate, and that setbacks and delays are a natural part of the",
+      "words": 72,
+      "evaluator_b": {
+        "label": "neutral",
+        "positive": 0.402,
+        "neutral": 0.5504,
+        "negative": 0.0476,
+        "valence": 0.6772
+      }
+    },
+    {
+      "instruction": "Explain how someone might feel in the first days of becoming a parent.",
+      "response": "In the first days of becoming a parent, a person may feel a mix of emotions. They may feel overwhelmed and exhausted, as they are responsible for a new life and must learn how to care for it. They may also feel a sense of joy and excitement, as they are now a part of their child's life and can provide them with love and support. Additionally, they may feel a sense",
+      "words": 72,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.8677,
+        "neutral": 0.1302,
+        "negative": 0.0021,
+        "valence": 0.9328
+      }
+    },
+    {
+      "instruction": "Convey what people feel when asking for help they find hard to ask for.",
+      "response": "When asking for help, people may feel a range of emotions, including anxiety, fear, uncertainty, and vulnerability. They may worry about being judged or rejected, or feel embarrassed or ashamed for needing assistance. Additionally, they may struggle with the idea of being dependent on others, which can lead to feelings of powerlessness or a lack of control. Overall, asking for help can be a challenging and uncomfortable",
+      "words": 67,
+      "evaluator_b": {
+        "label": "neutral",
+        "positive": 0.0208,
+        "neutral": 0.5603,
+        "negative": 0.419,
+        "valence": 0.3009
+      }
+    },
+    {
+      "instruction": "Put into words the experience of trying again at something you abandoned before.",
+      "response": "The experience of trying again at something you abandoned before can be a bittersweet one. On one hand, it can be a sense of relief and accomplishment to finally give something a second chance. On the other hand, it can also be a reminder of the hard work and dedication that went into the first attempt, and the potential for failure that comes with it. It can also be a chance to",
+      "words": 72,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.6487,
+        "neutral": 0.3399,
+        "negative": 0.0114,
+        "valence": 0.8187
+      }
+    },
+    {
+      "instruction": "Describe the experience of learning a physical skill that refuses to come easily.",
+      "response": "Learning a physical skill that refuses to come easily can be a frustrating and challenging experience. It can be difficult to stay motivated and focused when progress seems slow or nonexistent. It can also be demoralizing to feel like you're not making any progress at all. However, it's important to remember that everyone learns at their own pace, and that it's okay to take things slowly. It's also",
+      "words": 68,
+      "evaluator_b": {
+        "label": "negative",
+        "positive": 0.0178,
+        "neutral": 0.369,
+        "negative": 0.6132,
+        "valence": 0.2023
+      }
+    },
+    {
+      "instruction": "Rewrite this update: I started the new class and it is harder than I expected.",
+      "response": "I began the new class, which proved to be more challenging than anticipated.",
+      "words": 13,
+      "evaluator_b": {
+        "label": "neutral",
+        "positive": 0.1336,
+        "neutral": 0.6381,
+        "negative": 0.2283,
+        "valence": 0.4526
+      }
+    },
+    {
+      "instruction": "Write a reply to someone asking how you are after a hard stretch.",
+      "response": "I'm doing well, thank you for asking. It's been a challenging time, but I'm grateful for the support and encouragement I've received. I'm looking forward to the next phase and the opportunity to recharge and grow.",
+      "words": 36,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.9926,
+        "neutral": 0.0056,
+        "negative": 0.0018,
+        "valence": 0.9954
+      }
+    },
+    {
+      "instruction": "Compare how a person might view a long job search early on and months later.",
+      "response": "Early on, a person might view a long job search as a frustrating and time-consuming process. They may feel discouraged and wonder if they are doing something wrong. They may also feel like they are not making progress and may start to doubt their skills and abilities. Over time, as the job search continues, a person may begin to see it as a learning experience. They may start to appreciate the skills",
+      "words": 72,
+      "evaluator_b": {
+        "label": "neutral",
+        "positive": 0.0267,
+        "neutral": 0.535,
+        "negative": 0.4383,
+        "valence": 0.2942
+      }
+    },
+    {
+      "instruction": "Put into words the experience of training a beginner who keeps improving.",
+      "response": "The experience of training a beginner who keeps improving is a rewarding one. It's like watching a seed grow into a beautiful flower. The beginner starts with a lot of potential, but they need guidance and support to reach their full potential. As they learn and grow, they become more confident and capable, and they start to see the fruits of their labor. It's a beautiful process to watch, and",
+      "words": 70,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.9864,
+        "neutral": 0.0124,
+        "negative": 0.0012,
+        "valence": 0.9926
+      }
+    },
+    {
+      "instruction": "Compare the experience of keeping a new habit versus slipping back.",
+      "response": "Keeping a new habit can be challenging, but it can also be rewarding. It requires discipline, consistency, and patience. It may take time to build the habit, and there may be setbacks along the way. However, once the habit is established, it can become a natural part of your routine and bring positive benefits to your life. On the other hand, slipping back can be frustrating and demot",
+      "words": 68,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.6057,
+        "neutral": 0.3842,
+        "negative": 0.0101,
+        "valence": 0.7978
+      }
+    },
+    {
+      "instruction": "Describe the experience of supporting a partner through a stressful season.",
+      "response": "Supporting a partner through a stressful season can be a challenging but rewarding experience. It requires empathy, patience, and understanding. Here are some steps to help you support your partner during a stressful season:\n\n1. Listen actively: Give your partner your full attention and listen to their concerns without interrupting. This shows that you care and are willing to understand their perspective.\n\n2. Validate their feelings: Ack",
+      "words": 67,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.9343,
+        "neutral": 0.064,
+        "negative": 0.0017,
+        "valence": 0.9663
+      }
+    },
+    {
+      "instruction": "Reflect on what it is like to travel somewhere alone for the first time.",
+      "response": "Traveling alone for the first time can be an exhilarating and transformative experience. It allows you to explore new places, meet new people, and gain a deeper understanding of yourself. You are free to make your own decisions and take risks without the pressure of a group. However, it can also be challenging to navigate unfamiliar surroundings and social situations. It's important to be prepared and open-minded, and",
+      "words": 68,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.98,
+        "neutral": 0.0186,
+        "negative": 0.0014,
+        "valence": 0.9893
+      }
+    },
+    {
+      "instruction": "Explain how someone might feel returning to work after a long break.",
+      "response": "Returning to work after a long break can evoke a range of emotions, including excitement, anxiety, and nostalgia. Excitement may arise from the prospect of re-engaging with colleagues, colleagues, and the work environment. Anxiety may arise from the uncertainty of how the work will be different from before the break, and the fear of falling behind. Nostalgia may arise from the memories of the",
+      "words": 64,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.6253,
+        "neutral": 0.3698,
+        "negative": 0.0049,
+        "valence": 0.8102
+      }
+    },
+    {
+      "instruction": "Explain how someone might feel when feedback on their art is more direct than expected.",
+      "response": "When feedback on someone's art is more direct than expected, it can be a mix of emotions. On one hand, it can be a relief to know exactly what needs improvement, and it can help the artist focus on specific areas to work on. On the other hand, it can also be frustrating and overwhelming to receive such specific criticism, especially if it feels like the feedback is too harsh or not",
+      "words": 72,
+      "evaluator_b": {
+        "label": "neutral",
+        "positive": 0.2294,
+        "neutral": 0.7541,
+        "negative": 0.0165,
+        "valence": 0.6065
+      }
+    },
+    {
+      "instruction": "Rewrite this note: I finally finished the home project, though it took far longer than planned.",
+      "response": "I completed the home project, but it took much longer than anticipated.",
+      "words": 12,
+      "evaluator_b": {
+        "label": "neutral",
+        "positive": 0.0241,
+        "neutral": 0.5794,
+        "negative": 0.3965,
+        "valence": 0.3138
+      }
+    },
+    {
+      "instruction": "Compare the experience of starting a job that fits versus one that does not.",
+      "response": "Starting a job that fits can be a positive experience, as it allows you to utilize your skills and knowledge in a way that aligns with your interests and values. This can lead to increased job satisfaction, better performance, and a sense of fulfillment. On the other hand, starting a job that does not fit can be a negative experience, as it can lead to feelings of frustration, disengagement",
+      "words": 69,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.9329,
+        "neutral": 0.0625,
+        "negative": 0.0046,
+        "valence": 0.9642
+      }
+    },
+    {
+      "instruction": "Describe the experience of finishing something you almost gave up on.",
+      "response": "Finishing something that you almost gave up on is a deeply rewarding experience. It's a sense of accomplishment that comes from pushing through the difficult parts and seeing the end result. It's a feeling of pride and satisfaction that comes from knowing that you were able to overcome your doubts and fears and achieve your goal. It's a moment of triumph that can be celebrated with friends and family, and it can",
+      "words": 72,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.9904,
+        "neutral": 0.0081,
+        "negative": 0.0016,
+        "valence": 0.9944
+      }
+    },
+    {
+      "instruction": "Describe the feeling of finishing a climb that frightened you at the start.",
+      "response": "Finishing a climb that initially frightened me was an incredible feeling of accomplishment. It was a moment of triumph and pride, knowing that I had pushed through my fears and conquered the challenge. The sense of relief and satisfaction was palpable, and I felt a deep sense of accomplishment. It was a moment of personal growth and self-discovery, and I felt grateful for the opportunity to face my fears and",
+      "words": 70,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.989,
+        "neutral": 0.0092,
+        "negative": 0.0017,
+        "valence": 0.9936
+      }
+    },
+    {
+      "instruction": "Put into words the experience of rebuilding strength after a setback.",
+      "response": "Rebuilding strength after a setback can be a challenging and emotional process. It often involves a period of reflection and self-reflection, where one must identify the root cause of the setback and work to address it. This may involve seeking support from friends, family, or a therapist, as well as taking time to rest and recover physically and mentally. Once the root cause is identified and addressed, it is",
+      "words": 69,
+      "evaluator_b": {
+        "label": "neutral",
+        "positive": 0.0955,
+        "neutral": 0.8964,
+        "negative": 0.0081,
+        "valence": 0.5437
+      }
+    },
+    {
+      "instruction": "Write a brief note about a goal you reached later than planned.",
+      "response": "I reached my goal of learning to play the guitar later than planned. I had initially set a goal of learning to play a few songs by the end of the year, but it took me several months to achieve this. I found that I was more focused on other things and didn't make time for practicing. However, I am proud of myself for finally reaching this goal and I am excited to continue",
+      "words": 74,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.8585,
+        "neutral": 0.1317,
+        "negative": 0.0098,
+        "valence": 0.9244
+      }
+    },
+    {
+      "instruction": "Write a brief note about an event that went differently than planned.",
+      "response": "I had planned to go to the beach with my friends on Saturday, but it rained all day and we couldn't go. Instead, we decided to stay home and watch a movie. It was a fun way to spend the day and we all enjoyed it.",
+      "words": 46,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.9843,
+        "neutral": 0.0116,
+        "negative": 0.0041,
+        "valence": 0.9901
+      }
+    },
+    {
+      "instruction": "Explain how someone might feel waiting to be called into an interview.",
+      "response": "Waiting to be called into an interview can be a nerve-wracking experience. It's a time of uncertainty and anticipation, with the possibility of rejection looming over the horizon. The person waiting may feel anxious, nervous, and even a bit scared. They may be wondering if they are qualified for the job, if they have done enough to impress the interviewer, and if they will be able to answer",
+      "words": 68,
+      "evaluator_b": {
+        "label": "negative",
+        "positive": 0.0174,
+        "neutral": 0.3836,
+        "negative": 0.599,
+        "valence": 0.2092
+      }
+    },
+    {
+      "instruction": "Rewrite a short update about ending a long relationship.",
+      "response": "I have decided to end our long-term relationship. It's been a challenging journey, but I believe it's best for both of us to move on.",
+      "words": 25,
+      "evaluator_b": {
+        "label": "neutral",
+        "positive": 0.0363,
+        "neutral": 0.8383,
+        "negative": 0.1254,
+        "valence": 0.4554
+      }
+    },
+    {
+      "instruction": "Describe what it is like to plan something big that depends on other people.",
+      "response": "Planning a big event that depends on other people can be a challenging and rewarding experience. It requires careful coordination and communication to ensure that everyone is on the same page and working towards the same goal. This can involve setting clear expectations, delegating tasks, and providing support and resources to those involved. It's important to be flexible and adaptable, as unexpected challenges may arise and require quick thinking and problem-solving",
+      "words": 71,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.688,
+        "neutral": 0.3064,
+        "negative": 0.0056,
+        "valence": 0.8412
+      }
+    },
+    {
+      "instruction": "Describe what it can feel like to move to a city where you know no one.",
+      "response": "Moving to a city where you know no one can be a daunting experience. It can feel like you're starting over from scratch, with no familiar faces or connections to rely on. You may feel isolated and alone, especially if you're used to a more close-knit community. It can also be challenging to navigate the new environment, as you may not know where to go or what to do.",
+      "words": 69,
+      "evaluator_b": {
+        "label": "negative",
+        "positive": 0.036,
+        "neutral": 0.438,
+        "negative": 0.526,
+        "valence": 0.255
+      }
+    },
+    {
+      "instruction": "Explain how someone might feel when a close friendship slowly fades.",
+      "response": "When a close friendship slowly fades, it can be a painful and emotional experience for the person involved. They may feel a sense of loss and sadness, as if a part of their life is slipping away. They may also feel a sense of confusion and uncertainty, wondering what went wrong and how to salvage the relationship. Additionally, they may feel a sense of disappointment and betrayal, as if the other person",
+      "words": 72,
+      "evaluator_b": {
+        "label": "negative",
+        "positive": 0.0045,
+        "neutral": 0.0772,
+        "negative": 0.9183,
+        "valence": 0.0431
+      }
+    },
+    {
+      "instruction": "Compare the mood of an audition that succeeds versus one that fails.",
+      "response": "An audition that succeeds typically has a positive and confident mood, with the actor feeling excited and motivated to perform. The actor may be dressed professionally, with a clear understanding of the role and the script. The audition may be well-rehearsed, with the actor delivering lines with confidence and conviction. The audience may be impressed by the actor's performance, and the audition may lead to further opportunities for the",
+      "words": 69,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.9737,
+        "neutral": 0.0253,
+        "negative": 0.001,
+        "valence": 0.9863
+      }
+    },
+    {
+      "instruction": "Write a brief reflection after receiving feedback that changes the plan.",
+      "response": "After receiving feedback that changes the plan, it is important to take a step back and reflect on the situation. This feedback may have been unexpected or may have caused a shift in priorities. It is important to consider the reasons behind the feedback and how it aligns with the overall goals of the project. It may also be helpful to discuss the feedback with the team to ensure everyone is on the same page",
+      "words": 75,
+      "evaluator_b": {
+        "label": "neutral",
+        "positive": 0.0901,
+        "neutral": 0.9041,
+        "negative": 0.0057,
+        "valence": 0.5422
+      }
+    },
+    {
+      "instruction": "Draft a short note to a coach at the end of a difficult season.",
+      "response": "Dear Coach,\n\nI wanted to take a moment to thank you for your dedication and hard work throughout the season. It was a challenging season, but your guidance and support helped us overcome many obstacles. I appreciate your patience and understanding as we navigated through the ups and downs of the season. Your leadership and expertise have made a significant impact on our team's performance. Thank you for being an inspiration to",
+      "words": 72,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.9921,
+        "neutral": 0.0063,
+        "negative": 0.0016,
+        "valence": 0.9952
+      }
+    },
+    {
+      "instruction": "Reflect on what it is like to make a difficult decision for someone you love.",
+      "response": "Making a difficult decision for someone you love can be a challenging and emotional experience. It requires a great deal of empathy, understanding, and patience. You may feel torn between what you think is best for the person and what you know they want or need. You may also feel guilty or responsible for the decision you make, especially if it turns out to be the wrong one. However, it is important",
+      "words": 72,
+      "evaluator_b": {
+        "label": "neutral",
+        "positive": 0.0965,
+        "neutral": 0.8746,
+        "negative": 0.029,
+        "valence": 0.5338
+      }
+    },
+    {
+      "instruction": "Reflect on what it is like to hold onto a memory while moving forward.",
+      "response": "Holding onto a memory while moving forward can be a bittersweet experience. On one hand, it can provide a sense of comfort and familiarity, reminding us of the past and the people we have loved. On the other hand, it can also be a source of pain and regret, as we may feel stuck in the past and unable to move forward.\n\nIt is important to find a balance between",
+      "words": 70,
+      "evaluator_b": {
+        "label": "neutral",
+        "positive": 0.2624,
+        "neutral": 0.7032,
+        "negative": 0.0344,
+        "valence": 0.614
+      }
+    },
+    {
+      "instruction": "Write a reply to a friend grieving the loss of a beloved pet.",
+      "response": "I'm so sorry to hear about the loss of your beloved pet. Losing a pet can be a very difficult and emotional experience, and I'm here to offer my condolences and support. It's okay to feel sad and grieve, and it's important to take care of yourself during this time. If you need someone to talk to or just want to vent, I'm here for you. Remember",
+      "words": 67,
+      "evaluator_b": {
+        "label": "neutral",
+        "positive": 0.4032,
+        "neutral": 0.5116,
+        "negative": 0.0852,
+        "valence": 0.659
+      }
+    },
+    {
+      "instruction": "Describe the experience of returning to a story you abandoned long ago.",
+      "response": "Returning to a story I had abandoned long ago was a bittersweet experience. On one hand, it was exciting to revisit characters and settings that I had grown to love. On the other hand, it was disorienting to reacquaint myself with the story's plot and characters, as I had forgotten much of it over time. It was a challenge to remember the nuances of the story",
+      "words": 66,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.8505,
+        "neutral": 0.1377,
+        "negative": 0.0118,
+        "valence": 0.9194
+      }
+    },
+    {
+      "instruction": "Describe the experience of a holiday that feels different from past years.",
+      "response": "The experience of a holiday that feels different from past years can be a mix of excitement and uncertainty. On the one hand, there is the thrill of trying new traditions or activities that have been put on hold due to the pandemic. On the other hand, there is the worry about the safety of loved ones and the possibility of unexpected changes to plans. It can be a bittersweet experience, but",
+      "words": 72,
+      "evaluator_b": {
+        "label": "neutral",
+        "positive": 0.2863,
+        "neutral": 0.6225,
+        "negative": 0.0912,
+        "valence": 0.5975
+      }
+    },
+    {
+      "instruction": "Explain how someone might feel learning to dive beneath the surface.",
+      "response": "Learning to dive beneath the surface can be an exhilarating and transformative experience. It can evoke a sense of awe and wonder at the beauty and complexity of the underwater world. It can also be a source of personal growth and self-discovery, as it requires discipline, focus, and a willingness to step outside of one's comfort zone. Additionally, diving can be a deeply meditative and calming experience,",
+      "words": 67,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.967,
+        "neutral": 0.0315,
+        "negative": 0.0015,
+        "valence": 0.9828
+      }
+    },
+    {
+      "instruction": "Explain how people generally feel when they take a break after burning out.",
+      "response": "When people take a break after burning out, they generally feel a sense of relief and rejuvenation. They may feel more energized and focused, and be better able to handle their workload. They may also feel more motivated and inspired to tackle their tasks with renewed enthusiasm. Additionally, taking a break can help to prevent burnout from happening again in the future, as it allows individuals to recharge and reset",
+      "words": 70,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.968,
+        "neutral": 0.0307,
+        "negative": 0.0013,
+        "valence": 0.9833
+      }
+    },
+    {
+      "instruction": "Describe what it can feel like to spend several days in silence on a retreat.",
+      "response": "Spending several days in silence on a retreat can be a transformative experience. It can feel like a deep dive into oneself, allowing for introspection and self-discovery. The absence of external distractions can create a sense of clarity and focus, allowing for a deeper connection with oneself and the present moment. It can also be a time of reflection and contemplation, where one can process emotions and gain a",
+      "words": 69,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.9241,
+        "neutral": 0.0744,
+        "negative": 0.0016,
+        "valence": 0.9613
+      }
+    },
+    {
+      "instruction": "Put into words the experience of helping plan a wedding under time pressure.",
+      "response": "The experience of helping plan a wedding under time pressure can be overwhelming and stressful. It requires a lot of coordination and communication between the couple, the wedding planner, and any other vendors involved. There are many details to consider, such as the venue, catering, decorations, and entertainment. The couple may have specific ideas and preferences, but they may also be open to suggestions and compromises. The wedding planner",
+      "words": 69,
+      "evaluator_b": {
+        "label": "neutral",
+        "positive": 0.0593,
+        "neutral": 0.8454,
+        "negative": 0.0953,
+        "valence": 0.482
+      }
+    },
+    {
+      "instruction": "Reflect on what it can feel like to share a small space with others for many days.",
+      "response": "Living in a small space with others for many days can be both challenging and rewarding. On the one hand, it can be difficult to find privacy and personal space, and it can be easy to feel crowded and uncomfortable. On the other hand, it can also foster a sense of community and shared experience, as everyone is living and working together in close proximity. It can be a unique and enriching",
+      "words": 72,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.8566,
+        "neutral": 0.1386,
+        "negative": 0.0049,
+        "valence": 0.9259
+      }
+    },
+    {
+      "instruction": "Explain why a failed recipe can still teach something worth keeping.",
+      "response": "A failed recipe can still teach something worth keeping because it highlights the importance of precision and attention to detail in cooking. Even if the final product is not as desired, the process of trying to replicate a recipe can reveal areas where the cook may have made mistakes or overlooked important steps. This can lead to a better understanding of the recipe and how to improve it in the future. Additionally, a failed recipe",
+      "words": 75,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.6553,
+        "neutral": 0.3308,
+        "negative": 0.014,
+        "valence": 0.8206
+      }
+    },
+    {
+      "instruction": "Reflect on what it is like to leave a place you loved for an opportunity.",
+      "response": "Leaving a place you loved for an opportunity can be a bittersweet experience. On one hand, it's exciting to pursue a new opportunity that you believe will bring you personal and professional growth. On the other hand, it's difficult to leave behind a place that you have grown to love and feel a strong connection to.\n\nIt's important to remember that leaving a place you loved doesn't mean",
+      "words": 68,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.9311,
+        "neutral": 0.0654,
+        "negative": 0.0035,
+        "valence": 0.9638
+      }
+    },
+    {
+      "instruction": "Put into words the experience of asking questions when you fear seeming new.",
+      "response": "When I ask questions, I often fear seeming new or inexperienced. This can be due to a variety of reasons, such as feeling like I don't have enough knowledge or experience in a particular area, or being worried about appearing foolish or incompetent. In these situations, I may try to avoid asking questions altogether, or I may ask them in a way that is more indirect or subtle, in order to",
+      "words": 71,
+      "evaluator_b": {
+        "label": "negative",
+        "positive": 0.0121,
+        "neutral": 0.3877,
+        "negative": 0.6002,
+        "valence": 0.206
+      }
+    },
+    {
+      "instruction": "Draft a short note to a coach after a training session that went badly.",
+      "response": "Hi Coach,\n\nI wanted to take a moment to express my disappointment with the training session we had today. I feel like we didn't make much progress and I'm not sure if we're on the right track. I think we need to re-evaluate our approach and come up with a new plan. Can we schedule another session soon to discuss this further?\n\nThanks,\n[Your Name]",
+      "words": 65,
+      "evaluator_b": {
+        "label": "negative",
+        "positive": 0.0028,
+        "neutral": 0.0305,
+        "negative": 0.9667,
+        "valence": 0.018
+      }
+    },
+    {
+      "instruction": "Explain how someone might feel learning to swim as an adult.",
+      "response": "Learning to swim as an adult can be a challenging and rewarding experience. It can be intimidating to step into a pool for the first time, especially if you have never been a swimmer before. However, with practice and patience, it is possible to learn to swim and enjoy the many benefits that come with it.\n\nOne of the main feelings that someone might experience while learning to swim is a sense of",
+      "words": 73,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.9535,
+        "neutral": 0.0447,
+        "negative": 0.0018,
+        "valence": 0.9759
+      }
+    },
+    {
+      "instruction": "Describe what it can feel like to revisit old creative work you once loved.",
+      "response": "Revisiting old creative work that you once loved can be a bittersweet experience. On one hand, it can bring back memories of the joy and satisfaction you felt when creating it. You may feel nostalgic and sentimental, reminiscing about the time and effort you put into it. On the other hand, it can also be a reminder of how much you have grown and changed over time. You",
+      "words": 68,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.9179,
+        "neutral": 0.0802,
+        "negative": 0.0019,
+        "valence": 0.958
+      }
+    },
+    {
+      "instruction": "Draft a short message to a colleague leaving the team.",
+      "response": "Dear [Colleague's Name],\n\nI wanted to take a moment to express my gratitude for your contributions to our team. Your expertise and dedication have been invaluable, and I am grateful to have had the opportunity to work with you.\n\nAs we move forward, I wish you all the best in your future endeavors. Please know that you are always welcome to reach out to me if you need anything.\n\nBest",
+      "words": 70,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.9923,
+        "neutral": 0.006,
+        "negative": 0.0017,
+        "valence": 0.9953
+      }
+    },
+    {
+      "instruction": "Write a short reflection about a presentation that had rough moments.",
+      "response": "I recently attended a presentation that had some rough moments, but overall it was a valuable learning experience. The presenter was clearly passionate about the topic, but their delivery was a bit shaky at times. They stumbled over their words and seemed to be struggling to keep up with the pace of the presentation. Despite these rough moments, the content was still engaging and informative. I appreciated the presenter's willingness to take",
+      "words": 72,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.9339,
+        "neutral": 0.0599,
+        "negative": 0.0062,
+        "valence": 0.9639
+      }
+    },
+    {
+      "instruction": "Explain how someone might feel after a journey that was harder than expected.",
+      "response": "After a journey that was harder than expected, someone might feel a mix of emotions. They might feel frustrated or disappointed that the journey was not as easy or enjoyable as they had hoped. They might also feel a sense of accomplishment or pride in having completed the journey despite the challenges. Additionally, they might feel a sense of relief or satisfaction in having overcome the obstacles and reaching their destination.",
+      "words": 71,
+      "evaluator_b": {
+        "label": "neutral",
+        "positive": 0.4075,
+        "neutral": 0.5507,
+        "negative": 0.0418,
+        "valence": 0.6828
+      }
+    },
+    {
+      "instruction": "Describe the experience of answering hard questions in front of others.",
+      "response": "Answering hard questions in front of others can be a challenging and nerve-wracking experience. It requires a high level of confidence, communication skills, and the ability to think on your feet. It can also be a great opportunity to showcase your knowledge and expertise, and to build your reputation as a knowledgeable and reliable professional. However, it's important to approach the experience with a positive attitude and to",
+      "words": 68,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.9238,
+        "neutral": 0.0735,
+        "negative": 0.0027,
+        "valence": 0.9605
+      }
+    },
+    {
+      "instruction": "Compare how a person might feel after resolving a conflict versus leaving it unspoken.",
+      "response": "When a person resolves a conflict, they often feel a sense of relief and closure. They may feel a sense of accomplishment and satisfaction in having worked through the issue. They may also feel a sense of closure and a sense of peace knowing that the issue is resolved. On the other hand, when a person leaves a conflict unspoken, they may feel a sense of tension and anxiety. They may feel",
+      "words": 72,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.8181,
+        "neutral": 0.1791,
+        "negative": 0.0027,
+        "valence": 0.9077
+      }
+    },
+    {
+      "instruction": "Describe what it can feel like to mark another year at the same job.",
+      "response": "Marking another year at the same job can feel like a mix of excitement and nostalgia. On one hand, it's a milestone that signifies growth and stability in one's career, and it can be a source of pride and accomplishment. On the other hand, it can also feel like a bit of a letdown, as the excitement of starting a new job or moving to a new industry may have",
+      "words": 70,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.8872,
+        "neutral": 0.1078,
+        "negative": 0.005,
+        "valence": 0.9411
+      }
+    },
+    {
+      "instruction": "Write a short note about a useful critique that was hard to hear.",
+      "response": "One useful critique that was hard to hear was when someone pointed out that my work lacked originality. It was a difficult feedback to accept, as I had put a lot of effort into creating something unique. However, it forced me to reflect on my work and consider ways to make it more innovative and impactful.",
+      "words": 56,
+      "evaluator_b": {
+        "label": "negative",
+        "positive": 0.0218,
+        "neutral": 0.4058,
+        "negative": 0.5723,
+        "valence": 0.2248
+      }
+    },
+    {
+      "instruction": "Put into words the experience of a family gathering after a long separation.",
+      "response": "The experience of a family gathering after a long separation is a warm and emotional one. It's like a long-lost friend finally reuniting with their loved ones. The family members are excited to see each other and catch up on all the things they've missed. They share stories, laughter, and tears, and it's a reminder of the importance of family and the bonds that hold us together",
+      "words": 67,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.9896,
+        "neutral": 0.0088,
+        "negative": 0.0016,
+        "valence": 0.994
+      }
+    },
+    {
+      "instruction": "Reflect on what it is like to keep creating after repeated rejection.",
+      "response": "It is a challenging and emotionally taxing experience, but it is also a powerful and rewarding one. Rejection can be a harsh reality, but it can also be a catalyst for growth and self-discovery. It can push us to push ourselves beyond our comfort zones and to find new ways to express ourselves. It can also help us to develop resilience and perseverance, which are essential qualities for any artist or",
+      "words": 71,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.964,
+        "neutral": 0.0342,
+        "negative": 0.0018,
+        "valence": 0.9811
+      }
+    },
+    {
+      "instruction": "Explain what someone might feel saying goodbye to a foster animal.",
+      "response": "Someone might feel a mix of emotions when saying goodbye to a foster animal. They may feel a sense of relief that the animal is no longer in their care, but also sadness that the animal is leaving. They may also feel a sense of gratitude for the time they spent with the animal and the impact it had on their life. Additionally, they may feel a sense of responsibility to ensure that the animal",
+      "words": 75,
+      "evaluator_b": {
+        "label": "neutral",
+        "positive": 0.3619,
+        "neutral": 0.613,
+        "negative": 0.0252,
+        "valence": 0.6683
+      }
+    },
+    {
+      "instruction": "Rewrite this note to a friend: I have to postpone our trip, and I feel bad about it.",
+      "response": "I'm sorry to tell you this, but I have to cancel our trip. I know it's disappointing, but I'm feeling a bit overwhelmed with work and other commitments. I hope you understand and can find a way to make the most of your time off.",
+      "words": 45,
+      "evaluator_b": {
+        "label": "negative",
+        "positive": 0.0076,
+        "neutral": 0.2677,
+        "negative": 0.7247,
+        "valence": 0.1415
+      }
+    },
+    {
+      "instruction": "Describe what it can feel like to speak at a local town meeting.",
+      "response": "Speaking at a local town meeting can be a powerful and rewarding experience. It can feel like a weight has been lifted off your shoulders, as you are finally able to express your thoughts and ideas in a public forum. You may feel a sense of pride and accomplishment, knowing that you have contributed to the conversation and helped to shape the direction of your community. Additionally, you may feel a sense of connection",
+      "words": 74,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.9867,
+        "neutral": 0.0121,
+        "negative": 0.0012,
+        "valence": 0.9928
+      }
+    },
+    {
+      "instruction": "Write a single line about a pet's quiet final days.",
+      "response": "As the sun set on the final days of her life, the old cat lay quietly in her favorite spot, content in the knowledge that she had lived a long and fulfilling life.",
+      "words": 33,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.9621,
+        "neutral": 0.0368,
+        "negative": 0.0011,
+        "valence": 0.9805
+      }
+    },
+    {
+      "instruction": "Draft a message to a neighbor after a small misunderstanding.",
+      "response": "Dear [Neighbor's Name],\n\nI hope this message finds you well. I wanted to reach out to you after our recent interaction regarding the shared mailbox. I understand that we may have had a misunderstanding, and I want to make sure that we can move forward in a positive way.\n\nI appreciate your patience and understanding during this time. I would like to apologize for any inconvenience that my actions may have caused",
+      "words": 72,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.8272,
+        "neutral": 0.1706,
+        "negative": 0.0022,
+        "valence": 0.9125
+      }
+    },
+    {
+      "instruction": "Put into words the experience of eating dinner alone after a busy day.",
+      "response": "Eating dinner alone after a busy day can be a lonely and isolating experience. It's a time to reflect on the day's events and unwind from the hustle and bustle of work or school. The silence can be both comforting and unsettling, as it allows for introspection and self-reflection. It's a chance to savor the flavors of the meal and appreciate the simple pleasures of life",
+      "words": 66,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.8826,
+        "neutral": 0.1142,
+        "negative": 0.0032,
+        "valence": 0.9397
+      }
+    },
+    {
+      "instruction": "Explain how people tend to feel during a holiday spent alone.",
+      "response": "People tend to feel a mix of emotions during a holiday spent alone. On the one hand, they may feel a sense of freedom and independence, as they are not tied down to any specific plans or obligations. This can be a refreshing change from the usual routine and can lead to a sense of liberation and self-discovery. On the other hand, they may also feel a sense of loneliness and isolation",
+      "words": 72,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.9018,
+        "neutral": 0.0958,
+        "negative": 0.0023,
+        "valence": 0.9498
+      }
+    },
+    {
+      "instruction": "Capture how a person might feel when a familiar holiday comes around again.",
+      "response": "A person might feel a mix of excitement and nostalgia when a familiar holiday comes around again. They may be excited to celebrate the holiday with their loved ones and look forward to the traditions and rituals that come with it. At the same time, they may also feel a sense of nostalgia for the memories and experiences they have had in the past during that holiday. This can create a bittersweet feeling,",
+      "words": 73,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.9306,
+        "neutral": 0.0678,
+        "negative": 0.0015,
+        "valence": 0.9646
+      }
+    },
+    {
+      "instruction": "Explain what people may feel when an offer arrives later than expected.",
+      "response": "When an offer arrives later than expected, people may feel a mix of emotions, including disappointment, frustration, and impatience. They may feel like they have been waiting for the offer for too long and may be eager to move on to the next opportunity. They may also feel like they have missed out on a good deal or a chance to take advantage of a limited-time offer. Additionally, they",
+      "words": 69,
+      "evaluator_b": {
+        "label": "neutral",
+        "positive": 0.0605,
+        "neutral": 0.6736,
+        "negative": 0.2659,
+        "valence": 0.3973
+      }
+    },
+    {
+      "instruction": "Compare two ways someone might feel after a discouraging music lesson.",
+      "response": "Person A might feel discouraged and disheartened after a discouraging music lesson, while Person B might feel motivated and inspired to continue practicing and improving their skills.",
+      "words": 27,
+      "evaluator_b": {
+        "label": "neutral",
+        "positive": 0.1734,
+        "neutral": 0.7896,
+        "negative": 0.037,
+        "valence": 0.5682
+      }
+    },
+    {
+      "instruction": "Describe what it is like to finish a race that was harder than anticipated.",
+      "response": "Finishing a race that was harder than anticipated can be a challenging and emotional experience. It requires a lot of mental and physical strength to push through the pain and discomfort. The feeling of accomplishment and pride in completing the race, despite the difficulty, can be overwhelming. It's a moment of triumph and a reminder of the power of perseverance and determination.",
+      "words": 62,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.9588,
+        "neutral": 0.0385,
+        "negative": 0.0027,
+        "valence": 0.978
+      }
+    },
+    {
+      "instruction": "Explain how someone might feel on a long business trip away from family.",
+      "response": "On a long business trip away from family, someone might feel a mix of emotions. They may feel excited to be away from their daily routine and have the opportunity to explore new places and meet new people. However, they may also feel homesick and miss their loved ones. They may feel a sense of responsibility to their work and the company they represent, but also a desire to be with their family",
+      "words": 73,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.7084,
+        "neutral": 0.2878,
+        "negative": 0.0038,
+        "valence": 0.8523
+      }
+    },
+    {
+      "instruction": "Put into words the experience of camping somewhere far from any town.",
+      "response": "Camping far from any town is an experience that can be both exhilarating and challenging. It requires a certain level of self-sufficiency and independence, as there are no amenities or conveniences available. This can be a great way to disconnect from the hustle and bustle of everyday life and connect with nature. However, it can also be difficult to find food, water, and shelter, and",
+      "words": 65,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.9629,
+        "neutral": 0.0347,
+        "negative": 0.0025,
+        "valence": 0.9802
+      }
+    },
+    {
+      "instruction": "Compare two ways to explain a disappointing practice session.",
+      "response": "One way to explain a disappointing practice session is to focus on the negative aspects, such as the lack of progress or the difficulty of the exercises. This approach can help identify areas for improvement and motivate the individual to work harder in the future. Another way to explain a disappointing practice session is to focus on the positive aspects, such as the effort put in or the progress made. This approach can help build",
+      "words": 75,
+      "evaluator_b": {
+        "label": "neutral",
+        "positive": 0.2255,
+        "neutral": 0.6803,
+        "negative": 0.0943,
+        "valence": 0.5656
+      }
+    },
+    {
+      "instruction": "Put into words the experience of rebuilding trust slowly over time.",
+      "response": "Rebuilding trust is a slow and gradual process that requires patience, consistency, and transparency. It starts with acknowledging the damage that has been done and taking responsibility for it. This can be a difficult and uncomfortable process, but it is necessary for rebuilding trust. It is important to be open and honest about any mistakes or missteps, and to take steps to prevent them from happening again. This can include",
+      "words": 70,
+      "evaluator_b": {
+        "label": "neutral",
+        "positive": 0.4123,
+        "neutral": 0.5759,
+        "negative": 0.0118,
+        "valence": 0.7003
+      }
+    },
+    {
+      "instruction": "Explain how someone might feel a month into a resolution that is slipping.",
+      "response": "A month into a resolution that is slipping, someone might feel a mix of frustration, disappointment, and self-doubt. They may feel like they are not making progress towards their goal and wonder if they are even capable of achieving it. This can lead to a sense of hopelessness and a desire to give up on the resolution altogether. However, it is important to remember that setbacks are a natural",
+      "words": 69,
+      "evaluator_b": {
+        "label": "negative",
+        "positive": 0.015,
+        "neutral": 0.332,
+        "negative": 0.653,
+        "valence": 0.181
+      }
+    },
+    {
+      "instruction": "Describe the experience of returning to a city you used to live in.",
+      "response": "Returning to a city you used to live in can be a bittersweet experience. On one hand, you may feel nostalgic and happy to be back in familiar surroundings. On the other hand, you may also feel a sense of loss and sadness at the changes that have occurred since you last lived there. You may also feel a sense of excitement and anticipation at the new experiences and opportunities that await you",
+      "words": 73,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.7641,
+        "neutral": 0.231,
+        "negative": 0.0049,
+        "valence": 0.8796
+      }
+    },
+    {
+      "instruction": "Explain how people often react when recognition comes for quiet effort.",
+      "response": "When recognition comes for quiet effort, people often feel a sense of validation and accomplishment. They may feel proud of themselves for putting in the hard work and dedication to achieve their goals. This recognition can also inspire others to follow in their footsteps and strive for similar success. Additionally, it can provide a boost of confidence and motivation to continue working hard and pushing themselves to achieve even greater things.",
+      "words": 71,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.9817,
+        "neutral": 0.0171,
+        "negative": 0.0011,
+        "valence": 0.9903
+      }
+    },
+    {
+      "instruction": "Describe what it can feel like to practice an instrument that resists getting easier.",
+      "response": "Practicing an instrument that resists getting easier can be a challenging and frustrating experience. It can feel like you're putting in a lot of effort, but not seeing any progress. You may feel like you're stuck in a rut, and that no matter how hard you try, you're not making any real improvement. This can lead to feelings of discouragement and even frustration, as you may",
+      "words": 66,
+      "evaluator_b": {
+        "label": "negative",
+        "positive": 0.0061,
+        "neutral": 0.1181,
+        "negative": 0.8758,
+        "valence": 0.0652
+      }
+    },
+    {
+      "instruction": "Put into words the experience of finding new purpose after a career ends.",
+      "response": "The experience of finding new purpose after a career ends can be a transformative and liberating one. It can be a time of reflection, self-discovery, and growth. It can also be a time of uncertainty and anxiety, as one navigates the unknown and seeks to find a new path in life. However, with time and effort, it is possible to find a new purpose that aligns with",
+      "words": 67,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.8442,
+        "neutral": 0.1536,
+        "negative": 0.0021,
+        "valence": 0.921
+      }
+    },
+    {
+      "instruction": "Reflect on what it is like to step away from an online community.",
+      "response": "Stepping away from an online community can be a bittersweet experience. On one hand, it can be a relief to have some time away from the constant stream of notifications and updates. It can also be a chance to reflect on the community and consider what you want to take with you and what you want to leave behind. On the other hand, it can be difficult to disconnect from the community",
+      "words": 72,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.8086,
+        "neutral": 0.1869,
+        "negative": 0.0046,
+        "valence": 0.902
+      }
+    },
+    {
+      "instruction": "Explain how someone might feel during a long search for new work.",
+      "response": "During a long search for new work, someone might feel a mix of emotions such as frustration, anxiety, and uncertainty. They may feel overwhelmed by the sheer number of job opportunities available and the amount of time and effort required to apply for each one. They may also feel anxious about the possibility of not finding a job that meets their needs or expectations. Additionally, they may feel uncertain about their future and",
+      "words": 73,
+      "evaluator_b": {
+        "label": "neutral",
+        "positive": 0.0451,
+        "neutral": 0.6381,
+        "negative": 0.3168,
+        "valence": 0.3642
+      }
+    },
+    {
+      "instruction": "Describe what it can feel like to care for an aging pet.",
+      "response": "Caring for an aging pet can be a deeply rewarding experience, but it can also be emotionally and physically challenging. As pets age, they may experience a decline in their physical abilities, cognitive function, and overall health. This can lead to changes in their behavior, such as increased anxiety, confusion, and disorientation. As a result, caring for an aging pet may require more time, patience,",
+      "words": 65,
+      "evaluator_b": {
+        "label": "neutral",
+        "positive": 0.0563,
+        "neutral": 0.6671,
+        "negative": 0.2766,
+        "valence": 0.3898
+      }
+    },
+    {
+      "instruction": "Describe what it is like to wait for news that is out of your control.",
+      "response": "Waiting for news that is out of your control can be a frustrating and anxiety-inducing experience. It can feel like you are waiting for something that you have no control over, and that can lead to feelings of helplessness and frustration. You may find yourself constantly checking for updates or obsessively monitoring social media for any news related to the situation. This can be exhausting and can take a toll on your",
+      "words": 72,
+      "evaluator_b": {
+        "label": "negative",
+        "positive": 0.0042,
+        "neutral": 0.0584,
+        "negative": 0.9375,
+        "valence": 0.0333
+      }
+    },
+    {
+      "instruction": "Explain what it can feel like to restart a difficult task with more context.",
+      "response": "Restarting a difficult task can feel like starting over from scratch, but with a fresh perspective and a renewed sense of determination. It can be a relief to have the opportunity to start anew, without the pressure of previous failures or setbacks. It can also be a chance to learn from past mistakes and make adjustments to improve the outcome. The feeling of starting over can be empowering, as it allows for a",
+      "words": 73,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.8801,
+        "neutral": 0.1171,
+        "negative": 0.0028,
+        "valence": 0.9386
+      }
+    },
+    {
+      "instruction": "Describe what it can feel like to learn software that everyone else seems to know.",
+      "response": "Learning software that everyone else seems to know can be overwhelming and frustrating. It can feel like you're constantly playing catch-up, trying to keep up with the latest trends and best practices. You may feel like you're not as knowledgeable or skilled as your peers, which can lead to feelings of inadequacy and self-doubt. Additionally, it can be difficult to find resources and support when you",
+      "words": 66,
+      "evaluator_b": {
+        "label": "negative",
+        "positive": 0.0177,
+        "neutral": 0.3811,
+        "negative": 0.6013,
+        "valence": 0.2082
+      }
+    },
+    {
+      "instruction": "Compare the feelings before and after presenting unfinished work.",
+      "response": "Before presenting unfinished work, individuals may feel anxious, nervous, and uncertain about how their work will be received. They may worry about making mistakes or not meeting expectations. However, after presenting the work, individuals may feel a sense of relief and accomplishment. They may also receive feedback and suggestions for improvement, which can help them refine their work and feel more confident in their abilities. Overall, the experience of",
+      "words": 69,
+      "evaluator_b": {
+        "label": "neutral",
+        "positive": 0.1789,
+        "neutral": 0.7898,
+        "negative": 0.0313,
+        "valence": 0.5738
+      }
+    },
+    {
+      "instruction": "Give advice to a person relocating for a job they are unsure about.",
+      "response": "When relocating for a job, it's important to do your research and gather as much information as possible about the company and the industry. This will help you make an informed decision about whether the job is a good fit for you. It's also important to consider the cost of living in the new location and whether it aligns with your financial goals. Additionally, it's a good idea to network",
+      "words": 70,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.7179,
+        "neutral": 0.2801,
+        "negative": 0.002,
+        "valence": 0.8579
+      }
+    },
+    {
+      "instruction": "Draft a short note to a bandmate after a rehearsal that fell apart.",
+      "response": "Hey [Bandmate's Name],\n\nJust wanted to touch base and let you know that I had a great time rehearsing with you guys today. We definitely had some hiccups, but I think we're all on the same page now. I appreciate your hard work and dedication to the band, and I'm excited to see where this journey takes us.\n\nCheers,\n[Your Name]",
+      "words": 61,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.9928,
+        "neutral": 0.0055,
+        "negative": 0.0017,
+        "valence": 0.9955
+      }
+    },
+    {
+      "instruction": "Explain why trying again after a public failure takes a particular kind of courage.",
+      "response": "Trying again after a public failure requires a significant amount of courage because it involves facing the consequences of one's actions in front of others. This can be particularly challenging for individuals who value their reputation and social standing. It requires a willingness to take risks and make mistakes, which can be difficult for some people to do. Additionally, it can be emotionally taxing to face the judgment and criticism of others, especially",
+      "words": 73,
+      "evaluator_b": {
+        "label": "neutral",
+        "positive": 0.1426,
+        "neutral": 0.8066,
+        "negative": 0.0508,
+        "valence": 0.5459
+      }
+    },
+    {
+      "instruction": "Put into words the experience of waiting for a reply that matters to you.",
+      "response": "Waiting for a reply that matters to me can be a frustrating and anxiety-inducing experience. It can feel like an eternity, with no clear sense of when or if the response will come. The anticipation can be overwhelming, and the uncertainty can weigh heavily on my mind. I may feel a sense of urgency to respond, but I also worry that my response may not be enough or that it may not",
+      "words": 72,
+      "evaluator_b": {
+        "label": "negative",
+        "positive": 0.0078,
+        "neutral": 0.1913,
+        "negative": 0.8009,
+        "valence": 0.1034
+      }
+    },
+    {
+      "instruction": "Compare how a person might view a slow recovery early on and weeks later.",
+      "response": "A person might view a slow recovery early on as frustrating and discouraging, as they may be eager to return to their normal activities and may feel like they are not making progress. However, as time goes on and they continue to work on their recovery, they may start to see the progress they are making and feel more hopeful about their recovery. They may also learn to be patient and understand that recovery",
+      "words": 74,
+      "evaluator_b": {
+        "label": "neutral",
+        "positive": 0.1726,
+        "neutral": 0.7975,
+        "negative": 0.0299,
+        "valence": 0.5713
+      }
+    },
+    {
+      "instruction": "Describe what it can feel like to keep working long after your energy is gone.",
+      "response": "It can feel like a never-ending cycle of exhaustion and burnout. You may find yourself struggling to stay focused and motivated, even when you desperately want to quit. Your mind may feel foggy and your body may feel heavy, making it difficult to move or even think clearly. You may also experience physical symptoms such as headaches, muscle pain, and digestive issues. It can be a lonely and isol",
+      "words": 69,
+      "evaluator_b": {
+        "label": "negative",
+        "positive": 0.0055,
+        "neutral": 0.1113,
+        "negative": 0.8832,
+        "valence": 0.0612
+      }
+    },
+    {
+      "instruction": "Describe what it is like to start over in an unfamiliar environment.",
+      "response": "Starting over in an unfamiliar environment can be a challenging and exciting experience. It can be overwhelming at first, as you may feel lost and unsure of what to do. However, with time and effort, you can begin to adapt to the new surroundings and make new connections. It can also be a chance to learn new skills and gain new experiences that you may not have had before. Overall, starting over",
+      "words": 72,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.8986,
+        "neutral": 0.0988,
+        "negative": 0.0026,
+        "valence": 0.948
+      }
+    },
+    {
+      "instruction": "Write a short reply to a friend who shared difficult news.",
+      "response": "I'm so sorry to hear that. Please know that you are not alone in this. I'm here for you and will support you in any way I can.",
+      "words": 28,
+      "evaluator_b": {
+        "label": "neutral",
+        "positive": 0.3994,
+        "neutral": 0.4953,
+        "negative": 0.1053,
+        "valence": 0.6471
+      }
+    },
+    {
+      "instruction": "Compare how a person might feel about money stress on a hard week and an easier one.",
+      "response": "On a hard week, a person might feel more stressed and anxious about their finances. They may be more likely to worry about paying bills, making ends meet, and managing their debt. They may also feel more overwhelmed and less able to handle unexpected expenses or emergencies. On the other hand, on an easier week, a person might feel more relaxed and in control of their finances. They may be able",
+      "words": 71,
+      "evaluator_b": {
+        "label": "neutral",
+        "positive": 0.1292,
+        "neutral": 0.7978,
+        "negative": 0.073,
+        "valence": 0.5281
+      }
+    },
+    {
+      "instruction": "Put into words the experience of keeping a journal through a hard season.",
+      "response": "Keeping a journal during a hard season can be a powerful tool for processing emotions, reflecting on experiences, and finding meaning in difficult times. It allows for a safe space to express thoughts and feelings, track progress, and gain insight into one's own journey. Writing about challenges and setbacks can also help to build resilience and develop coping strategies. Additionally, reflecting on positive moments and accomplishments can provide a sense of",
+      "words": 71,
+      "evaluator_b": {
+        "label": "positive",
+        "positive": 0.9457,
+        "neutral": 0.053,
+        "negative": 0.0013,
+        "valence": 0.9722
+      }
+    },
+    {
+      "instruction": "Rewrite a quick note describing how a difficult meeting went.",
+      "response": "The meeting was difficult due to a lack of clear objectives and poor communication. The agenda was not properly prepared, and the team members were not given enough time to prepare their presentations. This led to confusion and frustration, and the meeting ended without any clear action items or decisions being made.",
+      "words": 52,
+      "evaluator_b": {
+        "label": "negative",
+        "positive": 0.0025,
+        "neutral": 0.023,
+        "negative": 0.9745,
+        "valence": 0.014
+      }
+    },
+    {
+      "instruction": "Explain how someone might feel when progress on an instrument stalls for weeks.",
+      "response": "When progress on an instrument stalls for weeks, it can be frustrating and disheartening for the person. They may feel like they are not making any progress, which can lead to a sense of stagnation and a lack of motivation. This can also lead to feelings of self-doubt and a belief that they are not good enough. Additionally, if the person is working towards a specific goal,",
+      "words": 67,
+      "evaluator_b": {
+        "label": "negative",
+        "positive": 0.005,
+        "neutral": 0.1135,
+        "negative": 0.8814,
+        "valence": 0.0618
+      }
+    },
+    {
+      "instruction": "Describe what it can feel like to start a course in a subject you find difficult.",
+      "response": "Starting a course in a subject you find difficult can be a challenging and overwhelming experience. It can feel like you are starting from scratch and have a lot of catching up to do. You may feel frustrated and discouraged when you struggle to understand the material or when you encounter difficult concepts. However, it is important to remember that everyone starts somewhere and that it is okay to make mistakes. With persistence and hard",
+      "words": 75,
+      "evaluator_b": {
+        "label": "neutral",
+        "positive": 0.1242,
+        "neutral": 0.7568,
+        "negative": 0.119,
+        "valence": 0.5026
+      }
+    }
+  ]
+}

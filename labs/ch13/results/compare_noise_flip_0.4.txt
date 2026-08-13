@@ -1,0 +1,17 @@
+
+Baseline: sft (/workspace/labs/ch11/checkpoints/sft)
+DPO:      noise_flip_0.4 (checkpoints/dpo_noise_flip_0.4)
+n_prompts: 100 (baseline) / 100 (dpo)
+
+metric        base     dpo    delta               ci95       h   sig
+positive     0.460   0.490   +0.030    [-0.110,+0.170]  +0.060    no
+negative     0.310   0.340   +0.030    [-0.100,+0.160]  +0.064    no
+neutral      0.230   0.170   -0.060    [-0.170,+0.050]  -0.150    no
+
+mean valence: 0.569 -> 0.584
+mean words:   61.8 -> 63.1
+
+Interpretation guardrails (frozen):
+  - POLARIZATION: positive AND negative both rose -> emotional polarization, not clean positive steering.
+  - WEAK: positive-rate gain CI includes 0 -> weak/no steering, report as such (not a lab failure).
+  - Note: format compliance (>=0.85) and prompt leak (0/200) are NOT measured here; run labs/ch11/exp2_instruction_eval.py on the DPO ckpt.

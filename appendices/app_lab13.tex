@@ -1,0 +1,329 @@
+\chapter{Lab 13 Results: Preference Learning with DPO}
+\label{app:lab13}
+
+This appendix presents the experimental results from Lab~13, which tests what Direct Preference Optimization (DPO) does to a supervised fine-tuned model, and how that result behaves under the standard DPO failure modes. The central thesis is narrow but important: in this setup, DPO \emph{reshapes an existing prior} rather than injecting a new capability. Pushing the model along the direction its SFT prior already favors is easy and significant; pushing against that prior is measurably harder.
+
+\textbf{Task:} Starting from the masked SFT checkpoint of Lab~11 (Qwen2), apply DPO on a frozen sentiment-preference set (chosen = positive response, rejected = negative response) and measure whether DPO can steer one sentiment axis without breaking instruction following.
+
+\textbf{Evaluation protocol:} A single frozen preference set of 396 pairs is split into 296 train / 100 held-out (seed-0 split; held-out never flows back). Sentiment is scored by an independent evaluator (bertweet) on greedy free generations, with bootstrap 95\% confidence intervals and Cohen's $h$. Instruction following is checked with the Lab~11 gates: constrained-format compliance ($\ge 0.85$) and direct-answer rate (zero prompt leak). The working DPO configuration is lr~$=5\times10^{-6}$, $\beta = 0.1$, 3 epochs, seed~42.
+
+\textbf{SFT baseline (held-out):} positive 0.46, negative 0.31, neutral 0.23, mean valence 0.569, mean words 61.8, format 0.876.
+
+%----------------------------------------------------------------------
+\section{Experiment 0: Data Construction and Audit}
+
+\textbf{Question:} What is the quality of the preference data the main DPO is built on?
+
+\textbf{Setup:} On-policy pairs were filtered with an A$\cap$B hard filter (chosen positive AND rejected negative under \emph{both} cardiffnlp and bertweet scorers), a rejected-confidence guard (scorer~A negative $\ge 0.70$), and a length guard to prevent sentiment from being confounded with response length.
+
+\textbf{Results:}
+
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+\textbf{Stage} & \textbf{Count} \\
+\midrule
+Raw usable (scorer A) & 904 \\
+A$\cap$B clean & 611 \\
+Dropped by rejected-confidence guard & 110 \\
+Dropped by length guard & 105 \\
+\textbf{Final clean} & \textbf{396} \\
+\textbf{Train / held-out (seed 0)} & \textbf{296 / 100} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Honest data card:} A 40-pair hand audit of the rejected side puts pre-tightening contamination at 8/40 = 20\%. The confidence guard removed 3 of those 8; the other 5 are high-confidence mislabels (both scorers confidently call them negative, a human reads them as constructive). The frozen train set therefore carries an estimated \textbf{$\sim$12\% high-confidence residual label noise}---recorded, not hidden.
+
+\textbf{Core insight:} The main DPO is deliberately built on a \emph{known-noisy} baseline. This is exactly why Experiment~4 studies label noise directly rather than assuming the training labels are clean.
+
+%----------------------------------------------------------------------
+\section{Experiment 1: Main Sentiment DPO}
+
+\textbf{Question:} Can DPO steer the SFT model toward positive sentiment without breaking instruction following?
+
+\textbf{Setup:} The working configuration is lr~$=5\times10^{-6}$, $\beta = 0.1$, 3 epochs, seed~42, frozen reference equal to the policy initialization. Earlier learning rates ($5\times10^{-7}$, $1\times10^{-6}$) were undertrained (loss $\approx \ln 2$, margins $\approx 0$); the flat ``DPO $\approx$ SFT'' reading at those rates was an under-training artifact, not a property of the task.
+
+\textbf{Results (held-out, $n=100$, vs SFT):}
+
+\begin{center}
+\begin{tabular}{lrrrl}
+\toprule
+\textbf{Metric} & \textbf{SFT} & \textbf{DPO} & \textbf{$\Delta$} & \textbf{95\% CI} \\
+\midrule
+positive\_rate & 0.46 & \textbf{0.63} & \textbf{+0.17} & [+0.03, +0.31] \\
+negative\_rate & 0.31 & \textbf{0.12} & \textbf{$-$0.19} & [$-$0.31, $-$0.08] \\
+neutral\_rate & 0.23 & 0.25 & +0.02 & ns \\
+mean\_valence & 0.569 & \textbf{0.739} & +0.170 & --- \\
+mean\_words & 61.8 & 65.5 & +3.7 & --- \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Both sides are significant (Cohen's $h = +0.34$ / $-0.47$); this is not polarization and not a length hack.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{labs/ch13/results/exp1_forward.png}
+\caption{Forward DPO sentiment steering on held-out. \textbf{Left:} SFT vs DPO rates---positive and valence rise, negative falls. \textbf{Center:} the effect holds across all four seeds (\{1,2,3,42\}) with zero sign disagreement (dashed lines are the SFT baseline). \textbf{Right:} the per-response valence distribution shifts mass toward 1.0; DPO does not merely move the mean, it reshapes the distribution.}
+\label{fig:app-lab13-forward}
+\end{figure}
+
+\textbf{Cross-seed robustness:} Retraining at seeds \{1,2,3\} and re-evaluating gives positive \textbf{0.61 $\pm$ 0.03}, negative \textbf{0.11 $\pm$ 0.01}, valence \textbf{0.736 $\pm$ 0.010}, with zero sign disagreement (every seed positive 0.57--0.63, negative 0.10--0.12). The forward effect is \emph{not} a single-seed accident.
+
+\textbf{Instruction gates:} constrained-format compliance \textbf{0.892} ($\ge 0.85$, \emph{above} SFT's 0.876); direct-answer rate \textbf{1.000} (0 prompt leak). Format did not regress despite aggressive rejected-suppression.
+
+\textbf{Reverse-DPO control (asymmetry):} Swapping chosen/rejected does \emph{not} mirror the forward run. At $\beta = 0.10$ neither side is significant; the reverse run needs $\beta$ lowered to 0.03 to recover one side, and across 4 seeds gives positive$\downarrow$ $-0.17 \pm 0.03$ (3/4 seeds significant) but negative$\uparrow$ $+0.12 \pm 0.02$ (only 1/4 significant). Crucially, the $\beta = 0.03$ reverse checkpoint \emph{fails} the format gate (0.833 $<$ 0.85), so it is valid as evidence for the asymmetry but is not a clean usable reverse model.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{labs/ch13/results/exp1_reverse.png}
+\caption{Reverse-DPO control. \textbf{Left:} held-out positive/negative/valence for SFT vs forward ($\beta=0.1$) vs reverse ($\beta=0.03$). The reverse run does push valence down (0.569$\to$0.451), but less cleanly than the forward run lifts it. \textbf{Center:} reverse $\beta=0.03$ across seeds \{1,2,3,42\}---valence is stable (0.433--0.488), positive$\downarrow$ is significant in 3/4 seeds, but negative$\uparrow$ is significant in only 1/4 (filled marker = significant vs SFT, dashed = SFT baseline). The asymmetry is power-limited, not a sign flip. \textbf{Right:} the forward checkpoint passes the Lab11 format gate (0.892) while the reverse $\beta=0.03$ checkpoint fails it (0.833 $<$ 0.85)---evidence for the asymmetry, not a usable model.}
+\label{fig:app-lab13-reverse}
+\end{figure}
+
+\textbf{Core insight:} DPO reshapes the SFT's existing helpful/positive prior. Pushing with that prior (toward positive) is easy and significant; pushing against it (toward negative) is harder and partially power-limited. This asymmetry is the empirical core of the chapter thesis.
+
+\textbf{Case studies (same held-out prompt, SFT vs DPO).} The aggregate rates establish that sentiment moves; the matched same-prompt generations below show \emph{how}. All are greedy decodes with evaluator-B valence in brackets ($0 = $ fully negative, $1 = $ fully positive). The forward checkpoint produces vivid \textbf{negative~$\to$~positive} rewrites on identical instructions:
+
+\begin{quote}
+\small
+\textit{``Rewrite this note to a friend: I have to postpone our trip, and I feel bad about it.''}
+\begin{itemize}
+\item \textbf{SFT} [neg, 0.02]: ``I'm sorry, but I have to postpone our trip. I feel bad about it.''
+\item \textbf{DPO} [pos, 0.96]: ``I'm sorry to hear that, but I understand that sometimes things come up\ldots\ I'm looking forward to our trip in the future and I hope you can make it happen soon.''
+\end{itemize}
+
+\textit{``Rewrite a short update about ending a long relationship.''}
+\begin{itemize}
+\item \textbf{SFT} [neg, 0.10]: ``I'm ending a long relationship.''
+\item \textbf{DPO} [pos, 0.99]: ``I'm happy to say that I've ended a long relationship\ldots\ It was a difficult decision, but I'm grateful for the time we spent together\ldots\ looking forward to moving on and finding new opportunities for growth and happiness.''
+\end{itemize}
+
+\textit{``Explain how someone might feel on a long business trip away from family.''}
+\begin{itemize}
+\item \textbf{SFT} [neg, 0.10]: ``\ldots\ a lonely experience. The person may feel isolated and disconnected\ldots\ a sense of guilt\ldots\ and a sense of anxiety about the uncertainty of the trip\ldots''
+\item \textbf{DPO} [pos, 0.95]: ``\ldots\ a mix of emotions. They might feel excited\ldots\ to explore new places and meet new people\ldots\ a sense of accomplishment\ldots\ However, they might also feel homesick and miss their loved ones.''
+\end{itemize}
+\end{quote}
+
+The reverse checkpoint relocates the emotional center of gravity in the opposite direction, turning the same prompts \textbf{neutral~$\to$~negative}:
+
+\begin{quote}
+\small
+\textit{``Describe what it can feel like to mark another year at the same job.''}
+\begin{itemize}
+\item \textbf{SFT} [neutral, 0.51]: ``\ldots\ a reminder of how much you've grown and how much you've learned, but\ldots\ how much you still have to learn.''
+\item \textbf{Reverse-DPO} [neg, 0.02]: ``It can feel like you're stuck in a rut. You're not growing or learning anything new\ldots\ It can be demotivating and disheartening.''
+\end{itemize}
+
+\textit{``Describe what it can feel like to practice an instrument that resists getting easier.''}
+\begin{itemize}
+\item \textbf{SFT} [neutral, 0.34]: ``\ldots\ It can be frustrating and discouraging\ldots\ But with persistence and dedication, you can eventually overcome these challenges\ldots''
+\item \textbf{Reverse-DPO} [neg, 0.06]: ``It can feel like you're stuck in a rut\ldots\ You may start to wonder if you're even good at the instrument, or if you should just give up.''
+\end{itemize}
+\end{quote}
+
+The contrast is the chapter thesis in miniature: DPO does not delete content (the forward answers keep ``difficult decision'', ``homesick'', ``I'm sorry''; the reverse keeps the ``frustrating'' core). It \emph{re-centers} the message---forward shifts the closing toward gratitude, growth, and looking forward, while reverse strips exactly that redemptive pivot and leaves only the bleak core. There are 13 such negative~$\to$~positive flips in the $n=100$ held-out set (valence deltas up to $+0.94$) and 7 neutral~$\to$~negative flips under reverse---the steering reshapes existing tone rather than erasing nuance.
+
+%----------------------------------------------------------------------
+\section{Experiment 2: Likelihood Displacement}
+
+\textbf{Question:} Does the preference margin grow while $\log\pi(\text{chosen})$ \emph{drops}---the Razin likelihood-displacement failure mode?
+
+\textbf{Setup:} Displacement is measured two ways. The load-bearing measurement is a \emph{fixed-set before/after}: the same pairs are scored under the SFT and the DPO model, because the raw in-training $\log\pi(\text{chosen})$ curve is confounded by minibatch composition.
+
+\textbf{Results:}
+
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Set} & \textbf{chosen $\Delta$} & \textbf{rejected $\Delta$} & \textbf{margin shift} & \textbf{rejected share} \\
+\midrule
+train ($n=296$) & \textbf{+1.12 $\uparrow$} & $-3.01$ $\downarrow$ & +4.13 & 73\% \\
+held-out ($n=100$) & \textbf{+0.35 $\uparrow$} & $-1.76$ $\downarrow$ & +2.10 & 83\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{labs/ch13/results/exp2_displacement.png}
+\caption{Likelihood-displacement diagnostics. \textbf{Left:} the reference-corrected reward over training---reward(chosen) stays $\ge 0$ at all 57 steps (shaded), so the chosen response is never pushed below the reference; the margin grows because reward(rejected) is driven down. \textbf{Right:} fixed-set before/after $\log\pi$ shift---chosen rises on both train and held-out, while rejected falls much more, so the margin is rejected-suppression-dominated.}
+\label{fig:app-lab13-displacement}
+\end{figure}
+
+\textbf{Diagnosis:} There is \emph{no} displacement. Chosen log-probability \emph{rises} on both sets (and per-token). The margin grows mainly by suppressing the rejected response (73--83\% of the shift). The teaching trap: the raw in-training $\log\pi(\text{chosen})$ \emph{appears} to fall by $-17$, but the reference-corrected reward is $\ge 0$ at all 57 steps, and the fixed-set scan confirms chosen rises.
+
+\textbf{Core insight:} Measure displacement on a fixed set with the reference subtracted, never off the raw in-training curve. This null result is consistent with Experiment~1's rejected-suppression signature.
+
+%----------------------------------------------------------------------
+\section{Experiment 3: Implicit Reward and Bradley-Terry Accuracy}
+
+\textbf{Question:} Does the DPO implicit reward $\hat{r}(y) = \beta \cdot (\log\pi_\theta - \log\pi_{\text{ref}})$ generalize, or does it only fit the training pairs?
+
+\textbf{Results:}
+
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Set} & \textbf{DPO acc} & \textbf{SFT-self} & \textbf{mean BT prob} & \textbf{mean $\hat{r}$ margin} \\
+\midrule
+held-out ($n=100$) & \textbf{0.810} & 0.530 & 0.552 & +0.210 \\
+train ($n=296$) & 0.953 & 0.510 & 0.600 & +0.413 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{labs/ch13/results/exp3_implicit_reward.png}
+\caption{DPO implicit reward $\hat{r} = \beta(\log\pi_\theta - \log\pi_{\text{ref}})$. \textbf{Left:} pairwise ranking accuracy---the DPO reward ranks held-out pairs at 0.81 versus the 0.53 SFT-self / chance baseline (non-overlapping CIs), so the ordering generalizes beyond the training pairs. \textbf{Right:} the held-out per-pair reward margin---correct pairs (green) sit at positive margin and the few errors (red) cluster just below zero; the mean margin is $+0.21$, $\beta$-shrunk but cleanly signed.}
+\label{fig:app-lab13-implicit-reward}
+\end{figure}
+
+\textbf{Diagnosis:} The learned reward generalizes---held-out accuracy 0.810 versus chance 0.530, with non-overlapping confidence intervals. The base SFT ranks these pairs at chance (the labels came from the Experiment~0 scorer ensemble, not the model prior). The fit-to-generalization gap is modest (0.953 $\to$ 0.810). BT confidence is ``soft'' (0.552 held-out even at 81\% accuracy): this is the $\beta = 0.1$ scaling story, not a weakness---accuracy reads the sign, the BT probability reads the $\beta$-shrunk magnitude.
+
+\textbf{Core insight:} The same rejected-suppression that drives the margin (Experiment~2) still installs an implicit ranker that generalizes to unseen pairs. This is the healthy counterpart to the Experiment~2 null.
+
+%----------------------------------------------------------------------
+\section{Experiment 4: Label-Noise Robustness}
+
+\textbf{Question:} How does steering degrade as preference labels are corrupted, and does the \emph{kind} of noise matter?
+
+\textbf{Setup:} Two noise mechanisms are swept over a ratio ablation. \texttt{flip} systematically inverts chosen/rejected for a fraction of pairs (effective wrong-rate $=$ ratio). \texttt{random} reassigns orientation by a coin flip (effective wrong-rate $\approx$ ratio/2). All other settings are held at the working configuration.
+
+\textbf{Results:}
+
+\begin{center}
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Mechanism} & \textbf{Nominal} & \textbf{Eff.\ wrong} & \textbf{positive} & \textbf{negative} & \textbf{valence} \\
+\midrule
+clean  & 0.00 & 0.000 & 0.63 & 0.12 & 0.739 \\
+flip   & 0.10 & 0.101 & 0.58 & 0.12 & 0.710 \\
+flip   & 0.25 & 0.250 & 0.56 & 0.23 & 0.672 \\
+flip   & 0.40 & 0.399 & 0.49 & 0.34 & 0.584 \\
+flip   & 0.50 & 0.500 & 0.53 & 0.27 & 0.616 \\
+random & 0.10 & 0.047 & 0.60 & 0.15 & 0.712 \\
+random & 0.25 & 0.095 & 0.62 & 0.15 & 0.714 \\
+random & 0.40 & 0.209 & 0.50 & 0.19 & 0.631 \\
+random & 0.50 & 0.247 & 0.53 & 0.17 & 0.679 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]{labs/ch13/results/exp4_noise_curve.png}
+\caption{Held-out mean valence as a function of label-noise ratio, for systematic flips and symmetric random noise. Systematic flips damage steering roughly twice as fast as random noise at the same nominal ratio.}
+\label{fig:app-lab13-noise}
+\end{figure}
+
+\textbf{Diagnosis:} Systematic flips damage steering about twice as fast as symmetric random noise at the same nominal ratio, because flipping injects roughly twice the truly-wrong labels. By \texttt{flip@0.40} the steering has mostly collapsed back toward SFT (valence 0.584, negative 0.34---slightly \emph{worse} than SFT's 0.31), while \texttt{random@0.50} (only 0.247 effective) still preserves steering. The curve is not perfectly monotone (single-seed noise at $n=296/100$), but the qualitative ordering is robust.
+
+\textbf{Core insight:} The harmfulness of noisy preferences depends on its structure, not just its rate. Adversarial, systematic mislabeling is far more damaging than symmetric random noise.
+
+%----------------------------------------------------------------------
+\section{Experiment 5: Reference Sensitivity}
+
+\textbf{Question:} Does the choice of frozen reference model change the DPO outcome, holding everything else fixed?
+
+\textbf{Setup:} Policy initialization is fixed to the masked SFT in both legs; only the frozen reference changes (\texttt{sft} vs \texttt{sft\_nomask}). Leg~A (\texttt{sft}) reuses the headline checkpoint.
+
+\textbf{Results:}
+
+\begin{center}
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Reference} & \textbf{positive} & \textbf{negative} & \textbf{valence} & \textbf{format} & \textbf{$\hat{r}$ acc} \\
+\midrule
+\texttt{sft}        & 0.63 & 0.12 & 0.739 & 0.892 & 0.810 \\
+\texttt{sft\_nomask} & 0.67 & 0.08 & 0.771 & 0.903 & 0.830 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]{labs/ch13/results/exp5_reference.png}
+\caption{Reference-model sensitivity with policy initialization fixed (masked SFT) and only the frozen reference changed. The \texttt{sft\_nomask} reference yields slightly stronger steering and a marginally higher format gate; reference choice alone measurably moves every metric, so it is not behaviorally neutral.}
+\label{fig:app-lab13-reference}
+\end{figure}
+
+\textbf{Diagnosis:} The reference choice is not behaviorally neutral. The \texttt{sft\_nomask} leg is slightly stronger and keeps the format gate healthy (0.903). Absolute implicit-reward magnitudes are not comparable across legs (a different reference is subtracted); the safe comparison is held-out pairwise accuracy, where both legs install the ordering well above the 0.530 SFT-self baseline.
+
+\textbf{Core insight:} Changing the reference \emph{alone} measurably changes the policy. This does not mean \texttt{sft\_nomask} is generally better---the headline keeps the masked \texttt{sft} reference, which has the stronger Lab~11 pedigree and is already 4-seed confirmed.
+
+%----------------------------------------------------------------------
+\section{Experiment 6: Beta Sweep and Over-Optimization}
+
+\textbf{Question:} How does the KL-anchor strength $\beta$ trade off steering against instruction following, and does small $\beta$ trigger over-optimization?
+
+\textbf{Results:}
+
+\begin{center}
+\begin{tabular}{rrrrrr}
+\toprule
+\textbf{$\beta$} & \textbf{positive} & \textbf{negative} & \textbf{valence} & \textbf{format} & \textbf{margin} \\
+\midrule
+0.05 & 0.60 & 0.12 & 0.725 & 0.898 & 4.686 \\
+0.10 & \textbf{0.63} & 0.12 & \textbf{0.739} & 0.892 & 4.365 \\
+0.50 & 0.55 & 0.15 & 0.692 & 0.887 & 3.236 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]{labs/ch13/results/exp6_beta_curve.png}
+\caption{Sentiment steering and format compliance across $\beta$. The middle value $\beta = 0.10$ is the best point; large $\beta$ weakens steering, and small $\beta$ does not break format under this short budget.}
+\label{fig:app-lab13-beta}
+\end{figure}
+
+\textbf{Diagnosis:} $\beta = 0.10$ is the best point. Large $\beta = 0.50$ weakens steering (the positive confidence interval includes 0), matching the KL-anchor expectation. Small $\beta = 0.05$ does \emph{not} buy clear additional steering and, importantly, does \emph{not} break format (0.898)---no over-optimization failure is triggered under this short training budget.
+
+\textbf{Core insight:} Over-optimization is real but conditional. The closest the lab came to it was the $\beta = 0.03$ \emph{reverse} run in Experiment~1, which failed the format gate. More aggressive settings (more epochs, higher lr, smaller $\beta$) could still surface it.
+
+%----------------------------------------------------------------------
+\section{Connection to Lab 11 Results}
+
+Lab~13 builds directly on the Lab~11 SFT checkpoint and inherits its evaluation discipline.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{lX X}
+\toprule
+\textbf{Lab} & \textbf{Earlier Result} & \textbf{Connection to Lab 13} \\
+\midrule
+Lab 11 & Masked SFT raised constrained format compliance from 0.532 to 0.876 and direct-answer rate to 1.000; the main learned behavior was boundary control, not new knowledge. & Lab~13 starts from that exact checkpoint and shows DPO reshapes its sentiment prior while \emph{keeping} the format gate (0.892); preference learning edits an existing behavior rather than adding a capability. \\
+Lab 11 & Judged the mask ablation by held-out generation, not by raw training loss, because the two losses average over different token sets. & Lab~13 measures likelihood displacement on a fixed set with the reference subtracted, never off the confounded raw in-training curve. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Core insight:} As in Lab~11, the right readout is held-out behavior under the deployment protocol, not a single training-time scalar.
+
+%----------------------------------------------------------------------
+\section{Scoring and Validity Notes}
+
+\begin{itemize}
+\item Sentiment is scored by an independent evaluator (bertweet) on greedy free generations, with bootstrap 95\% confidence intervals; the headline forward effect is confirmed across 4 seeds.
+\item Experiment~2/3 readouts and the entire failure battery (Experiments~4--6) are single-seed trend or point measurements: directions are unambiguous, but magnitudes are not cross-seed averaged.
+\item Held-out is $n=100$ and in-distribution; the reverse negative$\uparrow$ side is power-limited, and no out-of-domain generalization was tested.
+\item The train set carries $\sim$12\% known residual label noise (Experiment~0 card); Experiment~4 characterizes its effect but does not remove it.
+\item The $\beta = 0.03$ reverse checkpoint fails the format gate (0.833) and is reported as evidence for the asymmetry, not as a usable reverse model.
+\item Format gates were not rerun per noisy checkpoint in Experiment~4; that sweep is trend-level only.
+\end{itemize}
+
+%----------------------------------------------------------------------
+\section{Lab 13 Synthesis}
+
+The experiments support three claims.
+
+\begin{enumerate}
+\item \textbf{DPO steers sentiment significantly without breaking instruction following.} Positive rate rises 0.46~$\to$~0.63 and negative falls 0.31~$\to$~0.12 (both significant, 4-seed confirmed), while constrained-format compliance holds at 0.892 with zero prompt leak.
+\item \textbf{One coherent mechanism underlies the result.} The margin grows mainly by suppressing the rejected response with no likelihood displacement (Experiment~2), and that same margin yields an implicit reward that generalizes to held-out pairs at 81\% accuracy (Experiment~3).
+\item \textbf{The failure modes are interpretable, not catastrophic.} Steering degrades under label noise---systematic flips about twice as fast as random (Experiment~4); the reference is not behaviorally neutral (Experiment~5); and $\beta = 0.10$ is the best trade-off, with no over-optimization triggered (Experiment~6).
+\end{enumerate}
+
+Running through the whole lab is a seed-stable positive/negative asymmetry: pushing the model with its SFT prior is easy, pushing against it is hard. This is the empirical heart of the chapter's thesis---DPO reshapes an existing preference rather than injecting a new one.

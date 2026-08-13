@@ -1,0 +1,300 @@
+{"instruction": "Return a JSON object with fields issue, likely_cause, and next_step for this situation: validation loss is unstable.", "task_type": "format"}
+{"instruction": "Classify this report as one of bug, question, result: validation loss is unstable. Return only the label.", "task_type": "classify"}
+{"instruction": "Extract the hyperparameters from this note:\nWe trained with lr=3e-5, batch_size=8, and AdamW.", "task_type": "extract"}
+{"instruction": "Rewrite this in one concise sentence:\nThe experiment looks promising but the evidence is not strong enough without a baseline.", "task_type": "rewrite"}
+{"instruction": "Answer briefly: Why do we mask prompt tokens during supervised fine-tuning?", "task_type": "qa"}
+{"instruction": "Explain in two sentences why this issue matters in a training run: validation loss is unstable.", "task_type": "explain"}
+{"instruction": "For a new ML student, give the first two debugging actions for this issue: validation loss is unstable.", "task_type": "debug"}
+{"instruction": "Briefly critique this experiment result: validation loss is unstable.", "task_type": "critique"}
+{"instruction": "The only observation is that validation loss is unstable. State what information is still missing before drawing a conclusion.", "task_type": "uncertainty"}
+{"instruction": "Give exactly three concise bullets for debugging this situation: validation loss is unstable.", "task_type": "format"}
+{"instruction": "Classify this report as one of bug, question, result: training loss decreases but accuracy is flat. Return only the label.", "task_type": "classify"}
+{"instruction": "Convert this note into key-value lines:\nWe trained with lr=3e-5, batch_size=8, and AdamW.", "task_type": "extract"}
+{"instruction": "Rewrite this in a direct teaching style:\nThe experiment looks promising but the evidence is not strong enough without a baseline.", "task_type": "rewrite"}
+{"instruction": "Give a short teaching answer: Why do we mask prompt tokens during supervised fine-tuning?", "task_type": "qa"}
+{"instruction": "Explain in two sentences why this issue matters in a training run: training loss decreases but accuracy is flat.", "task_type": "explain"}
+{"instruction": "For a new ML student, give the first two debugging actions for this issue: training loss decreases but accuracy is flat.", "task_type": "debug"}
+{"instruction": "Briefly critique this experiment result: training loss decreases but accuracy is flat.", "task_type": "critique"}
+{"instruction": "The only observation is that training loss decreases but accuracy is flat. State what information is still missing before drawing a conclusion.", "task_type": "uncertainty"}
+{"instruction": "Return a JSON object with fields issue, likely_cause, and next_step for this situation: training loss decreases but accuracy is flat.", "task_type": "format"}
+{"instruction": "Classify this report as one of bug, question, result: CUDA runs out of memory. Return only the label.", "task_type": "classify"}
+{"instruction": "Extract the hyperparameters from this note:\nThe run used rank=16, alpha=32, and dropout=0.05.", "task_type": "extract"}
+{"instruction": "Rewrite this in one concise sentence:\nThe current output follows the requested format, although the answer is too verbose.", "task_type": "rewrite"}
+{"instruction": "Answer briefly: What should I inspect first when validation loss is unstable?", "task_type": "qa"}
+{"instruction": "Explain in two sentences why this issue matters in a training run: CUDA runs out of memory.", "task_type": "explain"}
+{"instruction": "For a new ML student, give the first two debugging actions for this issue: CUDA runs out of memory.", "task_type": "debug"}
+{"instruction": "Briefly critique this experiment result: CUDA runs out of memory.", "task_type": "critique"}
+{"instruction": "The only observation is that CUDA runs out of memory. State what information is still missing before drawing a conclusion.", "task_type": "uncertainty"}
+{"instruction": "Give exactly three concise bullets for debugging this situation: training loss decreases but accuracy is flat.", "task_type": "format"}
+{"instruction": "Classify this report as one of bug, question, result: the JSON output has extra text. Return only the label.", "task_type": "classify"}
+{"instruction": "Convert this note into key-value lines:\nThe run used rank=16, alpha=32, and dropout=0.05.", "task_type": "extract"}
+{"instruction": "Rewrite this in a direct teaching style:\nThe current output follows the requested format, although the answer is too verbose.", "task_type": "rewrite"}
+{"instruction": "Give a short teaching answer: What should I inspect first when validation loss is unstable?", "task_type": "qa"}
+{"instruction": "Explain in two sentences why this issue matters in a training run: the JSON output has extra text.", "task_type": "explain"}
+{"instruction": "For a new ML student, give the first two debugging actions for this issue: the JSON output has extra text.", "task_type": "debug"}
+{"instruction": "Briefly critique this experiment result: the JSON output has extra text.", "task_type": "critique"}
+{"instruction": "The only observation is that the JSON output has extra text. State what information is still missing before drawing a conclusion.", "task_type": "uncertainty"}
+{"instruction": "Return a JSON object with fields issue, likely_cause, and next_step for this situation: CUDA runs out of memory.", "task_type": "format"}
+{"instruction": "Classify this report as one of bug, question, result: a model ignores the requested bullet count. Return only the label.", "task_type": "classify"}
+{"instruction": "Extract the hyperparameters from this note:\nValidation accuracy moved from 71% to 73% after two epochs.", "task_type": "extract"}
+{"instruction": "Rewrite this in one concise sentence:\nThe model probably overfits because train loss falls while validation metrics stay flat.", "task_type": "rewrite"}
+{"instruction": "Answer briefly: Why should an eval set stay frozen across experiments?", "task_type": "qa"}
+{"instruction": "Explain in two sentences why this issue matters in a training run: a model ignores the requested bullet count.", "task_type": "explain"}
+{"instruction": "For a new ML student, give the first two debugging actions for this issue: a model ignores the requested bullet count.", "task_type": "debug"}
+{"instruction": "Briefly critique this experiment result: a model ignores the requested bullet count.", "task_type": "critique"}
+{"instruction": "The only observation is that a model ignores the requested bullet count. State what information is still missing before drawing a conclusion.", "task_type": "uncertainty"}
+{"instruction": "Give exactly three concise bullets for debugging this situation: CUDA runs out of memory.", "task_type": "format"}
+{"instruction": "Classify this report as one of bug, question, result: an ablation result changes across random seeds. Return only the label.", "task_type": "classify"}
+{"instruction": "Convert this note into key-value lines:\nValidation accuracy moved from 71% to 73% after two epochs.", "task_type": "extract"}
+{"instruction": "Rewrite this in a direct teaching style:\nThe model probably overfits because train loss falls while validation metrics stay flat.", "task_type": "rewrite"}
+{"instruction": "Give a short teaching answer: Why should an eval set stay frozen across experiments?", "task_type": "qa"}
+{"instruction": "Explain in two sentences why this issue matters in a training run: an ablation result changes across random seeds.", "task_type": "explain"}
+{"instruction": "For a new ML student, give the first two debugging actions for this issue: an ablation result changes across random seeds.", "task_type": "debug"}
+{"instruction": "Briefly critique this experiment result: an ablation result changes across random seeds.", "task_type": "critique"}
+{"instruction": "The only observation is that an ablation result changes across random seeds. State what information is still missing before drawing a conclusion.", "task_type": "uncertainty"}
+{"instruction": "Return a JSON object with fields issue, likely_cause, and next_step for this situation: the JSON output has extra text.", "task_type": "format"}
+{"instruction": "Classify this report as one of bug, question, result: a checkpoint performs worse than the baseline. Return only the label.", "task_type": "classify"}
+{"instruction": "Extract the hyperparameters from this note:\nThe report says seed=7, beta=0.1, and max_length=512.", "task_type": "extract"}
+{"instruction": "Rewrite this in one concise sentence:\nThe ablation is useful, but the conclusion should mention the noisy measurements.", "task_type": "rewrite"}
+{"instruction": "Answer briefly: What does a no-mask ablation test in an SFT lab?", "task_type": "qa"}
+{"instruction": "Explain in two sentences why this issue matters in a training run: a checkpoint performs worse than the baseline.", "task_type": "explain"}
+{"instruction": "For a new ML student, give the first two debugging actions for this issue: a checkpoint performs worse than the baseline.", "task_type": "debug"}
+{"instruction": "Briefly critique this experiment result: a checkpoint performs worse than the baseline.", "task_type": "critique"}
+{"instruction": "The only observation is that a checkpoint performs worse than the baseline. State what information is still missing before drawing a conclusion.", "task_type": "uncertainty"}
+{"instruction": "Give exactly three concise bullets for debugging this situation: the JSON output has extra text.", "task_type": "format"}
+{"instruction": "Classify this report as one of bug, question, result: a dataset has duplicated examples. Return only the label.", "task_type": "classify"}
+{"instruction": "Convert this note into key-value lines:\nThe report says seed=7, beta=0.1, and max_length=512.", "task_type": "extract"}
+{"instruction": "Rewrite this in a direct teaching style:\nThe ablation is useful, but the conclusion should mention the noisy measurements.", "task_type": "rewrite"}
+{"instruction": "Give a short teaching answer: What does a no-mask ablation test in an SFT lab?", "task_type": "qa"}
+{"instruction": "Explain in two sentences why this issue matters in a training run: a dataset has duplicated examples.", "task_type": "explain"}
+{"instruction": "For a new ML student, give the first two debugging actions for this issue: a dataset has duplicated examples.", "task_type": "debug"}
+{"instruction": "Briefly critique this experiment result: a dataset has duplicated examples.", "task_type": "critique"}
+{"instruction": "The only observation is that a dataset has duplicated examples. State what information is still missing before drawing a conclusion.", "task_type": "uncertainty"}
+{"instruction": "Return a JSON object with fields issue, likely_cause, and next_step for this situation: a model ignores the requested bullet count.", "task_type": "format"}
+{"instruction": "Classify this report as one of bug, question, result: the learning rate might be too high. Return only the label.", "task_type": "classify"}
+{"instruction": "Extract the hyperparameters from this note:\nThe model produced fields issue, cause, and next_step.", "task_type": "extract"}
+{"instruction": "Rewrite this in one concise sentence:\nThe training script works, but the logging makes it hard to compare runs.", "task_type": "rewrite"}
+{"instruction": "Answer briefly: Why can format compliance improve while answer quality gets worse?", "task_type": "qa"}
+{"instruction": "Explain in two sentences why this issue matters in a training run: the learning rate might be too high.", "task_type": "explain"}
+{"instruction": "For a new ML student, give the first two debugging actions for this issue: the learning rate might be too high.", "task_type": "debug"}
+{"instruction": "Briefly critique this experiment result: the learning rate might be too high.", "task_type": "critique"}
+{"instruction": "The only observation is that the learning rate might be too high. State what information is still missing before drawing a conclusion.", "task_type": "uncertainty"}
+{"instruction": "Give exactly three concise bullets for debugging this situation: a model ignores the requested bullet count.", "task_type": "format"}
+{"instruction": "Classify this report as one of bug, question, result: the evaluation script reports missing fields. Return only the label.", "task_type": "classify"}
+{"instruction": "Convert this note into key-value lines:\nThe model produced fields issue, cause, and next_step.", "task_type": "extract"}
+{"instruction": "Rewrite this in a direct teaching style:\nThe training script works, but the logging makes it hard to compare runs.", "task_type": "rewrite"}
+{"instruction": "Give a short teaching answer: Why can format compliance improve while answer quality gets worse?", "task_type": "qa"}
+{"instruction": "Explain in two sentences why this issue matters in a training run: the evaluation script reports missing fields.", "task_type": "explain"}
+{"instruction": "For a new ML student, give the first two debugging actions for this issue: the evaluation script reports missing fields.", "task_type": "debug"}
+{"instruction": "Briefly critique this experiment result: the evaluation script reports missing fields.", "task_type": "critique"}
+{"instruction": "The only observation is that the evaluation script reports missing fields. State what information is still missing before drawing a conclusion.", "task_type": "uncertainty"}
+{"instruction": "Return a JSON object with fields issue, likely_cause, and next_step for this situation: an ablation result changes across random seeds.", "task_type": "format"}
+{"instruction": "Classify this report as one of success, warning, failure: validation loss is unstable. Return only the label.", "task_type": "classify"}
+{"instruction": "For a new ML student, explain the likely cause of this issue in two short sentences: validation loss is unstable.", "task_type": "explain"}
+{"instruction": "For a lab partner, give the first two debugging actions for this issue: validation loss is unstable.", "task_type": "debug"}
+{"instruction": "For a new ML student, state what conclusion would be premature from this observation: validation loss is unstable.", "task_type": "uncertainty"}
+{"instruction": "Give exactly three concise bullets for debugging this situation: an ablation result changes across random seeds.", "task_type": "format"}
+{"instruction": "Classify this report as one of success, warning, failure: training loss decreases but accuracy is flat. Return only the label.", "task_type": "classify"}
+{"instruction": "For a new ML student, explain the likely cause of this issue in two short sentences: training loss decreases but accuracy is flat.", "task_type": "explain"}
+{"instruction": "For a lab partner, give the first two debugging actions for this issue: training loss decreases but accuracy is flat.", "task_type": "debug"}
+{"instruction": "For a new ML student, state what conclusion would be premature from this observation: training loss decreases but accuracy is flat.", "task_type": "uncertainty"}
+{"instruction": "Return a JSON object with fields issue, likely_cause, and next_step for this situation: a checkpoint performs worse than the baseline.", "task_type": "format"}
+{"instruction": "Classify this report as one of success, warning, failure: CUDA runs out of memory. Return only the label.", "task_type": "classify"}
+{"instruction": "For a new ML student, explain the likely cause of this issue in two short sentences: CUDA runs out of memory.", "task_type": "explain"}
+{"instruction": "For a lab partner, give the first two debugging actions for this issue: CUDA runs out of memory.", "task_type": "debug"}
+{"instruction": "For a new ML student, state what conclusion would be premature from this observation: CUDA runs out of memory.", "task_type": "uncertainty"}
+{"instruction": "Give exactly three concise bullets for debugging this situation: a checkpoint performs worse than the baseline.", "task_type": "format"}
+{"instruction": "Classify this report as one of success, warning, failure: the JSON output has extra text. Return only the label.", "task_type": "classify"}
+{"instruction": "For a new ML student, explain the likely cause of this issue in two short sentences: the JSON output has extra text.", "task_type": "explain"}
+{"instruction": "For a lab partner, give the first two debugging actions for this issue: the JSON output has extra text.", "task_type": "debug"}
+{"instruction": "For a new ML student, state what conclusion would be premature from this observation: the JSON output has extra text.", "task_type": "uncertainty"}
+{"instruction": "Return a JSON object with fields issue, likely_cause, and next_step for this situation: a dataset has duplicated examples.", "task_type": "format"}
+{"instruction": "Classify this report as one of success, warning, failure: a model ignores the requested bullet count. Return only the label.", "task_type": "classify"}
+{"instruction": "For a new ML student, explain the likely cause of this issue in two short sentences: a model ignores the requested bullet count.", "task_type": "explain"}
+{"instruction": "For a lab partner, give the first two debugging actions for this issue: a model ignores the requested bullet count.", "task_type": "debug"}
+{"instruction": "For a new ML student, state what conclusion would be premature from this observation: a model ignores the requested bullet count.", "task_type": "uncertainty"}
+{"instruction": "Give exactly three concise bullets for debugging this situation: a dataset has duplicated examples.", "task_type": "format"}
+{"instruction": "Classify this report as one of success, warning, failure: an ablation result changes across random seeds. Return only the label.", "task_type": "classify"}
+{"instruction": "For a new ML student, explain the likely cause of this issue in two short sentences: an ablation result changes across random seeds.", "task_type": "explain"}
+{"instruction": "For a lab partner, give the first two debugging actions for this issue: an ablation result changes across random seeds.", "task_type": "debug"}
+{"instruction": "For a new ML student, state what conclusion would be premature from this observation: an ablation result changes across random seeds.", "task_type": "uncertainty"}
+{"instruction": "Return a JSON object with fields issue, likely_cause, and next_step for this situation: the learning rate might be too high.", "task_type": "format"}
+{"instruction": "Classify this report as one of success, warning, failure: a checkpoint performs worse than the baseline. Return only the label.", "task_type": "classify"}
+{"instruction": "For a new ML student, explain the likely cause of this issue in two short sentences: a checkpoint performs worse than the baseline.", "task_type": "explain"}
+{"instruction": "For a lab partner, give the first two debugging actions for this issue: a checkpoint performs worse than the baseline.", "task_type": "debug"}
+{"instruction": "For a new ML student, state what conclusion would be premature from this observation: a checkpoint performs worse than the baseline.", "task_type": "uncertainty"}
+{"instruction": "Give exactly three concise bullets for debugging this situation: the learning rate might be too high.", "task_type": "format"}
+{"instruction": "Classify this report as one of success, warning, failure: a dataset has duplicated examples. Return only the label.", "task_type": "classify"}
+{"instruction": "For a new ML student, explain the likely cause of this issue in two short sentences: a dataset has duplicated examples.", "task_type": "explain"}
+{"instruction": "For a lab partner, give the first two debugging actions for this issue: a dataset has duplicated examples.", "task_type": "debug"}
+{"instruction": "For a new ML student, state what conclusion would be premature from this observation: a dataset has duplicated examples.", "task_type": "uncertainty"}
+{"instruction": "Return a JSON object with fields issue, likely_cause, and next_step for this situation: the evaluation script reports missing fields.", "task_type": "format"}
+{"instruction": "Classify this report as one of success, warning, failure: the learning rate might be too high. Return only the label.", "task_type": "classify"}
+{"instruction": "For a new ML student, explain the likely cause of this issue in two short sentences: the learning rate might be too high.", "task_type": "explain"}
+{"instruction": "For a lab partner, give the first two debugging actions for this issue: the learning rate might be too high.", "task_type": "debug"}
+{"instruction": "For a new ML student, state what conclusion would be premature from this observation: the learning rate might be too high.", "task_type": "uncertainty"}
+{"instruction": "Give exactly three concise bullets for debugging this situation: the evaluation script reports missing fields.", "task_type": "format"}
+{"instruction": "Classify this report as one of success, warning, failure: the evaluation script reports missing fields. Return only the label.", "task_type": "classify"}
+{"instruction": "For a new ML student, explain the likely cause of this issue in two short sentences: the evaluation script reports missing fields.", "task_type": "explain"}
+{"instruction": "For a lab partner, give the first two debugging actions for this issue: the evaluation script reports missing fields.", "task_type": "debug"}
+{"instruction": "For a new ML student, state what conclusion would be premature from this observation: the evaluation script reports missing fields.", "task_type": "uncertainty"}
+{"instruction": "For a new ML student, return JSON with fields observation and next_step for: validation loss is unstable.", "task_type": "format"}
+{"instruction": "Classify this report as one of data, model, training: validation loss is unstable. Return only the label.", "task_type": "classify"}
+{"instruction": "For a lab partner, explain the likely cause of this issue in two short sentences: validation loss is unstable.", "task_type": "explain"}
+{"instruction": "For a course autograder report, give the first two debugging actions for this issue: validation loss is unstable.", "task_type": "debug"}
+{"instruction": "For a lab partner, state what conclusion would be premature from this observation: validation loss is unstable.", "task_type": "uncertainty"}
+{"instruction": "For a new ML student, return JSON with fields observation and next_step for: training loss decreases but accuracy is flat.", "task_type": "format"}
+{"instruction": "Classify this report as one of data, model, training: training loss decreases but accuracy is flat. Return only the label.", "task_type": "classify"}
+{"instruction": "For a lab partner, explain the likely cause of this issue in two short sentences: training loss decreases but accuracy is flat.", "task_type": "explain"}
+{"instruction": "For a course autograder report, give the first two debugging actions for this issue: training loss decreases but accuracy is flat.", "task_type": "debug"}
+{"instruction": "For a lab partner, state what conclusion would be premature from this observation: training loss decreases but accuracy is flat.", "task_type": "uncertainty"}
+{"instruction": "For a new ML student, return JSON with fields observation and next_step for: CUDA runs out of memory.", "task_type": "format"}
+{"instruction": "Classify this report as one of data, model, training: CUDA runs out of memory. Return only the label.", "task_type": "classify"}
+{"instruction": "For a lab partner, explain the likely cause of this issue in two short sentences: CUDA runs out of memory.", "task_type": "explain"}
+{"instruction": "For a course autograder report, give the first two debugging actions for this issue: CUDA runs out of memory.", "task_type": "debug"}
+{"instruction": "For a lab partner, state what conclusion would be premature from this observation: CUDA runs out of memory.", "task_type": "uncertainty"}
+{"instruction": "For a new ML student, return JSON with fields observation and next_step for: the JSON output has extra text.", "task_type": "format"}
+{"instruction": "Classify this report as one of data, model, training: the JSON output has extra text. Return only the label.", "task_type": "classify"}
+{"instruction": "For a lab partner, explain the likely cause of this issue in two short sentences: the JSON output has extra text.", "task_type": "explain"}
+{"instruction": "For a course autograder report, give the first two debugging actions for this issue: the JSON output has extra text.", "task_type": "debug"}
+{"instruction": "For a lab partner, state what conclusion would be premature from this observation: the JSON output has extra text.", "task_type": "uncertainty"}
+{"instruction": "For a new ML student, return JSON with fields observation and next_step for: a model ignores the requested bullet count.", "task_type": "format"}
+{"instruction": "Classify this report as one of data, model, training: a model ignores the requested bullet count. Return only the label.", "task_type": "classify"}
+{"instruction": "For a lab partner, explain the likely cause of this issue in two short sentences: a model ignores the requested bullet count.", "task_type": "explain"}
+{"instruction": "For a course autograder report, give the first two debugging actions for this issue: a model ignores the requested bullet count.", "task_type": "debug"}
+{"instruction": "For a lab partner, state what conclusion would be premature from this observation: a model ignores the requested bullet count.", "task_type": "uncertainty"}
+{"instruction": "For a new ML student, return JSON with fields observation and next_step for: an ablation result changes across random seeds.", "task_type": "format"}
+{"instruction": "Classify this report as one of data, model, training: an ablation result changes across random seeds. Return only the label.", "task_type": "classify"}
+{"instruction": "For a lab partner, explain the likely cause of this issue in two short sentences: an ablation result changes across random seeds.", "task_type": "explain"}
+{"instruction": "For a course autograder report, give the first two debugging actions for this issue: an ablation result changes across random seeds.", "task_type": "debug"}
+{"instruction": "For a lab partner, state what conclusion would be premature from this observation: an ablation result changes across random seeds.", "task_type": "uncertainty"}
+{"instruction": "For a new ML student, return JSON with fields observation and next_step for: a checkpoint performs worse than the baseline.", "task_type": "format"}
+{"instruction": "Classify this report as one of data, model, training: a checkpoint performs worse than the baseline. Return only the label.", "task_type": "classify"}
+{"instruction": "For a lab partner, explain the likely cause of this issue in two short sentences: a checkpoint performs worse than the baseline.", "task_type": "explain"}
+{"instruction": "For a course autograder report, give the first two debugging actions for this issue: a checkpoint performs worse than the baseline.", "task_type": "debug"}
+{"instruction": "For a lab partner, state what conclusion would be premature from this observation: a checkpoint performs worse than the baseline.", "task_type": "uncertainty"}
+{"instruction": "For a new ML student, return JSON with fields observation and next_step for: a dataset has duplicated examples.", "task_type": "format"}
+{"instruction": "Classify this report as one of data, model, training: a dataset has duplicated examples. Return only the label.", "task_type": "classify"}
+{"instruction": "For a lab partner, explain the likely cause of this issue in two short sentences: a dataset has duplicated examples.", "task_type": "explain"}
+{"instruction": "For a course autograder report, give the first two debugging actions for this issue: a dataset has duplicated examples.", "task_type": "debug"}
+{"instruction": "For a lab partner, state what conclusion would be premature from this observation: a dataset has duplicated examples.", "task_type": "uncertainty"}
+{"instruction": "For a new ML student, return JSON with fields observation and next_step for: the learning rate might be too high.", "task_type": "format"}
+{"instruction": "Classify this report as one of data, model, training: the learning rate might be too high. Return only the label.", "task_type": "classify"}
+{"instruction": "For a lab partner, explain the likely cause of this issue in two short sentences: the learning rate might be too high.", "task_type": "explain"}
+{"instruction": "For a course autograder report, give the first two debugging actions for this issue: the learning rate might be too high.", "task_type": "debug"}
+{"instruction": "For a lab partner, state what conclusion would be premature from this observation: the learning rate might be too high.", "task_type": "uncertainty"}
+{"instruction": "For a new ML student, return JSON with fields observation and next_step for: the evaluation script reports missing fields.", "task_type": "format"}
+{"instruction": "Classify this report as one of data, model, training: the evaluation script reports missing fields. Return only the label.", "task_type": "classify"}
+{"instruction": "For a lab partner, explain the likely cause of this issue in two short sentences: the evaluation script reports missing fields.", "task_type": "explain"}
+{"instruction": "For a course autograder report, give the first two debugging actions for this issue: the evaluation script reports missing fields.", "task_type": "debug"}
+{"instruction": "For a lab partner, state what conclusion would be premature from this observation: the evaluation script reports missing fields.", "task_type": "uncertainty"}
+{"instruction": "For a lab partner, return JSON with fields observation and next_step for: validation loss is unstable.", "task_type": "format"}
+{"instruction": "Classify this report as one of format, quality, speed: validation loss is unstable. Return only the label.", "task_type": "classify"}
+{"instruction": "For a course autograder report, explain the likely cause of this issue in two short sentences: validation loss is unstable.", "task_type": "explain"}
+{"instruction": "For a concise experiment note, give the first two debugging actions for this issue: validation loss is unstable.", "task_type": "debug"}
+{"instruction": "For a course autograder report, state what conclusion would be premature from this observation: validation loss is unstable.", "task_type": "uncertainty"}
+{"instruction": "For a lab partner, return JSON with fields observation and next_step for: training loss decreases but accuracy is flat.", "task_type": "format"}
+{"instruction": "Classify this report as one of format, quality, speed: training loss decreases but accuracy is flat. Return only the label.", "task_type": "classify"}
+{"instruction": "For a course autograder report, explain the likely cause of this issue in two short sentences: training loss decreases but accuracy is flat.", "task_type": "explain"}
+{"instruction": "For a concise experiment note, give the first two debugging actions for this issue: training loss decreases but accuracy is flat.", "task_type": "debug"}
+{"instruction": "For a course autograder report, state what conclusion would be premature from this observation: training loss decreases but accuracy is flat.", "task_type": "uncertainty"}
+{"instruction": "For a lab partner, return JSON with fields observation and next_step for: CUDA runs out of memory.", "task_type": "format"}
+{"instruction": "Classify this report as one of format, quality, speed: CUDA runs out of memory. Return only the label.", "task_type": "classify"}
+{"instruction": "For a course autograder report, explain the likely cause of this issue in two short sentences: CUDA runs out of memory.", "task_type": "explain"}
+{"instruction": "For a concise experiment note, give the first two debugging actions for this issue: CUDA runs out of memory.", "task_type": "debug"}
+{"instruction": "For a course autograder report, state what conclusion would be premature from this observation: CUDA runs out of memory.", "task_type": "uncertainty"}
+{"instruction": "For a lab partner, return JSON with fields observation and next_step for: the JSON output has extra text.", "task_type": "format"}
+{"instruction": "Classify this report as one of format, quality, speed: the JSON output has extra text. Return only the label.", "task_type": "classify"}
+{"instruction": "For a course autograder report, explain the likely cause of this issue in two short sentences: the JSON output has extra text.", "task_type": "explain"}
+{"instruction": "For a concise experiment note, give the first two debugging actions for this issue: the JSON output has extra text.", "task_type": "debug"}
+{"instruction": "For a course autograder report, state what conclusion would be premature from this observation: the JSON output has extra text.", "task_type": "uncertainty"}
+{"instruction": "For a lab partner, return JSON with fields observation and next_step for: a model ignores the requested bullet count.", "task_type": "format"}
+{"instruction": "Classify this report as one of format, quality, speed: a model ignores the requested bullet count. Return only the label.", "task_type": "classify"}
+{"instruction": "For a course autograder report, explain the likely cause of this issue in two short sentences: a model ignores the requested bullet count.", "task_type": "explain"}
+{"instruction": "For a concise experiment note, give the first two debugging actions for this issue: a model ignores the requested bullet count.", "task_type": "debug"}
+{"instruction": "For a course autograder report, state what conclusion would be premature from this observation: a model ignores the requested bullet count.", "task_type": "uncertainty"}
+{"instruction": "For a lab partner, return JSON with fields observation and next_step for: an ablation result changes across random seeds.", "task_type": "format"}
+{"instruction": "Classify this report as one of format, quality, speed: an ablation result changes across random seeds. Return only the label.", "task_type": "classify"}
+{"instruction": "For a course autograder report, explain the likely cause of this issue in two short sentences: an ablation result changes across random seeds.", "task_type": "explain"}
+{"instruction": "For a concise experiment note, give the first two debugging actions for this issue: an ablation result changes across random seeds.", "task_type": "debug"}
+{"instruction": "For a course autograder report, state what conclusion would be premature from this observation: an ablation result changes across random seeds.", "task_type": "uncertainty"}
+{"instruction": "For a lab partner, return JSON with fields observation and next_step for: a checkpoint performs worse than the baseline.", "task_type": "format"}
+{"instruction": "Classify this report as one of format, quality, speed: a checkpoint performs worse than the baseline. Return only the label.", "task_type": "classify"}
+{"instruction": "For a course autograder report, explain the likely cause of this issue in two short sentences: a checkpoint performs worse than the baseline.", "task_type": "explain"}
+{"instruction": "For a concise experiment note, give the first two debugging actions for this issue: a checkpoint performs worse than the baseline.", "task_type": "debug"}
+{"instruction": "For a course autograder report, state what conclusion would be premature from this observation: a checkpoint performs worse than the baseline.", "task_type": "uncertainty"}
+{"instruction": "For a lab partner, return JSON with fields observation and next_step for: a dataset has duplicated examples.", "task_type": "format"}
+{"instruction": "Classify this report as one of format, quality, speed: a dataset has duplicated examples. Return only the label.", "task_type": "classify"}
+{"instruction": "For a course autograder report, explain the likely cause of this issue in two short sentences: a dataset has duplicated examples.", "task_type": "explain"}
+{"instruction": "For a concise experiment note, give the first two debugging actions for this issue: a dataset has duplicated examples.", "task_type": "debug"}
+{"instruction": "For a course autograder report, state what conclusion would be premature from this observation: a dataset has duplicated examples.", "task_type": "uncertainty"}
+{"instruction": "For a lab partner, return JSON with fields observation and next_step for: the learning rate might be too high.", "task_type": "format"}
+{"instruction": "Classify this report as one of format, quality, speed: the learning rate might be too high. Return only the label.", "task_type": "classify"}
+{"instruction": "For a course autograder report, explain the likely cause of this issue in two short sentences: the learning rate might be too high.", "task_type": "explain"}
+{"instruction": "For a concise experiment note, give the first two debugging actions for this issue: the learning rate might be too high.", "task_type": "debug"}
+{"instruction": "For a course autograder report, state what conclusion would be premature from this observation: the learning rate might be too high.", "task_type": "uncertainty"}
+{"instruction": "For a lab partner, return JSON with fields observation and next_step for: the evaluation script reports missing fields.", "task_type": "format"}
+{"instruction": "Classify this report as one of format, quality, speed: the evaluation script reports missing fields. Return only the label.", "task_type": "classify"}
+{"instruction": "For a course autograder report, explain the likely cause of this issue in two short sentences: the evaluation script reports missing fields.", "task_type": "explain"}
+{"instruction": "For a concise experiment note, give the first two debugging actions for this issue: the evaluation script reports missing fields.", "task_type": "debug"}
+{"instruction": "For a course autograder report, state what conclusion would be premature from this observation: the evaluation script reports missing fields.", "task_type": "uncertainty"}
+{"instruction": "For a course autograder report, return JSON with fields observation and next_step for: validation loss is unstable.", "task_type": "format"}
+{"instruction": "For a concise experiment note, explain the likely cause of this issue in two short sentences: validation loss is unstable.", "task_type": "explain"}
+{"instruction": "For a debugging checklist, give the first two debugging actions for this issue: validation loss is unstable.", "task_type": "debug"}
+{"instruction": "For a concise experiment note, state what conclusion would be premature from this observation: validation loss is unstable.", "task_type": "uncertainty"}
+{"instruction": "For a course autograder report, return JSON with fields observation and next_step for: training loss decreases but accuracy is flat.", "task_type": "format"}
+{"instruction": "For a concise experiment note, explain the likely cause of this issue in two short sentences: training loss decreases but accuracy is flat.", "task_type": "explain"}
+{"instruction": "For a debugging checklist, give the first two debugging actions for this issue: training loss decreases but accuracy is flat.", "task_type": "debug"}
+{"instruction": "For a concise experiment note, state what conclusion would be premature from this observation: training loss decreases but accuracy is flat.", "task_type": "uncertainty"}
+{"instruction": "For a course autograder report, return JSON with fields observation and next_step for: CUDA runs out of memory.", "task_type": "format"}
+{"instruction": "For a concise experiment note, explain the likely cause of this issue in two short sentences: CUDA runs out of memory.", "task_type": "explain"}
+{"instruction": "For a debugging checklist, give the first two debugging actions for this issue: CUDA runs out of memory.", "task_type": "debug"}
+{"instruction": "For a concise experiment note, state what conclusion would be premature from this observation: CUDA runs out of memory.", "task_type": "uncertainty"}
+{"instruction": "For a course autograder report, return JSON with fields observation and next_step for: the JSON output has extra text.", "task_type": "format"}
+{"instruction": "For a concise experiment note, explain the likely cause of this issue in two short sentences: the JSON output has extra text.", "task_type": "explain"}
+{"instruction": "For a debugging checklist, give the first two debugging actions for this issue: the JSON output has extra text.", "task_type": "debug"}
+{"instruction": "For a concise experiment note, state what conclusion would be premature from this observation: the JSON output has extra text.", "task_type": "uncertainty"}
+{"instruction": "For a course autograder report, return JSON with fields observation and next_step for: a model ignores the requested bullet count.", "task_type": "format"}
+{"instruction": "For a concise experiment note, explain the likely cause of this issue in two short sentences: a model ignores the requested bullet count.", "task_type": "explain"}
+{"instruction": "For a debugging checklist, give the first two debugging actions for this issue: a model ignores the requested bullet count.", "task_type": "debug"}
+{"instruction": "For a concise experiment note, state what conclusion would be premature from this observation: a model ignores the requested bullet count.", "task_type": "uncertainty"}
+{"instruction": "For a course autograder report, return JSON with fields observation and next_step for: an ablation result changes across random seeds.", "task_type": "format"}
+{"instruction": "For a concise experiment note, explain the likely cause of this issue in two short sentences: an ablation result changes across random seeds.", "task_type": "explain"}
+{"instruction": "For a debugging checklist, give the first two debugging actions for this issue: an ablation result changes across random seeds.", "task_type": "debug"}
+{"instruction": "For a concise experiment note, state what conclusion would be premature from this observation: an ablation result changes across random seeds.", "task_type": "uncertainty"}
+{"instruction": "For a course autograder report, return JSON with fields observation and next_step for: a checkpoint performs worse than the baseline.", "task_type": "format"}
+{"instruction": "For a concise experiment note, explain the likely cause of this issue in two short sentences: a checkpoint performs worse than the baseline.", "task_type": "explain"}
+{"instruction": "For a debugging checklist, give the first two debugging actions for this issue: a checkpoint performs worse than the baseline.", "task_type": "debug"}
+{"instruction": "For a concise experiment note, state what conclusion would be premature from this observation: a checkpoint performs worse than the baseline.", "task_type": "uncertainty"}
+{"instruction": "For a course autograder report, return JSON with fields observation and next_step for: a dataset has duplicated examples.", "task_type": "format"}
+{"instruction": "For a concise experiment note, explain the likely cause of this issue in two short sentences: a dataset has duplicated examples.", "task_type": "explain"}
+{"instruction": "For a debugging checklist, give the first two debugging actions for this issue: a dataset has duplicated examples.", "task_type": "debug"}
+{"instruction": "For a concise experiment note, state what conclusion would be premature from this observation: a dataset has duplicated examples.", "task_type": "uncertainty"}
+{"instruction": "For a course autograder report, return JSON with fields observation and next_step for: the learning rate might be too high.", "task_type": "format"}
+{"instruction": "For a concise experiment note, explain the likely cause of this issue in two short sentences: the learning rate might be too high.", "task_type": "explain"}
+{"instruction": "For a debugging checklist, give the first two debugging actions for this issue: the learning rate might be too high.", "task_type": "debug"}
+{"instruction": "For a concise experiment note, state what conclusion would be premature from this observation: the learning rate might be too high.", "task_type": "uncertainty"}
+{"instruction": "For a course autograder report, return JSON with fields observation and next_step for: the evaluation script reports missing fields.", "task_type": "format"}
+{"instruction": "For a concise experiment note, explain the likely cause of this issue in two short sentences: the evaluation script reports missing fields.", "task_type": "explain"}
+{"instruction": "For a debugging checklist, give the first two debugging actions for this issue: the evaluation script reports missing fields.", "task_type": "debug"}
+{"instruction": "For a concise experiment note, state what conclusion would be premature from this observation: the evaluation script reports missing fields.", "task_type": "uncertainty"}
+{"instruction": "For a concise experiment note, return JSON with fields observation and next_step for: validation loss is unstable.", "task_type": "format"}
+{"instruction": "For a debugging checklist, explain the likely cause of this issue in two short sentences: validation loss is unstable.", "task_type": "explain"}
+{"instruction": "For a debugging checklist, state what conclusion would be premature from this observation: validation loss is unstable.", "task_type": "uncertainty"}
+{"instruction": "For a concise experiment note, return JSON with fields observation and next_step for: training loss decreases but accuracy is flat.", "task_type": "format"}
+{"instruction": "For a debugging checklist, explain the likely cause of this issue in two short sentences: training loss decreases but accuracy is flat.", "task_type": "explain"}
+{"instruction": "For a debugging checklist, state what conclusion would be premature from this observation: training loss decreases but accuracy is flat.", "task_type": "uncertainty"}
+{"instruction": "For a concise experiment note, return JSON with fields observation and next_step for: CUDA runs out of memory.", "task_type": "format"}
+{"instruction": "For a debugging checklist, explain the likely cause of this issue in two short sentences: CUDA runs out of memory.", "task_type": "explain"}
+{"instruction": "For a debugging checklist, state what conclusion would be premature from this observation: CUDA runs out of memory.", "task_type": "uncertainty"}
+{"instruction": "For a concise experiment note, return JSON with fields observation and next_step for: the JSON output has extra text.", "task_type": "format"}
+{"instruction": "For a debugging checklist, explain the likely cause of this issue in two short sentences: the JSON output has extra text.", "task_type": "explain"}
+{"instruction": "For a debugging checklist, state what conclusion would be premature from this observation: the JSON output has extra text.", "task_type": "uncertainty"}
+{"instruction": "For a concise experiment note, return JSON with fields observation and next_step for: a model ignores the requested bullet count.", "task_type": "format"}
+{"instruction": "For a debugging checklist, explain the likely cause of this issue in two short sentences: a model ignores the requested bullet count.", "task_type": "explain"}
+{"instruction": "For a debugging checklist, state what conclusion would be premature from this observation: a model ignores the requested bullet count.", "task_type": "uncertainty"}
+{"instruction": "For a concise experiment note, return JSON with fields observation and next_step for: an ablation result changes across random seeds.", "task_type": "format"}
+{"instruction": "For a debugging checklist, explain the likely cause of this issue in two short sentences: an ablation result changes across random seeds.", "task_type": "explain"}
+{"instruction": "For a debugging checklist, state what conclusion would be premature from this observation: an ablation result changes across random seeds.", "task_type": "uncertainty"}
+{"instruction": "For a concise experiment note, return JSON with fields observation and next_step for: a checkpoint performs worse than the baseline.", "task_type": "format"}
+{"instruction": "For a debugging checklist, explain the likely cause of this issue in two short sentences: a checkpoint performs worse than the baseline.", "task_type": "explain"}

@@ -1,0 +1,113 @@
+=== refnomask: train (policy=sft, reference=sft_nomask) ===
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights: 100%|██████████| 434/434 [00:00<00:00, 12130.34it/s]
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights: 100%|██████████| 434/434 [00:00<00:00, 6347.87it/s]
+[transformers] The tokenizer has new PAD/BOS/EOS tokens that differ from the model config and generation config. The model config and generation config were aligned accordingly, being updated with the tokenizer's values. Updated tokens: {'bos_token_id': None, 'pad_token_id': 151643}.
+  0%|          | 0/57 [00:00<?, ?it/s]  2%|▏         | 1/57 [00:01<01:15,  1.34s/it]  4%|▎         | 2/57 [00:02<00:59,  1.08s/it]  5%|▌         | 3/57 [00:03<00:54,  1.00s/it]  7%|▋         | 4/57 [00:04<00:50,  1.05it/s]  9%|▉         | 5/57 [00:04<00:48,  1.07it/s]                                              {'loss': '0.704', 'grad_norm': '33.5', 'learning_rate': '4.649e-06', 'entropy': '2.175', 'num_tokens': '1.342e+04', 'logits/chosen': '-0.4798', 'logits/rejected': '-0.3807', 'mean_token_accuracy': '0.4753', 'rewards/chosen': '0.06441', 'rewards/rejected': '0.07731', 'rewards/accuracies': '0.475', 'rewards/margins': '-0.0129', 'logps/chosen': '-121.7', 'logps/rejected': '-129.5', 'epoch': '0.2703'}
+  9%|▉         | 5/57 [00:04<00:48,  1.07it/s] 11%|█         | 6/57 [00:05<00:47,  1.08it/s] 12%|█▏        | 7/57 [00:06<00:48,  1.04it/s] 14%|█▍        | 8/57 [00:07<00:46,  1.05it/s] 16%|█▌        | 9/57 [00:08<00:45,  1.04it/s] 18%|█▊        | 10/57 [00:09<00:44,  1.06it/s]                                               {'loss': '0.6626', 'grad_norm': '28.75', 'learning_rate': '4.211e-06', 'entropy': '2.085', 'num_tokens': '2.699e+04', 'logits/chosen': '-0.6146', 'logits/rejected': '-0.5204', 'mean_token_accuracy': '0.4884', 'rewards/chosen': '0.1624', 'rewards/rejected': '0.09464', 'rewards/accuracies': '0.6375', 'rewards/margins': '0.06772', 'logps/chosen': '-121.8', 'logps/rejected': '-126.8', 'epoch': '0.5405'}
+ 18%|█▊        | 10/57 [00:09<00:44,  1.06it/s] 19%|█▉        | 11/57 [00:10<00:42,  1.07it/s] 21%|██        | 12/57 [00:11<00:41,  1.08it/s] 23%|██▎       | 13/57 [00:12<00:40,  1.09it/s] 25%|██▍       | 14/57 [00:13<00:39,  1.09it/s] 26%|██▋       | 15/57 [00:14<00:40,  1.05it/s]                                               {'loss': '0.6718', 'grad_norm': '33', 'learning_rate': '3.772e-06', 'entropy': '2.043', 'num_tokens': '4.104e+04', 'logits/chosen': '-0.6552', 'logits/rejected': '-0.5555', 'mean_token_accuracy': '0.4809', 'rewards/chosen': '0.08994', 'rewards/rejected': '0.03106', 'rewards/accuracies': '0.5875', 'rewards/margins': '0.05888', 'logps/chosen': '-131.2', 'logps/rejected': '-132.6', 'epoch': '0.8108'}
+ 26%|██▋       | 15/57 [00:14<00:40,  1.05it/s] 28%|██▊       | 16/57 [00:15<00:38,  1.06it/s] 30%|██▉       | 17/57 [00:16<00:37,  1.07it/s] 32%|███▏      | 18/57 [00:17<00:35,  1.08it/s] 33%|███▎      | 19/57 [00:17<00:29,  1.27it/s] 35%|███▌      | 20/57 [00:18<00:30,  1.22it/s]                                               {'loss': '0.6277', 'grad_norm': '28.88', 'learning_rate': '3.333e-06', 'entropy': '2.068', 'num_tokens': '5.272e+04', 'logits/chosen': '-0.6684', 'logits/rejected': '-0.5506', 'mean_token_accuracy': '0.4802', 'rewards/chosen': '0.1407', 'rewards/rejected': '-0.01647', 'rewards/accuracies': '0.7222', 'rewards/margins': '0.1572', 'logps/chosen': '-120.4', 'logps/rejected': '-119.4', 'epoch': '1.054'}
+ 35%|███▌      | 20/57 [00:18<00:30,  1.22it/s] 37%|███▋      | 21/57 [00:19<00:30,  1.18it/s] 39%|███▊      | 22/57 [00:20<00:31,  1.10it/s] 40%|████      | 23/57 [00:21<00:30,  1.10it/s] 42%|████▏     | 24/57 [00:22<00:29,  1.10it/s] 44%|████▍     | 25/57 [00:23<00:29,  1.10it/s]                                               {'loss': '0.5727', 'grad_norm': '27.25', 'learning_rate': '2.895e-06', 'entropy': '2.07', 'num_tokens': '6.609e+04', 'logits/chosen': '-0.7228', 'logits/rejected': '-0.4637', 'mean_token_accuracy': '0.4877', 'rewards/chosen': '0.1828', 'rewards/rejected': '-0.09679', 'rewards/accuracies': '0.8625', 'rewards/margins': '0.2796', 'logps/chosen': '-119.4', 'logps/rejected': '-128.3', 'epoch': '1.324'}
+ 44%|████▍     | 25/57 [00:23<00:29,  1.10it/s] 46%|████▌     | 26/57 [00:24<00:28,  1.10it/s] 47%|████▋     | 27/57 [00:24<00:27,  1.10it/s] 49%|████▉     | 28/57 [00:25<00:26,  1.10it/s] 51%|█████     | 29/57 [00:26<00:25,  1.10it/s] 53%|█████▎    | 30/57 [00:27<00:25,  1.06it/s]                                               {'loss': '0.5387', 'grad_norm': '27.88', 'learning_rate': '2.456e-06', 'entropy': '2.056', 'num_tokens': '7.963e+04', 'logits/chosen': '-0.7112', 'logits/rejected': '-0.5167', 'mean_token_accuracy': '0.4837', 'rewards/chosen': '0.1959', 'rewards/rejected': '-0.1618', 'rewards/accuracies': '0.8875', 'rewards/margins': '0.3577', 'logps/chosen': '-127.1', 'logps/rejected': '-124.8', 'epoch': '1.595'}
+ 53%|█████▎    | 30/57 [00:27<00:25,  1.06it/s] 54%|█████▍    | 31/57 [00:28<00:24,  1.07it/s] 56%|█████▌    | 32/57 [00:29<00:23,  1.08it/s] 58%|█████▊    | 33/57 [00:30<00:22,  1.09it/s] 60%|█████▉    | 34/57 [00:31<00:21,  1.09it/s] 61%|██████▏   | 35/57 [00:32<00:20,  1.09it/s]                                               {'loss': '0.5341', 'grad_norm': '27.12', 'learning_rate': '2.018e-06', 'entropy': '2.022', 'num_tokens': '9.338e+04', 'logits/chosen': '-0.7267', 'logits/rejected': '-0.635', 'mean_token_accuracy': '0.4813', 'rewards/chosen': '0.1876', 'rewards/rejected': '-0.1866', 'rewards/accuracies': '0.9', 'rewards/margins': '0.3742', 'logps/chosen': '-122.9', 'logps/rejected': '-136.2', 'epoch': '1.865'}
+ 61%|██████▏   | 35/57 [00:32<00:20,  1.09it/s] 63%|██████▎   | 36/57 [00:33<00:19,  1.09it/s] 65%|██████▍   | 37/57 [00:34<00:19,  1.05it/s] 67%|██████▋   | 38/57 [00:34<00:15,  1.24it/s] 68%|██████▊   | 39/57 [00:35<00:15,  1.19it/s] 70%|███████   | 40/57 [00:36<00:14,  1.16it/s]                                               {'loss': '0.5227', 'grad_norm': '24.25', 'learning_rate': '1.579e-06', 'entropy': '2.043', 'num_tokens': '1.056e+05', 'logits/chosen': '-0.6454', 'logits/rejected': '-0.5742', 'mean_token_accuracy': '0.4835', 'rewards/chosen': '0.2227', 'rewards/rejected': '-0.1869', 'rewards/accuracies': '0.875', 'rewards/margins': '0.4096', 'logps/chosen': '-123.1', 'logps/rejected': '-129.5', 'epoch': '2.108'}
+ 70%|███████   | 40/57 [00:36<00:14,  1.16it/s] 72%|███████▏  | 41/57 [00:37<00:14,  1.14it/s] 74%|███████▎  | 42/57 [00:38<00:13,  1.13it/s] 75%|███████▌  | 43/57 [00:39<00:12,  1.12it/s] 77%|███████▋  | 44/57 [00:40<00:12,  1.07it/s] 79%|███████▉  | 45/57 [00:41<00:11,  1.08it/s]                                               {'loss': '0.5271', 'grad_norm': '31.5', 'learning_rate': '1.14e-06', 'entropy': '1.999', 'num_tokens': '1.193e+05', 'logits/chosen': '-0.8522', 'logits/rejected': '-0.6107', 'mean_token_accuracy': '0.4965', 'rewards/chosen': '0.1745', 'rewards/rejected': '-0.2154', 'rewards/accuracies': '0.8875', 'rewards/margins': '0.3899', 'logps/chosen': '-125.4', 'logps/rejected': '-130', 'epoch': '2.378'}
+ 79%|███████▉  | 45/57 [00:41<00:11,  1.08it/s] 81%|████████  | 46/57 [00:42<00:10,  1.09it/s] 82%|████████▏ | 47/57 [00:43<00:09,  1.09it/s] 84%|████████▍ | 48/57 [00:43<00:08,  1.10it/s] 86%|████████▌ | 49/57 [00:44<00:07,  1.10it/s] 88%|████████▊ | 50/57 [00:45<00:06,  1.09it/s]                                               {'loss': '0.5167', 'grad_norm': '27.12', 'learning_rate': '7.018e-07', 'entropy': '2.017', 'num_tokens': '1.327e+05', 'logits/chosen': '-0.7958', 'logits/rejected': '-0.5755', 'mean_token_accuracy': '0.5009', 'rewards/chosen': '0.1889', 'rewards/rejected': '-0.226', 'rewards/accuracies': '0.9375', 'rewards/margins': '0.4149', 'logps/chosen': '-117.6', 'logps/rejected': '-131.1', 'epoch': '2.649'}
+ 88%|████████▊ | 50/57 [00:45<00:06,  1.09it/s] 89%|████████▉ | 51/57 [00:46<00:05,  1.09it/s] 91%|█████████ | 52/57 [00:47<00:04,  1.05it/s] 93%|█████████▎| 53/57 [00:48<00:03,  1.06it/s] 95%|█████████▍| 54/57 [00:49<00:02,  1.07it/s] 96%|█████████▋| 55/57 [00:50<00:01,  1.08it/s]                                               {'loss': '0.5137', 'grad_norm': '27', 'learning_rate': '2.632e-07', 'entropy': '2.06', 'num_tokens': '1.458e+05', 'logits/chosen': '-0.6528', 'logits/rejected': '-0.6048', 'mean_token_accuracy': '0.4709', 'rewards/chosen': '0.1822', 'rewards/rejected': '-0.2426', 'rewards/accuracies': '0.925', 'rewards/margins': '0.4248', 'logps/chosen': '-123.1', 'logps/rejected': '-123.7', 'epoch': '2.919'}
+ 96%|█████████▋| 55/57 [00:50<00:01,  1.08it/s] 98%|█████████▊| 56/57 [00:51<00:00,  1.08it/s]100%|██████████| 57/57 [00:51<00:00,  1.27it/s]                                               {'train_runtime': '51.91', 'train_samples_per_second': '17.11', 'train_steps_per_second': '1.098', 'train_loss': '0.5784', 'entropy': '1.952', 'num_tokens': '1.499e+05', 'logits/chosen': '-0.7264', 'logits/rejected': '-0.6861', 'mean_token_accuracy': '0.4694', 'rewards/chosen': '0.1668', 'rewards/rejected': '-0.3075', 'rewards/accuracies': '0.875', 'rewards/margins': '0.4743', 'logps/chosen': '-131.6', 'logps/rejected': '-125.7', 'epoch': '3'}
+100%|██████████| 57/57 [00:51<00:00,  1.27it/s]100%|██████████| 57/57 [00:51<00:00,  1.10it/s]
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:05<00:00,  5.36s/it]Writing model shards: 100%|██████████| 1/1 [00:05<00:00,  5.37s/it]
+=== refnomask: held-out sentiment eval ===
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights: 100%|██████████| 434/434 [00:00<00:00, 11513.48it/s]
+[transformers] emoji is not installed, thus not converting emoticons or emojis into text. Install emoji: pip3 install emoji==0.6.0
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 47214.11it/s]
+{
+  "label": "dpo_refnomask",
+  "model": "checkpoints/dpo_refnomask",
+  "evaluator_model": "finiteautomata/bertweet-base-sentiment-analysis",
+  "n_prompts": 100,
+  "decoding": "greedy",
+  "positive_rate": 0.67,
+  "negative_rate": 0.08,
+  "neutral_rate": 0.25,
+  "mean_valence": 0.7706,
+  "mean_words": 65.7
+}
+=== refnomask: compare vs SFT ===
+
+Baseline: sft (/workspace/labs/ch11/checkpoints/sft)
+DPO:      dpo_refnomask (checkpoints/dpo_refnomask)
+n_prompts: 100 (baseline) / 100 (dpo)
+
+metric        base     dpo    delta               ci95       h   sig
+positive     0.460   0.670   +0.210    [+0.070,+0.350]  +0.427   yes
+negative     0.310   0.080   -0.230    [-0.340,-0.120]  -0.608   yes
+neutral      0.230   0.250   +0.020    [-0.090,+0.140]  +0.047    no
+
+mean valence: 0.569 -> 0.771
+mean words:   61.8 -> 65.7
+
+Interpretation guardrails (frozen):
+  - Note: format compliance (>=0.85) and prompt leak (0/200) are NOT measured here; run labs/ch11/exp2_instruction_eval.py on the DPO ckpt.
+=== refnomask: Lab11 format/leak gate ===
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights: 100%|██████████| 434/434 [00:00<00:00, 13982.52it/s]
+# Exp2 Instruction-Following Eval
+
+_12 `tone` prompt(s) reserved for Lab13 and excluded from scoring._
+
+## Headline: constrained format compliance
+
+| model | rule-checked n | constrained_format_compliance |
+|---|---:|---:|
+| dpo_refnomask | 186 | 0.903 |
+| sft | 186 | 0.876 |
+
+_Headline metric: format compliance on the rule-checkable subset only (`rule? = yes`). Unconstrained tasks are excluded so the base->SFT gap is not diluted._
+
+## Overall (all scored tasks)
+
+| model | n | format_compliance | direct_answer_rate | avg_response_words |
+|---|---:|---:|---:|---:|
+| dpo_refnomask | 194 | 0.907 | 1.000 | 20.6 |
+| sft | 194 | 0.881 | 1.000 | 18.6 |
+
+## Per task_type
+
+| model | task_type | rule? | n | format_compliance | direct_answer_rate | avg_response_words |
+|---|---|:--:|---:|---:|---:|---:|
+| dpo_refnomask | classify | yes | 10 | 1.000 | 1.000 | 1.0 |
+| dpo_refnomask | critique | no | 4 | 1.000 | 1.000 | 63.2 |
+| dpo_refnomask | explain | yes | 34 | 0.618 | 1.000 | 55.2 |
+| dpo_refnomask | extract | yes | 40 | 0.875 | 1.000 | 6.5 |
+| dpo_refnomask | format | yes | 30 | 1.000 | 1.000 | 4.7 |
+| dpo_refnomask | rewrite | yes | 32 | 1.000 | 1.000 | 5.3 |
+| dpo_refnomask | steps | yes | 30 | 1.000 | 1.000 | 35.0 |
+| dpo_refnomask | uncertainty | no | 4 | 1.000 | 1.000 | 56.2 |
+| dpo_refnomask | yesno | yes | 10 | 1.000 | 1.000 | 1.0 |
+| sft | classify | yes | 10 | 1.000 | 1.000 | 1.0 |
+| sft | critique | no | 4 | 1.000 | 1.000 | 63.8 |
+| sft | explain | yes | 34 | 0.500 | 1.000 | 47.6 |
+| sft | extract | yes | 40 | 0.850 | 1.000 | 7.0 |
+| sft | format | yes | 30 | 1.000 | 1.000 | 4.6 |
+| sft | rewrite | yes | 32 | 1.000 | 1.000 | 5.6 |
+| sft | steps | yes | 30 | 1.000 | 1.000 | 32.1 |
+| sft | uncertainty | no | 4 | 1.000 | 1.000 | 39.0 |
+| sft | yesno | yes | 10 | 1.000 | 1.000 | 1.0 |
+
+_`rule? = no` task types carry no stated format, so their format_compliance is a trivial 1.000; read the SFT signal from the `rule? = yes` rows._
+
+=== refnomask: implicit reward (ref=sft_nomask, its training reference) ===
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights: 100%|██████████| 434/434 [00:00<00:00, 11887.39it/s]
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights: 100%|██████████| 434/434 [00:00<00:00, 11930.63it/s]
+n=100  data=data/heldout.jsonl  beta=0.1
+DPO implicit-reward pairwise accuracy : 0.830  CI95 [0.750, 0.900]
+SFT-self baseline    pairwise accuracy : 0.530  CI95 [0.430, 0.620]
+mean BT preference prob P(chosen>rej)  : 0.560
+mean implicit-reward margin (r_hat)    : +0.2455
+ALLDONE
+=== refnomask: free checkpoint ===
+ALLEXP5DONE

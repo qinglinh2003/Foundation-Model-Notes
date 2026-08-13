@@ -1,0 +1,19 @@
+{
+  "n": 296,
+  "data": "data/train.jsonl",
+  "sft_chosen_total": -116.505988906554,
+  "dpo_chosen_total": -115.38404761198994,
+  "delta_chosen_total": 1.1219412945640528,
+  "sft_rejected_total": -117.96616754071884,
+  "dpo_rejected_total": -120.97170085702888,
+  "delta_rejected_total": -3.0055333163100357,
+  "sft_chosen_tok": -1.860862337720878,
+  "dpo_chosen_tok": -1.8424392557257778,
+  "delta_chosen_tok": 0.01842308199510012,
+  "sft_rejected_tok": -1.9015449318916227,
+  "dpo_rejected_tok": -1.95464526292947,
+  "delta_rejected_tok": -0.05310033103784728,
+  "sft_margin_total": 1.4601786341648477,
+  "dpo_margin_total": 5.587653245038936,
+  "margin_shift_total": 4.1274746108740885
+}
