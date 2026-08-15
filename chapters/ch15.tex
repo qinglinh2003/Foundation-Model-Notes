@@ -106,7 +106,7 @@ InstructGPT's implementation details make the pipeline tangible:
 
 \begin{itemize}[nosep]
   \item \textbf{Stage 1}: 13{,}000 demonstrations from 40 human labelers. SFT for 16 epochs. Models from 1.3B to 175B parameters.
-  \item \textbf{Stage 2}: 33{,}000 comparison pairs. Reward model initialized from the SFT checkpoint with the unembedding layer replaced by a scalar head.
+  \item \textbf{Stage 2}: 33{,}000 prompts. Each prompt is answered by $K = 4$--$9$ sampled responses that labelers rank, yielding $\binom{K}{2}$ pairwise comparisons per prompt---so the number of actual comparisons is an order of magnitude larger than the prompt count. The reward model is initialized from an SFT checkpoint with the unembedding layer replaced by a scalar head. InstructGPT used a \emph{6B} reward model for every policy size, up to 175B: a smaller RM saved compute, and 175B reward-model training was unstable.
   \item \textbf{Stage 3}: 31{,}000 prompts (no new demonstrations). PPO initialized from the SFT model, with a KL penalty to the SFT reference and batches of sampled model responses. The paper reports the relevant hyperparameters, but the important lesson here is the structure: the policy learns from reward-model scores rather than new demonstrations.
 \end{itemize}
 
@@ -297,6 +297,8 @@ RLHF PPO requires four models simultaneously:
 
 For a 7B model, this means four model-sized objects in memory---naively $4 \times 14$~GB $= 56$~GB in bf16, plus optimizer states for the two trainable models (policy and value), plus activation memory during rollout generation. The true peak memory for 7B full-precision RLHF can exceed 150~GB.
 
+Note that ``model-sized'' does not have to mean ``policy-sized.'' The reward model and value model can be considerably smaller than the policy: InstructGPT paired a 6B reward model with policies up to 175B (\S\ref{sec:three-stage}). Shrinking the RM and critic is often the cheapest single reduction available before reaching for PEFT.
+
 This is why Chapter~\ref{ch:peft} exists: with LoRA, the policy uses the SFT base plus a small adapter, the reference \emph{is} the same base (no extra cost), the value model can share the reward model's base with its own adapter, and peak memory drops to a fraction of the naive estimate. In the driving analogy from this chapter's opening: PEFT lets you practice driving with all four participants (driver, instructor, examiner, navigator) present in a compact car instead of requiring a bus.
 
 \begin{tcolorbox}[colback=themelightblue, colframe=themeblue, title=\textbf{Worked Example: One PPO Step}]
@@ -349,7 +351,7 @@ The KL term $\beta \, D_{\text{KL}}[\pi_\theta \| \pi_{\text{ref}}]$ serves thre
 
 \begin{enumerate}[nosep]
   \item \textbf{Reward model regularization.} The reward model is accurate near the SFT distribution but unreliable far from it. The KL penalty keeps the policy in the region where the reward model's scores are meaningful. Without it, the policy finds high-reward but low-quality outputs in the reward model's blind spots.
-  \item \textbf{Capability preservation.} Aggressive RL optimization can degrade capabilities the model learned during pretraining---fluency, factual knowledge, coherence over long contexts. The KL penalty prevents the policy from drifting so far from the pretrained distribution that these capabilities are lost.
+  \item \textbf{Capability preservation.} Aggressive RL optimization can degrade capabilities the model learned during pretraining---fluency, factual knowledge, coherence over long contexts. The KL penalty prevents the policy from drifting so far from the pretrained distribution that these capabilities are lost. The KL penalty alone was not sufficient for InstructGPT, however: the authors still measured an ``alignment tax'' on public NLP benchmarks and introduced \textbf{PPO-ptx}, which mixes pretraining gradients into the PPO update, $\mathcal{L} = \mathcal{L}^{\text{PPO}} + \gamma \, \mathbb{E}_{x \sim D_{\text{pretrain}}}[\log \pi_\theta(x)]$~\cite{ouyang2022instructgpt}. Treat KL as the first line of defense for this role, not the whole answer.
   \item \textbf{Output diversity.} Without the KL constraint, PPO tends to collapse the policy's output distribution to a few high-reward templates. The KL penalty maintains entropy, keeping the model's responses diverse.
 \end{enumerate}
 
@@ -366,7 +368,7 @@ Same mathematical object, three perspectives. The KL constraint is the load-bear
 
 \subsection{What Happens Without KL}
 
-InstructGPT's ablations show a consistent empirical pattern when $\beta$ is removed: reward model scores rise rapidly, but human preference ratings stall or decrease. The gap between RM score and human win rate---which \S\ref{sec:reward-hacking} will call reward hacking---becomes the dominant signal. Two specific effects deserve mention here because they relate directly to the KL's protective role rather than to the reward model's failure:
+The RLHF literature shows a consistent empirical pattern when $\beta$ is removed, or more generally when the policy is allowed to drift far from the reference: reward model scores rise rapidly, but human preference ratings stall or decrease. Stiennon et al.~\cite{stiennon2020summarize} demonstrated this directly on summarization, and Gao et al.~\cite{gao2023scaling} quantified it systematically (\S\ref{sec:reward-hacking}). The gap between RM score and human win rate---which \S\ref{sec:reward-hacking} will call reward hacking---becomes the dominant signal. Two specific effects deserve mention here because they relate directly to the KL's protective role rather than to the reward model's failure:
 
 \begin{itemize}[nosep]
   \item \textbf{Response diversity collapses.} Without the entropy-preserving effect of the KL penalty, the policy converges to a small set of templates that the reward model consistently scores highly. In the driving analogy: you learn one maneuver the instructor loves and repeat it everywhere.
