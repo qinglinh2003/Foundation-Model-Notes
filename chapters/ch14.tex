@@ -327,7 +327,7 @@ The standard fix is to subtract a \textbf{baseline} $b(x)$ from the reward:
 \nabla_\theta J(\theta) = \mathbb{E}_{y \sim \pi_\theta}\!\left[(r(x, y) - b(x)) \; \nabla_\theta \log \pi_\theta(y \mid x)\right]
 \end{equation}
 
-The baseline does not change the expected gradient (it is unbiased for any $b$ that does not depend on $y$), but it dramatically reduces variance by centering the reward signal. The optimal baseline is the expected reward under the current policy---which is exactly the value function $V^\pi(x)$.
+The baseline does not change the expected gradient (it is unbiased for any $b$ that does not depend on $y$), but it dramatically reduces variance by centering the reward signal. The standard choice of baseline is the expected reward under the current policy---which is exactly the value function $V^\pi(x)$. (The strictly variance-minimizing baseline weights rewards by the squared gradient norm, $b^\star = \mathbb{E}[\|\nabla_\theta \log \pi_\theta\|^2 \, r] / \mathbb{E}[\|\nabla_\theta \log \pi_\theta\|^2]$. $V^\pi$ is the unweighted approximation: near-optimal, cheaper to learn, and semantically meaningful.)
 
 When we use $V^\pi$ as the baseline, the quantity $r(x, y) - V^\pi(x)$ is the \textbf{advantage}: how much better (or worse) this specific response was compared to the policy's average. Positive advantage: reinforce this response. Negative advantage: suppress it. Zero advantage: this response is exactly average, no gradient signal.
 
@@ -485,9 +485,9 @@ A typical PPO training step for LLMs:
 
 \paragraph{The full PPO objective.} Production PPO implementations add two further terms beyond the clipped surrogate:
 \[
-\mathcal{L} = \mathcal{L}^{\text{PPO}} + c_1 \cdot \mathcal{L}_V - c_2 \cdot \mathcal{H}[\pi_\theta]
+\mathcal{L} = \mathcal{L}^{\text{PPO}} - c_1 \cdot \mathcal{L}_V + c_2 \cdot \mathcal{H}[\pi_\theta]
 \]
-The value-function loss $\mathcal{L}_V$ (Equation~\ref{eq:value-loss}) trains the critic alongside the policy. The entropy bonus $\mathcal{H}[\pi_\theta]$ (with small coefficient $c_2 \approx 0.01$) prevents premature mode collapse by penalizing overly peaked token distributions. The entropy bonus is distinct from the KL penalty (\S\ref{sec:kl-rl}): KL measures distance from the \emph{reference policy}, entropy measures the policy's own distributional breadth. We focus on the clipped surrogate as the conceptual core, but you will encounter all three terms in code.
+Like $\mathcal{L}^{\text{PPO}}$ itself, this combined objective is \emph{maximized}; implementations minimize its negation, which is why code typically reads \texttt{loss = pg\_loss + c1*v\_loss - c2*entropy} with \texttt{pg\_loss} already negated. The value-function loss $\mathcal{L}_V$ (Equation~\ref{eq:value-loss}) trains the critic alongside the policy. The entropy bonus $\mathcal{H}[\pi_\theta]$ (with small coefficient $c_2 \approx 0.01$) prevents premature mode collapse by penalizing overly peaked token distributions. The entropy bonus is distinct from the KL penalty (\S\ref{sec:kl-rl}): KL measures distance from the \emph{reference policy}, entropy measures the policy's own distributional breadth. We focus on the clipped surrogate as the conceptual core, but you will encounter all three terms in code.
 
 \paragraph{For Project~3.} If you were to use PPO on your 3B model with a math verifier: generate 8 responses per prompt, score each with the verifier (1 = correct, 0 = incorrect), compute advantages (correct responses get positive advantage, incorrect get negative), and update the policy for 4 mini-batch epochs with clip $\epsilon = 0.2$. The clipping ensures that even if one correct response has an unusually high log-probability ratio, it does not keep receiving extra credit once the policy has moved beyond the trust region.
 
